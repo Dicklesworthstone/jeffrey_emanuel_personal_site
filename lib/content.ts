@@ -22,8 +22,8 @@ export type Stat = {
 export const heroStats: Stat[] = [
   {
     label: "GitHub Stars",
-    value: "31K+",
-    helper: "Across 198 open-source agent tools, runtimes, and infrastructure.",
+    value: "34K+",
+    helper: "Across 220+ open-source agent tools, runtimes, and infrastructure.",
   },
   {
     label: "Flywheel Tools",
@@ -32,15 +32,15 @@ export const heroStats: Stat[] = [
   },
   {
     label: "Contributions (1yr)",
-    value: "262K+",
-    helper: "262,353 GitHub contributions in the past year, powered by 63 AI agent subscriptions (~$13.5K/mo).",
-    asOf: "Sep 2026",
+    value: "440K+",
+    helper: "444,728 GitHub contributions in the past year, powered by 64 AI agent subscriptions (~$14K/mo).",
+    asOf: "Dec 2026",
   },
   {
     label: "Audience on X",
-    value: "48K+",
-    helper: "48.7K followers: analysts, founders, researchers, and engineers.",
-    asOf: "Sep 2026",
+    value: "51K+",
+    helper: "51.8K followers: analysts, founders, researchers, and engineers.",
+    asOf: "Dec 2026",
   },
 ];
 
@@ -86,8 +86,8 @@ export const heroContent = {
     subtext: `Loved by thousands of users with ${formatStarCount(tldrToolStarsData.bv)}+ GitHub stars`,
   },
   body: [
-    "Using these tools and 63 AI coding agent subscriptions (~$13.5K/month), I've made 262,353 GitHub contributions in the past year, the vast majority since January 2026. I've been able to conceive, design, architect, and implement completely some extraordinarily powerful and complex software systems in extremely accelerated timelines.",
-    "My 198 open-source projects span agent infrastructure, the FrankenSuite of clean-room Rust reimplementations, static analysis, memory systems, and research tools. The flywheel keeps spinning faster: my GitHub commit volume has grown month over month since October 2025 because each tool amplifies the others.",
+    "Using these tools and 64 AI coding agent subscriptions (~$14K/month), I've made more than 440,000 GitHub contributions in the past year, the vast majority since January 2026. I've been able to conceive, design, architect, and implement completely some extraordinarily powerful and complex software systems in extremely accelerated timelines.",
+    "My 220+ open-source projects span agent infrastructure, the FrankenSuite of clean-room Rust reimplementations, static analysis, memory systems, and research tools. The flywheel keeps spinning faster: my GitHub commit volume has grown month over month since October 2025 because each tool amplifies the others.",
     "I also founded Lumera Network (formerly Pastel), a Cosmos L1 for storage and AI verification. I consult to PE and hedge funds on AI automation after a decade as a long/short equity analyst at various funds, including Millennium and Balyasny.",
   ],
   primaryCta: {
