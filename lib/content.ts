@@ -22,7 +22,7 @@ export type Stat = {
 export const heroStats: Stat[] = [
   {
     label: "GitHub Stars",
-    value: "34K+",
+    value: "34.5K+",
     helper: "Across 220+ open-source agent tools, runtimes, and infrastructure.",
   },
   {
@@ -649,18 +649,6 @@ export const projects: Project[] = [
     gradient: "from-blue-500/20 via-cyan-500/20 to-teal-500/20",
   },
   {
-    name: "SmartEdgar",
-    kind: "product",
-    badge: "In development",
-    href: "https://github.com/Dicklesworthstone/smartedgar",
-    short: "Modern SEC ingestion and research stack with an MCP server at its core.",
-    description:
-      "SmartEdgar pulls, normalizes, and slices SEC filings into agent-ready formats. It exposes a clean MCP API so analysts and AI tools can ask structured questions about filings instead of fighting PDFs.",
-    tags: ["EDGAR", "MCP", "Agents", "Finance"],
-    size: "large",
-    gradient: "from-emerald-500/20 via-teal-500/20 to-cyan-500/20",
-  },
-  {
     name: "Lumera Network",
     kind: "product",
     badge: "Layer-1 protocol",
@@ -748,11 +736,11 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Session Search",
     kind: "oss",
-    badge: "1,105 stars",
+    badge: "1,244 stars",
     href: "https://github.com/Dicklesworthstone/coding_agent_session_search",
-    short: "21K+ lines of Rust. Unified TUI for searching local history across Claude Code, Codex, Cursor, Gemini, and more.",
+    short: "Unified Rust TUI for searching local session history across Claude Code, Codex, Cursor, Gemini, and more.",
     description:
-      "A centralized search interface for all your AI coding sessions, built with 21K+ lines of Rust. Indexes conversation history from Claude Code, Codex, Cursor, Gemini, ChatGPT, and Cline using Tantivy full-text search. Find that solution you generated weeks ago and prevent re-solving problems.",
+      "A centralized search interface for all your AI coding sessions, written in Rust. Indexes conversation history from Claude Code, Codex, Cursor, Gemini, ChatGPT, and Cline using Tantivy full-text search. Find that solution you generated weeks ago and prevent re-solving problems.",
     tags: ["Rust", "TUI", "Search", "DevTools", "Agents", "Flywheel"],
     size: "wide",
     slug: "cass",
@@ -775,7 +763,7 @@ export const projects: Project[] = [
   {
     name: "Claude Code Agent Farm",
     kind: "oss",
-    badge: "916 stars",
+    badge: "924 stars",
     href: "https://github.com/Dicklesworthstone/claude_code_agent_farm",
     short: "Orchestrate an army of Claude Code agents to autonomously improve codebases.",
     description:
@@ -787,7 +775,7 @@ export const projects: Project[] = [
   {
     name: "Agentic Flywheel Setup",
     kind: "oss",
-    badge: "1,626 stars",
+    badge: "1,684 stars",
     href: "https://github.com/Dicklesworthstone/agentic_coding_flywheel_setup",
     short: "One-command setup for a fully-armed agentic coding environment.",
     description:
@@ -814,7 +802,7 @@ export const projects: Project[] = [
   {
     name: "Ultimate MCP Client",
     kind: "oss",
-    badge: "147 stars",
+    badge: "173 stars",
     href: "https://github.com/Dicklesworthstone/ultimate_mcp_client",
     short: "Universal bridge for AI models to interact with the real world via MCP.",
     description:
@@ -825,7 +813,7 @@ export const projects: Project[] = [
   {
     name: "Ultimate MCP Server",
     kind: "oss",
-    badge: "145 stars",
+    badge: "164 stars",
     href: "https://github.com/Dicklesworthstone/ultimate_mcp_server",
     short: "Unified MCP server exposing dozens of powerful tools to AI models.",
     description:
@@ -835,7 +823,7 @@ export const projects: Project[] = [
   {
     name: "MCP Agent Mail",
     kind: "oss",
-    badge: "2,124 stars",
+    badge: "2,244 stars",
     href: "https://github.com/Dicklesworthstone/mcp_agent_mail",
     short: "Gmail for your coding agents. A coordination layer with messaging, file leases, and audit trails.",
     description:
@@ -863,11 +851,11 @@ export const projects: Project[] = [
   {
     name: "Beads Viewer",
     kind: "oss",
-    badge: "1,673 stars",
+    badge: "1,741 stars",
     href: "https://github.com/Dicklesworthstone/beads_viewer",
-    short: "20K+ lines of Go, shipped in a single day. Terminal UI for Steve Yegge's Beads system with graph analytics for agent task management.",
+    short: "Terminal UI for Steve Yegge's Beads system with graph analytics for agent task management. The first version shipped in a single day.",
     description:
-      "Transforms how agents visualize task dependencies using DAG-based analysis. Built in a single day with 20K+ lines of Go. Features nine graph metrics (PageRank, Betweenness, HITS, Critical Path), robot protocol for AI-ready JSON output, and time-travel diffing across git revisions. 60fps rendering via Bubble Tea.",
+      "Transforms how agents visualize task dependencies using DAG-based analysis. The first version was built in a single day. Features nine graph metrics (PageRank, Betweenness, HITS, Critical Path), robot protocol for AI-ready JSON output, and time-travel diffing across git revisions. 60fps rendering via Bubble Tea.",
     tags: ["Go", "TUI", "Task Management", "Graph Analytics", "Agents", "Flywheel"],
     size: "wide",
     gradient: "from-emerald-500/20 via-teal-500/20 to-cyan-500/20",
@@ -891,7 +879,7 @@ export const projects: Project[] = [
   {
     name: "Named Tmux Manager",
     kind: "oss",
-    badge: "435 stars",
+    badge: "471 stars",
     href: "https://github.com/Dicklesworthstone/ntm",
     short: "Multi-agent tmux orchestration. Spawn and coordinate Claude Code, Codex, and Gemini agents.",
     description:
@@ -918,7 +906,7 @@ export const projects: Project[] = [
   {
     name: "Simultaneous Launch Button",
     kind: "oss",
-    badge: "78 stars",
+    badge: "82 stars",
     href: "https://github.com/Dicklesworthstone/slb",
     short: "Two-person rule for AI agents: peer review before dangerous commands execute.",
     description:
@@ -944,7 +932,7 @@ export const projects: Project[] = [
   {
     name: "CASS Memory System",
     kind: "oss",
-    badge: "433 stars",
+    badge: "474 stars",
     href: "https://github.com/Dicklesworthstone/cass_memory_system",
     short: "ACE-framework persistent memory for coding agents. Stores procedural, episodic, and semantic knowledge.",
     description:
@@ -970,7 +958,7 @@ export const projects: Project[] = [
   {
     name: "Mindmap Generator",
     kind: "oss",
-    badge: "224 stars",
+    badge: "226 stars",
     href: "https://github.com/Dicklesworthstone/mindmap-generator",
     short: "Intelligently distills documents into hierarchical, context-aware mindmaps.",
     description:
@@ -981,7 +969,7 @@ export const projects: Project[] = [
   {
     name: "LLM-Aided OCR",
     kind: "oss",
-    badge: "2,996 stars",
+    badge: "3,015 stars",
     href: "https://github.com/Dicklesworthstone/llm_aided_ocr",
     short: "Tesseract + LLMs = Perfect PDFs. Corrects OCR errors with language models.",
     description:
@@ -993,7 +981,7 @@ export const projects: Project[] = [
   {
     name: "Swiss Army Llama",
     kind: "oss",
-    badge: "1,055 stars",
+    badge: "1,052 stars",
     href: "https://github.com/Dicklesworthstone/swiss_army_llama",
     short: "A high-performance 'Swiss Army Knife' FastAPI service for local LLMs.",
     description:
@@ -1003,7 +991,7 @@ export const projects: Project[] = [
   {
     name: "Visual A* Pathfinding",
     kind: "oss",
-    badge: "175 stars",
+    badge: "176 stars",
     href: "https://github.com/Dicklesworthstone/visual_astar_python",
     short: "Captivating, cinematic visualizations of pathfinding algorithms in action.",
     description:
@@ -1025,7 +1013,7 @@ export const projects: Project[] = [
   {
     name: "Bulk YouTube Transcriber",
     kind: "oss",
-    badge: "687 stars",
+    badge: "699 stars",
     href: "https://github.com/Dicklesworthstone/bulk_transcribe_youtube_videos_from_playlist",
     short: "Convert entire playlists into structured, searchable text with Whisper.",
     description:
@@ -1035,7 +1023,7 @@ export const projects: Project[] = [
   {
     name: "Automatic Log Collector",
     kind: "oss",
-    badge: "424 stars",
+    badge: "430 stars",
     href: "https://github.com/Dicklesworthstone/automatic_log_collector_and_analyzer",
     short: "Open-source Splunk alternative for efficient multi-server log analysis.",
     description:
@@ -1045,7 +1033,7 @@ export const projects: Project[] = [
   {
     name: "Fast Vector Similarity",
     kind: "oss",
-    badge: "428 stars",
+    badge: "430 stars",
     href: "https://github.com/Dicklesworthstone/fast_vector_similarity",
     short: "Lightning-fast Rust library for complex vector similarity metrics.",
     description:
@@ -1055,7 +1043,7 @@ export const projects: Project[] = [
   {
     name: "SQLAlchemy Visualizer",
     kind: "oss",
-    badge: "289 stars",
+    badge: "295 stars",
     href: "https://github.com/Dicklesworthstone/sqlalchemy_data_model_visualizer",
     short: "Instantly turns SQLAlchemy ORM models into interactive SVG diagrams.",
     description:
@@ -1065,7 +1053,7 @@ export const projects: Project[] = [
   {
     name: "Next.js GitHub Blog",
     kind: "oss",
-    badge: "90 stars",
+    badge: "93 stars",
     href: "https://github.com/Dicklesworthstone/nextjs-github-markdown-blog",
     short: "Seamless blogging platform using your GitHub repo as a CMS.",
     description:
@@ -1075,7 +1063,7 @@ export const projects: Project[] = [
   {
     name: "LLM Tournament",
     kind: "oss",
-    badge: "47 stars",
+    badge: "57 stars",
     href: "https://github.com/Dicklesworthstone/llm-tournament",
     short: "Arena for LLMs to compete and collaborate on coding challenges.",
     description:
@@ -1085,7 +1073,7 @@ export const projects: Project[] = [
   {
     name: "ACIP",
     kind: "oss",
-    badge: "317 stars",
+    badge: "334 stars",
     href: "https://github.com/Dicklesworthstone/acip",
     short: "AI Cognitive Inoculation Protocol: Defense against prompt injection.",
     description:
@@ -1105,7 +1093,7 @@ export const projects: Project[] = [
   {
     name: "GitHub Repo Stars Analyzer",
     kind: "oss",
-    badge: "20 stars",
+    badge: "24 stars",
     href: "https://github.com/Dicklesworthstone/most-influential-github-repo-stars",
     short: "Discover who *really* matters among your stargazers.",
     description:
@@ -1145,7 +1133,7 @@ export const projects: Project[] = [
   {
     name: "Ultimate Bug Scanner",
     kind: "oss",
-    badge: "287 stars",
+    badge: "320 stars",
     href: "https://github.com/Dicklesworthstone/ultimate_bug_scanner",
     short: "Meta-runner for language-specific bug scanners, tuned for AI coding agents.",
     description:
@@ -1172,7 +1160,7 @@ export const projects: Project[] = [
   {
     name: "Kissinger Thesis Reader",
     kind: "oss",
-    badge: "47 stars",
+    badge: "49 stars",
     href: "https://github.com/Dicklesworthstone/kissinger_undergraduate_thesis",
     short: "A vibe-coded reader for Henry Kissinger's 400-page undergraduate thesis.",
     description:
@@ -1203,7 +1191,7 @@ export const projects: Project[] = [
   {
     name: "Source to Prompt TUI",
     kind: "oss",
-    badge: "66 stars",
+    badge: "23 stars",
     href: "https://github.com/Dicklesworthstone/source_to_prompt_tui",
     short: "Convert source code to LLM-ready prompts with real-time token counting.",
     description:
@@ -1213,7 +1201,7 @@ export const projects: Project[] = [
   {
     name: "Chat to File",
     kind: "oss",
-    badge: "24 stars",
+    badge: "29 stars",
     href: "https://github.com/Dicklesworthstone/chat_shared_conversation_to_file",
     short: "Convert ChatGPT, Gemini, and Grok share links to Markdown and HTML.",
     description:
@@ -1223,7 +1211,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Tips & Scripts",
     kind: "oss",
-    badge: "238 stars",
+    badge: "298 stars",
     href: "https://github.com/Dicklesworthstone/misc_coding_agent_tips_and_scripts",
     short: "Battle-tested solutions for AI coding agents, terminal setup, and dev workflows.",
     description:
@@ -1233,7 +1221,7 @@ export const projects: Project[] = [
   {
     name: "Brenner Bot",
     kind: "research",
-    badge: "68 stars",
+    badge: "93 stars",
     href: "https://github.com/Dicklesworthstone/brenner_bot",
     short: "Multi-agent research system embodying Sydney Brenner's scientific methodology.",
     description:
@@ -1243,7 +1231,7 @@ export const projects: Project[] = [
   {
     name: "Repo Updater",
     kind: "oss",
-    badge: "113 stars",
+    badge: "134 stars",
     href: "https://github.com/Dicklesworthstone/repo_updater",
     short: "Keep dozens of GitHub repos in sync with a single command.",
     description:
@@ -1253,7 +1241,7 @@ export const projects: Project[] = [
   {
     name: "Clawdbot Skills",
     kind: "oss",
-    badge: "61 stars",
+    badge: "73 stars",
     href: "https://github.com/Dicklesworthstone/agent_flywheel_clawdbot_skills_and_integrations",
     short: "Modular skills teaching Clawdbot to use the Flywheel toolkit.",
     description:
@@ -1263,7 +1251,7 @@ export const projects: Project[] = [
   {
     name: "Meta Skill",
     kind: "oss",
-    badge: "195 stars",
+    badge: "217 stars",
     href: "https://github.com/Dicklesworthstone/meta_skill",
     short: "Complete skill management platform with MCP server for AI agent integration.",
     description:
@@ -1288,7 +1276,7 @@ export const projects: Project[] = [
   {
     name: "Destructive Command Guard",
     kind: "oss",
-    badge: "5,894 stars",
+    badge: "6,392 stars",
     href: "https://github.com/Dicklesworthstone/destructive_command_guard",
     short: "Hook for Claude Code and Antigravity CLI that blocks destructive commands.",
     description:
@@ -1312,7 +1300,7 @@ export const projects: Project[] = [
   {
     name: "JeffreysPrompts.com",
     kind: "oss",
-    badge: "95 stars",
+    badge: "121 stars",
     href: "https://github.com/Dicklesworthstone/jeffreysprompts.com",
     short: "Curated prompt library for agentic coding workflows.",
     description:
@@ -1322,7 +1310,7 @@ export const projects: Project[] = [
   {
     name: "GIIL",
     kind: "oss",
-    badge: "43 stars",
+    badge: "46 stars",
     href: "https://github.com/Dicklesworthstone/giil",
     short: "Git-backed interactive issue list with dependency tracking.",
     description:
@@ -1332,7 +1320,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Account Manager",
     kind: "oss",
-    badge: "91 stars",
+    badge: "216 stars",
     href: "https://github.com/Dicklesworthstone/coding_agent_account_manager",
     short: "Manage multiple AI coding agent subscriptions and accounts.",
     description:
@@ -1342,7 +1330,7 @@ export const projects: Project[] = [
   {
     name: "Flywheel Gateway",
     kind: "oss",
-    badge: "20 stars",
+    badge: "25 stars",
     href: "https://github.com/Dicklesworthstone/flywheel_gateway",
     short: "Central API gateway for the Agentic Coding Flywheel ecosystem.",
     description:
@@ -1352,9 +1340,9 @@ export const projects: Project[] = [
   {
     name: "Flywheel Connectors",
     kind: "oss",
-    badge: "43 stars",
+    badge: "97 stars",
     href: "https://github.com/Dicklesworthstone/flywheel_connectors",
-    short: "89 production connectors with cryptographic security, WASI sandboxing, and zone-based isolation. ~1.4M lines of Rust, 58K+ tests.",
+    short: "Signed, sandboxed connectors linking AI agents to GitHub, Gmail, Slack, Stripe, and more, with WASI sandboxing and zone-based isolation.",
     description:
       "A secure connector protocol (FCP) and Rust platform for AI agent operations. Ships 89 connectors spanning messaging (Slack, Discord, Telegram, Signal), cloud (AWS, GCP, Azure, Kubernetes), databases (PostgreSQL, Redis, MongoDB, DuckDB), AI/ML (OpenAI, Anthropic, Pinecone, Qdrant), productivity (Notion, Jira, Linear, Figma), Google Workspace, social media, analytics (Datadog, Sentry, PostHog), and business tools (Stripe, Salesforce, HubSpot). Unlike OpenClaw's trust-the-runtime plugin model with shared-process extensions, FCP enforces security mechanically: each connector runs as an isolated binary with WASI/OS sandboxing, cryptographic capability tokens (Ed25519/COSE), zone-based encryption (ChaCha20-Poly1305), first-class revocation, hash-linked audit chains, and supply chain verification via Sigstore/in-toto.",
     tags: ["Rust", "Integrations", "Security", "Connectors", "DevOps", "Flywheel"],
@@ -1364,7 +1352,7 @@ export const projects: Project[] = [
   {
     name: "XF",
     kind: "oss",
-    badge: "104 stars",
+    badge: "118 stars",
     href: "https://github.com/Dicklesworthstone/xf",
     short: "Fast cross-file search and replace tool for codebases.",
     description:
@@ -1375,7 +1363,7 @@ export const projects: Project[] = [
   {
     name: "Suno2CD",
     kind: "oss",
-    badge: "12 stars",
+    badge: "14 stars",
     href: "https://github.com/Dicklesworthstone/suno2cd",
     short: "Export Suno AI music to CD-quality audio formats.",
     description:
@@ -1385,11 +1373,11 @@ export const projects: Project[] = [
   {
     name: "FrankenTUI",
     kind: "oss",
-    badge: "267 stars",
+    badge: "303 stars",
     href: "https://github.com/Dicklesworthstone/frankentui",
-    short: "Minimal, high-performance terminal UI kernel with 850K+ lines of Rust across 20 crates.",
+    short: "Minimal, high-performance terminal UI kernel in Rust, layered from core rendering up to a full widget library.",
     description:
-      "A kernel-level TUI foundation for Rust with a disciplined runtime, diff-based renderer, and inline-mode support that preserves scrollback while keeping UI chrome stable. Features 106 widget implementations, 46 demo screens, a layered 20-crate workspace (core → render → runtime → widgets → extras), one-writer rule for serialized output, RAII cleanup even on panic, and snapshot/time-travel harness for deterministic testing. Project website at frankentui.com.",
+      "A kernel-level TUI foundation for Rust with a disciplined runtime, diff-based renderer, and inline-mode support that preserves scrollback while keeping UI chrome stable. Features 100+ widget implementations, 40+ demo screens, a layered workspace (core → render → runtime → widgets → extras), one-writer rule for serialized output, RAII cleanup even on panic, and snapshot/time-travel harness for deterministic testing. Project website at frankentui.com.",
     tags: ["Rust", "TUI", "Terminal", "Rendering", "Systems", "FrankenSuite"],
     size: "wide",
     gradient: "from-orange-500/20 via-red-500/20 to-rose-500/20",
@@ -1413,7 +1401,7 @@ export const projects: Project[] = [
   {
     name: "Beads Rust",
     kind: "oss",
-    badge: "1,076 stars",
+    badge: "1,178 stars",
     href: "https://github.com/Dicklesworthstone/beads_rust",
     short: "Fast Rust port of Steve Yegge's beads — a local-first, non-invasive issue tracker for git repos.",
     description:
@@ -1441,7 +1429,7 @@ export const projects: Project[] = [
   {
     name: "Pi Agent Rust",
     kind: "oss",
-    badge: "1,691 stars",
+    badge: "2,031 stars",
     href: "https://github.com/Dicklesworthstone/pi_agent_rust",
     short: "High-performance AI coding agent CLI with sub-100ms startup and native SSE streaming.",
     description:
@@ -1453,7 +1441,7 @@ export const projects: Project[] = [
   {
     name: "Remote Compilation Helper",
     kind: "oss",
-    badge: "59 stars",
+    badge: "72 stars",
     href: "https://github.com/Dicklesworthstone/remote_compilation_helper",
     short: "Transparent compilation offloading for AI agents via Claude Code hooks.",
     description:
@@ -1473,7 +1461,7 @@ export const projects: Project[] = [
   {
     name: "Process Triage",
     kind: "oss",
-    badge: "27 stars",
+    badge: "29 stars",
     href: "https://github.com/Dicklesworthstone/process_triage",
     short: "Bayesian zombie process detection and safe cleanup for dev environments.",
     description:
@@ -1483,7 +1471,7 @@ export const projects: Project[] = [
   {
     name: "ASupersync",
     kind: "oss",
-    badge: "268 stars",
+    badge: "295 stars",
     href: "https://github.com/Dicklesworthstone/asupersync",
     short: "Spec-first, cancel-correct, capability-secure async runtime for Rust.",
     description:
@@ -1495,7 +1483,7 @@ export const projects: Project[] = [
   {
     name: "TOON Rust",
     kind: "oss",
-    badge: "19 stars",
+    badge: "30 stars",
     href: "https://github.com/Dicklesworthstone/toon_rust",
     short: "Reference Rust implementation of TOON, a token-optimized serialization format for LLMs.",
     description:
@@ -1505,7 +1493,7 @@ export const projects: Project[] = [
   {
     name: "RANO",
     kind: "oss",
-    badge: "25 stars",
+    badge: "33 stars",
     href: "https://github.com/Dicklesworthstone/rano",
     short: "Network observer for AI CLI processes with provider attribution and SQLite logging.",
     description:
@@ -1515,7 +1503,7 @@ export const projects: Project[] = [
   {
     name: "FastMCP Rust",
     kind: "rust-port",
-    badge: "16 stars",
+    badge: "42 stars",
     href: "https://github.com/Dicklesworthstone/fastmcp_rust",
     short: "High-performance MCP framework for Rust with attribute macros and cancel-correct async.",
     description:
@@ -1525,7 +1513,7 @@ export const projects: Project[] = [
   {
     name: "Charmed Rust",
     kind: "rust-port",
-    badge: "19 stars",
+    badge: "42 stars",
     href: "https://github.com/Dicklesworthstone/charmed_rust",
     short: "Port of Charm's Bubbletea, Lipgloss, and Bubbles TUI libraries to idiomatic Rust.",
     description:
@@ -1535,7 +1523,7 @@ export const projects: Project[] = [
   {
     name: "Rich Rust",
     kind: "rust-port",
-    badge: "34 stars",
+    badge: "92 stars",
     href: "https://github.com/Dicklesworthstone/rich_rust",
     short: "Beautiful terminal output library for Rust inspired by Python's Rich.",
     description:
@@ -1545,7 +1533,7 @@ export const projects: Project[] = [
   {
     name: "OpenTUI Rust",
     kind: "rust-port",
-    badge: "14 stars",
+    badge: "43 stars",
     href: "https://github.com/Dicklesworthstone/opentui_rust",
     short: "High-performance TUI rendering engine with RGBA alpha blending and scissor clipping.",
     description:
@@ -1555,7 +1543,7 @@ export const projects: Project[] = [
   {
     name: "Post Compact Reminder",
     kind: "oss",
-    badge: "34 stars",
+    badge: "55 stars",
     href: "https://github.com/Dicklesworthstone/post_compact_reminder",
     short: "Claude Code hook that re-reads AGENTS.md after context compaction.",
     description:
@@ -1565,7 +1553,7 @@ export const projects: Project[] = [
   {
     name: "Agent Settings Backup",
     kind: "oss",
-    badge: "23 stars",
+    badge: "36 stars",
     href: "https://github.com/Dicklesworthstone/agent_settings_backup_script",
     short: "Backup and sync settings across AI coding agents.",
     description:
@@ -1575,7 +1563,7 @@ export const projects: Project[] = [
   {
     name: "Vibe Cockpit",
     kind: "oss",
-    badge: "18 stars",
+    badge: "25 stars",
     href: "https://github.com/Dicklesworthstone/vibe_cockpit",
     short: "Monitoring and observability dashboard for AI coding agent fleets.",
     description:
@@ -1585,7 +1573,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Usage Tracker",
     kind: "oss",
-    badge: "23 stars",
+    badge: "94 stars",
     href: "https://github.com/Dicklesworthstone/coding_agent_usage_tracker",
     short: "Cross-platform CLI for tracking LLM provider usage across Codex, Claude, and Gemini.",
     description:
@@ -1595,9 +1583,9 @@ export const projects: Project[] = [
   {
     name: "FrankenSQLite",
     kind: "oss",
-    badge: "217 stars",
+    badge: "252 stars",
     href: "https://github.com/Dicklesworthstone/frankensqlite",
-    short: "Clean-room Rust reimplementation of SQLite with MVCC, concurrent writers, and RaptorQ self-healing. 26-crate workspace.",
+    short: "Clean-room Rust reimplementation of SQLite with MVCC, concurrent writers, and RaptorQ self-healing.",
     description:
       "A from-scratch SQLite implementation in Rust with a 26-member workspace. Features MVCC page-level versioning for concurrent read/write access, information-theoretic durability via RaptorQ repair symbols, WASM support, and a C-compatible API layer. Part of the FrankenSuite of clean-room Rust reimplementations. Project website at frankensqlite.com.",
     tags: ["Rust", "Database", "SQLite", "Systems", "FrankenSuite"],
@@ -1607,18 +1595,18 @@ export const projects: Project[] = [
   {
     name: "FrankenTerm",
     kind: "oss",
-    badge: "110 stars",
+    badge: "128 stars",
     href: "https://github.com/Dicklesworthstone/frankenterm",
-    short: "Swarm-native terminal platform in Rust with 120+ crates and 45K+ tests, replacing legacy workflows for AI agent fleets.",
+    short: "Swarm-native terminal platform in Rust, replacing legacy workflows for AI agent fleets.",
     description:
-      "A swarm-native terminal platform forked from WezTerm and heavily extended with 120+ workspace crates, 482 modules, and 45K+ tests. Designed for orchestrating fleets of 200+ concurrent AI coding agents with native multiplexing, session persistence, deterministic rendering, real-time pane output capture, pattern-matching state detection, event-driven workflows, FTS5 full-text search, and a policy engine for safe multi-agent control.",
+      "A swarm-native terminal platform forked from WezTerm and heavily extended. Designed for orchestrating fleets of 200+ concurrent AI coding agents with native multiplexing, session persistence, deterministic rendering, real-time pane output capture, pattern-matching state detection, event-driven workflows, FTS5 full-text search, and a policy engine for safe multi-agent control.",
     tags: ["Rust", "Terminal", "Systems", "Multi-Agent", "FrankenSuite", "Flywheel"],
     size: "tall",
   },
   {
     name: "FrankenSearch",
     kind: "oss",
-    badge: "83 stars",
+    badge: "99 stars",
     href: "https://github.com/Dicklesworthstone/frankensearch",
     short: "Two-tier hybrid local search engine with HNSW ANN, full-text search, and cross-encoder reranking.",
     description:
@@ -1628,7 +1616,7 @@ export const projects: Project[] = [
   {
     name: "FrankenRedis",
     kind: "oss",
-    badge: "26 stars",
+    badge: "30 stars",
     href: "https://github.com/Dicklesworthstone/frankenredis",
     short: "Clean-room Redis reimplementation in Rust targeting full drop-in protocol parity.",
     description:
@@ -1638,17 +1626,17 @@ export const projects: Project[] = [
   {
     name: "FrankenPandas",
     kind: "oss",
-    badge: "21 stars",
+    badge: "22 stars",
     href: "https://github.com/Dicklesworthstone/frankenpandas",
-    short: "Full pandas API reimplementation in clean Rust with columnar storage and 1,500+ tests.",
+    short: "Full pandas API reimplementation in clean Rust with columnar storage and differential conformance against live pandas.",
     description:
-      "A clean-room reimplementation of the Python pandas API in Rust with columnar storage, 7 IO formats (CSV, JSON, JSONL, Parquet, Excel, SQL, Feather), and 1,500+ passing tests. Part of the FrankenSuite.",
+      "A clean-room reimplementation of the Python pandas API in Rust with columnar storage, 7 IO formats (CSV, JSON, JSONL, Parquet, Excel, SQL, Feather), and differential conformance testing against a live pandas oracle. Part of the FrankenSuite.",
     tags: ["Rust", "Data Science", "Python", "Systems", "FrankenSuite"],
   },
   {
     name: "FrankenJAX",
     kind: "oss",
-    badge: "10 stars",
+    badge: "14 stars",
     href: "https://github.com/Dicklesworthstone/frankenjax",
     short: "JAX transform semantics in Rust with JAXPR-like IR, 110 primitives, and full AD coverage.",
     description:
@@ -1658,17 +1646,17 @@ export const projects: Project[] = [
   {
     name: "FrankenNumPy",
     kind: "oss",
-    badge: "15 stars",
+    badge: "24 stars",
     href: "https://github.com/Dicklesworthstone/franken_numpy",
-    short: "Memory-safe NumPy reimplementation in Rust with 2,282 passing tests and bit-exact RNG parity.",
+    short: "Memory-safe NumPy reimplementation in Rust with bit-exact RNG parity.",
     description:
-      "A clean-room NumPy reimplementation in Rust across 9 crates with zero unsafe code. Achieves bit-exact RNG parity with NumPy and passes 2,282 conformance tests. Part of the FrankenSuite.",
+      "A clean-room NumPy reimplementation in Rust, with unsafe code forbidden outside the PyO3 binding layer. Achieves bit-exact RNG parity with NumPy, backed by a conformance suite. Part of the FrankenSuite.",
     tags: ["Rust", "Math", "Python", "Systems", "FrankenSuite"],
   },
   {
     name: "FrankenSciPy",
     kind: "oss",
-    badge: "13 stars",
+    badge: "18 stars",
     href: "https://github.com/Dicklesworthstone/frankenscipy",
     short: "Clean-room SciPy reimplementation with Condition-Aware Solver Portfolio (CASP).",
     description:
@@ -1678,7 +1666,7 @@ export const projects: Project[] = [
   {
     name: "FrankenTorch",
     kind: "oss",
-    badge: "16 stars",
+    badge: "17 stars",
     href: "https://github.com/Dicklesworthstone/frankentorch",
     short: "PyTorch reimplementation in Rust with Deterministic Autograd Contract (DAC).",
     description:
@@ -1688,21 +1676,21 @@ export const projects: Project[] = [
   {
     name: "FrankenMermaid",
     kind: "oss",
-    badge: "51 stars",
+    badge: "68 stars",
     href: "https://github.com/Dicklesworthstone/frankenmermaid",
     short: "Rust-first Mermaid-compatible diagram engine with 25+ diagram types and deterministic layout.",
     description:
-      "A Mermaid diagram engine reimplemented in Rust that parses all 25+ diagram types with deterministic layout, 200+ tests, and WASM-ready compilation. Part of the FrankenSuite.",
+      "A Mermaid diagram engine reimplemented in Rust that parses all 25+ diagram types with deterministic layout and WASM-ready compilation. Part of the FrankenSuite.",
     tags: ["Rust", "Visualization", "Diagrams", "Systems", "FrankenSuite"],
   },
   {
     name: "FrankenFS",
     kind: "oss",
-    badge: "21 stars",
+    badge: "25 stars",
     href: "https://github.com/Dicklesworthstone/frankenfs",
     short: "Memory-safe filesystem in Rust with RaptorQ fountain codes. Corrupted blocks are reconstructed mathematically, not just detected.",
     description:
-      "A ground-up filesystem reimplementation in Rust with block-level MVCC for snapshot-consistent reads and information-theoretic self-healing via RaptorQ fountain codes. Unlike RAID (dedicated parity drives, catastrophic failure when too many die), RaptorQ repair symbols are distributed across the filesystem itself: any corrupted block can be reconstructed from any K' other symbols with mathematical certainty. 2,146 tests. Currently FUSE-based for userspace development, with a path toward a kernel module. The end state is a filesystem where silent data corruption is not just detected but automatically repaired — no scrub runs, no manual intervention.",
+      "A ground-up filesystem reimplementation in Rust with block-level MVCC for snapshot-consistent reads and information-theoretic self-healing via RaptorQ fountain codes. Unlike RAID (dedicated parity drives, catastrophic failure when too many die), RaptorQ repair symbols are distributed across the filesystem itself: any corrupted block can be reconstructed from any K' other symbols with mathematical certainty. It mounts through FUSE and ships offline-image tools and a background scrub worker.",
     tags: ["Rust", "Filesystem", "Systems", "FrankenSuite"],
     size: "large",
     gradient: "from-rose-500/20 via-pink-500/20 to-fuchsia-500/20",
@@ -1710,7 +1698,7 @@ export const projects: Project[] = [
   {
     name: "FrankenLibC",
     kind: "oss",
-    badge: "49 stars",
+    badge: "51 stars",
     href: "https://github.com/Dicklesworthstone/frankenlibc",
     short: "Rust-based libc that retrofits memory safety onto any C program via LD_PRELOAD. No recompilation, no source changes.",
     description:
@@ -1722,7 +1710,7 @@ export const projects: Project[] = [
   {
     name: "FrankenEngine",
     kind: "oss",
-    badge: "30 stars",
+    badge: "36 stars",
     href: "https://github.com/Dicklesworthstone/franken_engine",
     short: "Native Rust runtime for adversarial extension workloads. Deterministic replay, cryptographic decision receipts, fleet quarantine.",
     description:
@@ -1734,7 +1722,7 @@ export const projects: Project[] = [
   {
     name: "FrankenNode",
     kind: "oss",
-    badge: "29 stars",
+    badge: "31 stars",
     href: "https://github.com/Dicklesworthstone/franken_node",
     short: "Trust-native JS/TS runtime on FrankenEngine. Compatibility oracle, migration autopilot, per-extension trust cards, incident replay.",
     description:
@@ -1746,7 +1734,7 @@ export const projects: Project[] = [
   {
     name: "FrankenNetworkX",
     kind: "oss",
-    badge: "23 stars",
+    badge: "28 stars",
     href: "https://github.com/Dicklesworthstone/franken_networkx",
     short: "NetworkX graph library drop-in replacement in Rust with Python bindings.",
     description:
@@ -1756,7 +1744,7 @@ export const projects: Project[] = [
   {
     name: "FrankenWhisper",
     kind: "oss",
-    badge: "89 stars",
+    badge: "98 stars",
     href: "https://github.com/Dicklesworthstone/franken_whisper",
     short: "Clean-room Whisper speech recognition model in Rust.",
     description:
@@ -1766,7 +1754,7 @@ export const projects: Project[] = [
   {
     name: "Cross Agent Session Resumer",
     kind: "oss",
-    badge: "111 stars",
+    badge: "131 stars",
     href: "https://github.com/Dicklesworthstone/cross_agent_session_resumer",
     short: "Convert and resume AI sessions across Claude Code, Codex, Gemini, and other providers.",
     description:
@@ -1776,11 +1764,11 @@ export const projects: Project[] = [
   {
     name: "MCP Agent Mail Rust",
     kind: "oss",
-    badge: "158 stars",
+    badge: "294 stars",
     href: "https://github.com/Dicklesworthstone/mcp_agent_mail_rust",
-    short: "High-performance Rust rewrite of MCP Agent Mail with 12-crate workspace and FrankenSearch integration.",
+    short: "High-performance Rust rewrite of MCP Agent Mail with a TUI, a web UI, and FrankenSearch integration.",
     description:
-      "A ground-up Rust reimplementation of MCP Agent Mail with a 12-crate workspace. Features mail-like coordination with Git artifacts, SQLite indexing, FastMCP server, and advanced hybrid search via FrankenSearch integration.",
+      "A ground-up Rust reimplementation of MCP Agent Mail with a TUI, a web UI, and an agent-first robot CLI. Features mail-like coordination with Git artifacts, SQLite indexing, FastMCP server, and advanced hybrid search via FrankenSearch integration.",
     tags: ["Rust", "MCP", "Agents", "Collaboration", "Flywheel"],
   },
   {
@@ -1796,7 +1784,7 @@ export const projects: Project[] = [
   {
     name: "FrankenOCR",
     kind: "oss",
-    badge: "315 stars",
+    badge: "349 stars",
     href: "https://github.com/Dicklesworthstone/franken_ocr",
     short: "Baidu Unlimited-OCR (3B MoE VLM) on CPU in pure Rust without Python dependencies.",
     description:
@@ -1808,7 +1796,7 @@ export const projects: Project[] = [
   {
     name: "FrankenMarkdown",
     kind: "oss",
-    badge: "96 stars",
+    badge: "112 stars",
     href: "https://github.com/Dicklesworthstone/franken_markdown",
     short: "Zero-dependency Markdown to HTML and tagged PDF engine with custom typesetter and font subsetter.",
     description:
@@ -1818,17 +1806,17 @@ export const projects: Project[] = [
   {
     name: "FrankenSim",
     kind: "oss",
-    badge: "49 stars",
+    badge: "87 stars",
     href: "https://github.com/Dicklesworthstone/frankensim",
-    short: "Simulation workspace for geometry, numerics, meshing, solvers, and rendering across 126 contract crates.",
+    short: "Simulation workspace for geometry, numerics, meshing, solvers, and rendering, built from contract-backed crates.",
     description:
-      "A comprehensive scientific and engineering simulation workspace in Rust with 126 contract-backed crates spanning computational geometry, finite-element meshing, iterative solvers, and real-time visualization.",
+      "A comprehensive scientific and engineering simulation workspace in Rust, built from contract-backed crates spanning computational geometry, finite-element meshing, iterative solvers, and real-time visualization.",
     tags: ["Rust", "Simulation", "Math", "Physics", "FrankenSuite"],
   },
   {
     name: "FrankenGit",
     kind: "oss",
-    badge: "24 stars",
+    badge: "53 stars",
     href: "https://github.com/Dicklesworthstone/frankengit",
     short: "Git-compatible forge in Rust for human and AI coding agents with verifiable recovery.",
     description:
@@ -1838,17 +1826,17 @@ export const projects: Project[] = [
   {
     name: "FrankenLean",
     kind: "oss",
-    badge: "16 stars",
+    badge: "50 stars",
     href: "https://github.com/Dicklesworthstone/franken_lean",
     short: "Lean 4 theorem prover toolchain reimplemented in Rust with dual-engine kernel and .olean compatibility.",
     description:
-      "A clean-room Rust implementation of the Lean 4 interactive theorem prover toolchain with .olean file support, C ABI compatibility, Language Server Protocol (LSP), and a dual-engine kernel capped at 12 KLOC.",
+      "A clean-room Rust implementation of the Lean 4 interactive theorem prover toolchain with .olean file support, C ABI compatibility, Language Server Protocol (LSP), and a deliberately small dual-engine kernel.",
     tags: ["Rust", "Math", "Theorem Proving", "Lean", "FrankenSuite"],
   },
   {
     name: "FrankenGraphDB",
     kind: "oss",
-    badge: "23 stars",
+    badge: "34 stars",
     href: "https://github.com/Dicklesworthstone/frankengraphdb",
     short: "Property-graph database in Rust with MVCC, time travel, and fountain-coded commit replication.",
     description:
@@ -1858,7 +1846,7 @@ export const projects: Project[] = [
   {
     name: "FrankenTTS",
     kind: "oss",
-    badge: "40 stars",
+    badge: "49 stars",
     href: "https://github.com/Dicklesworthstone/franken_tts",
     short: "Qwen3-TTS zero-shot voice cloning on CPU in pure Rust with custom int8 kernels.",
     description:
@@ -1868,7 +1856,7 @@ export const projects: Project[] = [
   {
     name: "Classic Patents",
     kind: "product",
-    badge: "100+ stars",
+    badge: "100+ patents",
     href: "https://classic-patents.com",
     short: "Digital museum of landmark patents with corrected transcripts, engineering notes, and 3D simulations.",
     description:

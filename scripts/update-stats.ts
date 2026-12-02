@@ -5,7 +5,8 @@
  * Run with: bun run scripts/update-stats.ts
  *
  * Stats sources:
- * - GitHub stars: Fetched from GitHub API (free, no auth needed for public repos)
+ * - GitHub stars: Fetched from GitHub API (free, no auth needed for public repos). Sets the
+ *   hero total and every project card's "N stars" badge whose href is one of the user's repos.
  * - Twitter followers: Read from TWITTER_FOLLOWERS env var (API requires paid access)
  *
  * Environment variables:
@@ -39,11 +40,18 @@ function getGitHubUsername(): string {
 const GITHUB_USERNAME = getGitHubUsername();
 
 interface RepoData {
+  name: string;
   stargazers_count: number;
   fork: boolean;
 }
 
-async function fetchGitHubStars(): Promise<string | null> {
+interface StarData {
+  total: string;
+  /** Lowercased repo name -> live star count, for the project cards' "N stars" badges. */
+  byRepo: Map<string, number>;
+}
+
+async function fetchGitHubStars(): Promise<StarData | null> {
   try {
     console.log("Fetching GitHub stars...");
 
@@ -51,6 +59,7 @@ async function fetchGitHubStars(): Promise<string | null> {
     let page = 1;
     let totalStars = 0;
     let hasMore = true;
+    const byRepo = new Map<string, number>();
 
     while (hasMore) {
       const response = await fetch(
@@ -59,6 +68,7 @@ async function fetchGitHubStars(): Promise<string | null> {
           headers: {
             "Accept": "application/vnd.github.v3+json",
             "User-Agent": "jeffreyemanuel.com-stats-updater",
+            ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
           },
         }
       );
@@ -74,31 +84,73 @@ async function fetchGitHubStars(): Promise<string | null> {
         hasMore = false;
       } else {
         // Only count non-forked repos
-        const pageStars = repos
-          .filter((repo) => !repo.fork)
-          .reduce((sum, repo) => sum + repo.stargazers_count, 0);
-        totalStars += pageStars;
+        for (const repo of repos.filter((r) => !r.fork)) {
+          totalStars += repo.stargazers_count;
+          byRepo.set(repo.name.toLowerCase(), repo.stargazers_count);
+        }
         page++;
       }
     }
 
     console.log(`Total GitHub stars: ${totalStars}`);
 
-    // Format the number
+    // Round down: the value carries a "+", so rounding up (34,560 -> "34.6K+") would overstate it.
     if (totalStars >= 1000) {
-      const formatted = (totalStars / 1000).toFixed(1).replace(/\.0$/, "");
-      return `${formatted}K+`;
+      const formatted = (Math.floor(totalStars / 100) / 10).toFixed(1).replace(/\.0$/, "");
+      return { total: `${formatted}K+`, byRepo };
     }
-    return `${totalStars}+`;
+    return { total: `${totalStars}+`, byRepo };
   } catch (error) {
     console.error("Error fetching GitHub stars:", error);
     return null;
   }
 }
 
-function updateContentFile(stats: { githubStars?: string; twitterFollowers?: string }) {
-  let content = readFileSync(CONTENT_FILE, "utf-8");
+interface Stats {
+  githubStars?: string;
+  twitterFollowers?: string;
+  repoStars?: Map<string, number>;
+}
+
+/**
+ * Rewrite each project card's `badge: "N stars"` from the live count of the repo in the
+ * `href` that follows it. Cards linking elsewhere, or to a repo the API did not return
+ * (private or renamed), keep their badge and are listed so they can be fixed by hand.
+ */
+function updateRepoStarBadges(content: string, repoStars: Map<string, number>): string {
+  const user = GITHUB_USERNAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const badgeRegex = new RegExp(
+    `(badge:\\s*)(["'])[\\d,]+\\+? stars\\2(,\\s*href:\\s*["']https://github\\.com/${user}/([^"'/#?]+))`,
+    "gi",
+  );
+  let changed = 0;
+  const unmatched: string[] = [];
+  const next = content.replace(badgeRegex, (whole, prefix, quote, rest, repo: string) => {
+    const stars = repoStars.get(repo.toLowerCase());
+    if (stars === undefined) {
+      unmatched.push(repo);
+      return whole;
+    }
+    const replacement = `${prefix}${quote}${stars.toLocaleString("en-US")} stars${quote}${rest}`;
+    if (replacement !== whole) changed++;
+    return replacement;
+  });
+  console.log(`Updated ${changed} project star badges`);
+  if (unmatched.length) {
+    console.warn(`No live star count for: ${unmatched.join(", ")} (private, renamed, or deleted?)`);
+  }
+  return next;
+}
+
+function updateContentFile(stats: Stats) {
+  const original = readFileSync(CONTENT_FILE, "utf-8");
+  let content = original;
   let updated = false;
+
+  if (stats.repoStars) {
+    content = updateRepoStarBadges(content, stats.repoStars);
+    updated = content !== original;
+  }
 
   if (stats.githubStars) {
     // Match label: "GitHub Stars" ... value: "16K+" (robust to quotes)
@@ -136,17 +188,18 @@ async function main() {
 
   console.log("Starting stats update...\n");
 
-  const stats: { githubStars?: string; twitterFollowers?: string } = {};
+  const stats: Stats = {};
 
-  // GitHub stars - fetch from API or use env var
+  // GitHub stars - fetch from API (the per-project badges always need it) or use env var
+  const fetchedStars = await fetchGitHubStars();
+  if (fetchedStars) {
+    stats.repoStars = fetchedStars.byRepo;
+  }
   if (process.env.GITHUB_STARS) {
     stats.githubStars = process.env.GITHUB_STARS;
     console.log(`Using GITHUB_STARS env var: ${stats.githubStars}`);
-  } else {
-    const fetchedStars = await fetchGitHubStars();
-    if (fetchedStars) {
-      stats.githubStars = fetchedStars;
-    }
+  } else if (fetchedStars) {
+    stats.githubStars = fetchedStars.total;
   }
 
   // Twitter followers - env var only (API requires paid access)
@@ -156,7 +209,7 @@ async function main() {
   }
 
   // Update the content file
-  if (stats.githubStars || stats.twitterFollowers) {
+  if (stats.githubStars || stats.twitterFollowers || stats.repoStars) {
     updateContentFile(stats);
   } else {
     console.log("No stats to update.");
