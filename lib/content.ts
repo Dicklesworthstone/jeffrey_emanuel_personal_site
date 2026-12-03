@@ -147,7 +147,9 @@ export const endorsements: Endorsement[] = [
   },
   {
     id: "levine-nvidia",
-    quote: "A candidate for the most impactful short research report ever written.",
+    // Every source quoting Levine (MarketWatch via Slashdot) has "...ever."; no
+    // source has "ever written". Which column carries it is unconfirmed: see bd-fqc5.
+    quote: "A candidate for the most impactful short research report ever.",
     author: {
       name: "Matt Levine",
       title: "Columnist",
@@ -183,7 +185,9 @@ export const endorsements: Endorsement[] = [
   },
   {
     id: "slashdot-feature",
-    quote: "Emanuel's essay went viral across finance Twitter and tech circles, drawing attention from analysts and investors worldwide.",
+    // The story's own headline. The previous quote ("Emanuel's essay went viral
+    // across finance Twitter...") appears nowhere in the Slashdot story.
+    quote: "One Blogger Helped Spark NVIDIA's $600B Stock Collapse",
     author: {
       name: "Slashdot Editors",
       company: "Slashdot",
