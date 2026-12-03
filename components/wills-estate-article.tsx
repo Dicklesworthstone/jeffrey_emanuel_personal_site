@@ -774,9 +774,10 @@ export function WillsEstateArticle() {
 
           <p>
             The recommended setup is both. Do the initial deep work in
-            Claude Code with Opus 4.7 at the maximum thinking-effort tier,
-            then hand the resulting package to Codex with GPT-5.4 at the
-            maximum reasoning-effort tier and ask it to audit what Claude
+            Claude Code with the newest Opus model at the maximum
+            thinking-effort tier, then hand the resulting package to Codex
+            with the newest GPT model at the maximum reasoning-effort tier
+            and ask it to audit what Claude
             produced. The two frontier models do not overlap perfectly; a
             gap one misses the other usually catches. About two hundred
             and twenty dollars for a month of both is the cheapest
@@ -791,8 +792,8 @@ export function WillsEstateArticle() {
             desktop app. The controls live right in the message entry
             field. In Codex Desktop, click the{" "}
             <Mono>Select reasoning effort</Mono> control and set it to{" "}
-            <Mono>Extra High</Mono>. In Claude Code, pick{" "}
-            <Mono>Opus 4.7</Mono> as the model and turn on{" "}
+            <Mono>Extra High</Mono>. In Claude Code, pick the newest{" "}
+            <Mono>Opus</Mono> model and turn on{" "}
             <Mono>Adaptive Thinking</Mono>. These are the highest
             reasoning tiers each tool exposes as of 2026, and that is
             all it takes.
@@ -983,7 +984,7 @@ export function WillsEstateArticle() {
                 >
                   claude.ai
                 </a>{" "}
-                → Settings → Upgrade → Max 5x ($100/mo). Or{" "}
+                → Settings → Upgrade → Max ($100/mo). Or{" "}
                 <a
                   href="https://chatgpt.com"
                   className="text-cyan-400 underline underline-offset-2"
