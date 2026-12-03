@@ -2305,7 +2305,7 @@ export type MediaItem = {
   kind: "Article" | "Podcast" | "Blog" | "Profile";
   category: "Nvidia & Markets" | "AI & Agents" | "Lumera/Pastel" | "Profile";
   blurb: string;
-  /** ISO date (YYYY-MM-DD). Only set where the date is evidenced in this repo (blurb text or the source URL path). */
+  /** ISO date (YYYY-MM-DD). Only set where the date is evidenced: the source page's own date, the source URL path, or the blurb text. Leave unset rather than guess. */
   date?: string;
 };
 
@@ -2329,6 +2329,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "Delphi Digital Podcast",
     kind: "Podcast",
     category: "Nvidia & Markets",
+    date: "2025-01-31",
     blurb:
       "Tom Shaughnessy and Pondering Durian host an exploration of AI infrastructure disruption, open-source model innovation, and the societal implications of accelerating AGI development. Deep dive into model distillation, scaling laws, and US vs China AI development.",
   },
@@ -2347,6 +2348,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "CGTN America",
     kind: "Podcast",
     category: "Lumera/Pastel",
+    date: "2021-02-13",
     blurb:
       "Television interview discussing Pastel Network's vision for decentralized digital art infrastructure, eliminating intermediaries in art trading, and the future of blockchain-based creative markets.",
   },
@@ -2360,6 +2362,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "Diginomica",
     kind: "Article",
     category: "Nvidia & Markets",
+    date: "2025-02-07",
     blurb:
       "In-depth interview covering the story behind writing 'The Short Case for Nvidia Stock,' the unexpected viral spread through Chamath Palihapitiya and Naval Ravikant's networks, and broader lessons about AI market dynamics and the Dunning-Kruger effect in tech investing.",
   },
@@ -2389,6 +2392,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "TechRadar",
     kind: "Article",
     category: "Nvidia & Markets",
+    date: "2025-03-26",
     blurb:
       "Coverage of my analysis calling CoreWeave 'the WeWork of AI' due to its reliance on quickly depreciating GPUs, lack of durable moat, and structural disadvantages versus hyperscalers. I noted: 'If it really IPOs for $30b+ then it's a much better short than NVDA ever was.'",
   },
