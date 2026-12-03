@@ -45,6 +45,10 @@ export function useKeyboardShortcuts({
     (event: KeyboardEvent) => {
       if (!enabled) return;
 
+      // A page-level handler already consumed this key (e.g. /tldr's tool
+      // search takes "/" in the capture phase); don't act on it twice.
+      if (event.defaultPrevented) return;
+
       // Don't trigger shortcuts when typing in inputs, choosing in a
       // <select>, operating an ARIA widget, or while a dialog/sheet is open.
       const target = event.target as HTMLElement;

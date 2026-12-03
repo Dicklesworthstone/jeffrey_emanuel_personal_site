@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { motion, useReducedMotion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import { Cog, Zap, GitBranch, ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { tldrPageData, tldrToolStarsFetchedAt } from "@/lib/content";
@@ -271,33 +271,42 @@ export function TldrHero({ className, id }: TldrHeroProps) {
             ))}
           </motion.div>
 
-          {/* Scroll indicator - hides after user scrolls */}
-          <AnimatePresence>
-            {!hasScrolled && (
-              <motion.div
-                initial={reducedMotion ? {} : { opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                exit={reducedMotion ? {} : { opacity: 0, y: 20 }}
-                transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6 }}
-                className="mt-16 flex justify-center"
-              >
-                <motion.div
-                  animate={reducedMotion || !isInView ? {} : { y: [0, 8, 0] }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="flex flex-col items-center gap-2 text-slate-500"
-                >
-                  <span className="text-xs font-medium uppercase tracking-wider">
-                    Scroll to explore
-                  </span>
-                  <ArrowDown className="h-5 w-5" />
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Scroll indicator. It fades out once the visitor scrolls but stays
+              in the layout: unmounting it shrank the hero by ~108px about a
+              second after the visitor had scrolled away, so everything below
+              jumped (layout shift) and synergy-diagram nodes slid out from
+              under the pointer mid-click. Decorative, so hidden from AT. */}
+          <motion.div
+            initial={reducedMotion ? {} : { opacity: 0 }}
+            animate={
+              hasScrolled
+                ? { opacity: 0, y: reducedMotion ? 0 : 20 }
+                : isInView
+                  ? { opacity: 1, y: 0 }
+                  : {}
+            }
+            transition={{
+              duration: reducedMotion ? 0 : 0.5,
+              delay: reducedMotion || hasScrolled ? 0 : 0.6,
+            }}
+            className="pointer-events-none mt-16 flex justify-center"
+            aria-hidden="true"
+          >
+            <motion.div
+              animate={reducedMotion || !isInView || hasScrolled ? {} : { y: [0, 8, 0] }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="flex flex-col items-center gap-2 text-slate-500"
+            >
+              <span className="text-xs font-medium uppercase tracking-wider">
+                Scroll to explore
+              </span>
+              <ArrowDown className="h-5 w-5" />
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>

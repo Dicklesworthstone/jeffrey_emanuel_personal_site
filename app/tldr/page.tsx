@@ -69,12 +69,16 @@ function FlywheelExplanation() {
             </div>
           </motion.div>
 
-          {/* Synergy diagram */}
+          {/* Synergy diagram. w-full matters: with only auto margins the grid
+              item shrank to its content, so the legend's text set the SVG's
+              width. Hovering a node shortened the legend, the diagram shrank,
+              and the node slid out from under the pointer, so mouse clicks
+              landed on the backdrop and never navigated. */}
           <motion.div
             initial={reducedMotion ? {} : { opacity: 0, x: 20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.2 }}
-            className="mx-auto max-w-sm lg:max-w-none"
+            className="mx-auto w-full max-w-sm lg:max-w-none"
           >
             <TldrSynergyDiagram tools={tldrFlywheelTools} />
           </motion.div>

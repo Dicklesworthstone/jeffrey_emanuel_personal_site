@@ -367,6 +367,7 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
 
       // g: open GitHub link for focused tool
       if (e.key === "g" && focusedToolId) {
+        e.preventDefault();
         const tool = filteredTools.find((t) => t.id === focusedToolId);
         if (tool) window.open(tool.href, "_blank", "noopener,noreferrer");
         return;
@@ -374,6 +375,7 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
 
       // c: toggle compare mode
       if (e.key === "c") {
+        e.preventDefault();
         setCompareMode((prev) => {
           if (prev) {
             setCompareIds(new Set());
@@ -386,6 +388,7 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
 
       // G: jump to last tool
       if (e.key === "G") {
+        e.preventDefault();
         const last = filteredTools[filteredTools.length - 1];
         if (last) {
           setFocusedToolId(last.id);
@@ -397,8 +400,13 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    // Capture phase, so this page's keys win over the site-wide shortcuts
+    // (also on window) regardless of which listener registered first: "/" must
+    // focus this search, as its kbd hint says, not open the command palette.
+    // Keys handled here call preventDefault, and useKeyboardShortcuts skips
+    // events that are already defaultPrevented.
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
   }, [searchQuery, filteredTools, focusedToolId, reducedMotion]);
 
   const hasResults = filteredTools.length > 0;

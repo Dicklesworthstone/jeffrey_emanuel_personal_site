@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { memo, type CSSProperties } from "react";
-import { useReducedMotion } from "framer-motion";
 import ErrorBoundary from "@/components/error-boundary";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { AlertTriangle } from "lucide-react";
@@ -163,10 +162,12 @@ function VizFallback({ vizId }: { vizId: string }) {
   The skeleton is deliberately not a live region. Seven simultaneous
   `role="status"` regions announced "Loading visualization" on every page
   load; the article now carries one shared status line instead.
+
+  Reduced motion is handled in CSS (motion-reduce:), not with a JS hook: the
+  server cannot know the preference, so a hook rendered "animate-spin" on the
+  server and "" on the client, a hydration mismatch React never patches.
 */
 function VizSkeleton({ vizId }: { vizId: string }) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <div
       data-viz-skeleton={vizId}
@@ -176,9 +177,7 @@ function VizSkeleton({ vizId }: { vizId: string }) {
       <span className="sr-only">Loading visualization</span>
       <div
         aria-hidden="true"
-        className={`h-5 w-5 rounded-full border-2 border-slate-600 border-t-cyan-400 ${
-          prefersReducedMotion ? "" : "animate-spin"
-        }`}
+        className="h-5 w-5 rounded-full border-2 border-slate-600 border-t-cyan-400 animate-spin motion-reduce:animate-none"
       />
     </div>
   );

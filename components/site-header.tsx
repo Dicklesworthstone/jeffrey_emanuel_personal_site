@@ -81,7 +81,7 @@ export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
   );
   const resolvedPath = pathname ?? "";
   const shortcutDisplayKey = shortcutModifier === "Cmd" ? "⌘" : "Ctrl+";
-  const shortcutAriaLabel = `Search site (${shortcutModifier}+K)`;
+  const shortcutAriaKeys = shortcutModifier === "Cmd" ? "Meta+K" : "Control+K";
 
   const { scrollY } = useScroll();
 
@@ -227,16 +227,21 @@ export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
               />
             ))}
 
-            {/* Search Button */}
+            {/* Search Button. Its name comes from its content ("Search", visible
+                at 2xl and screen-reader-only below) rather than an aria-label:
+                a label of "Search site (Cmd+K)" left the visible "⌘K" out of
+                the accessible name (WCAG 2.5.3, axe label-content-name-mismatch).
+                The shortcut is exposed through aria-keyshortcuts instead. */}
             <button
               type="button"
               onClick={onOpenCommandPalette}
               className="group flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
-              aria-label={shortcutAriaLabel}
+              aria-keyshortcuts={shortcutAriaKeys}
             >
-              <Search className="h-4 w-4" />
-              <span className="hidden 2xl:inline">Search</span>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only 2xl:not-sr-only">Search</span>
               <kbd
+                aria-hidden="true"
                 className="hidden rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-xs font-bold text-slate-300 xl:inline-block"
                 suppressHydrationWarning
               >

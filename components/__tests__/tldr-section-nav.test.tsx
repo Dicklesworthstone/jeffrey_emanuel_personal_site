@@ -16,6 +16,11 @@ const mockSections = [
  * simulating the trigger element being out of view (making the nav visible).
  */
 function installVisibleObserverMock() {
+  installObserverMock(false);
+}
+
+/** Same mock, reporting every observed element as intersecting or not. */
+function installObserverMock(isIntersecting: boolean) {
   global.IntersectionObserver = class MockIO {
     cb: IntersectionObserverCallback;
     root = null;
@@ -26,7 +31,7 @@ function installVisibleObserverMock() {
     }
     observe() {
       this.cb(
-        [{ isIntersecting: false } as IntersectionObserverEntry],
+        [{ isIntersecting } as IntersectionObserverEntry],
         this as unknown as IntersectionObserver
       );
     }
@@ -162,6 +167,23 @@ describe("TldrSectionNav", () => {
 
       const nav = screen.getByRole("navigation");
       expect(nav).toHaveClass("extra-class");
+    });
+
+    it("stays in the layout while hidden, but inert and hidden from AT", () => {
+      // Trigger (hero) in view: the bar is hidden. It must still render, since
+      // a sticky bar takes up space and mounting it later shifted the page by
+      // its height, and its buttons must be unreachable while invisible.
+      installObserverMock(true);
+
+      const { container } = render(
+        <TldrSectionNav sections={mockSections} triggerElementId="trigger-el" />
+      );
+
+      const nav = container.querySelector("nav");
+      expect(nav).not.toBeNull();
+      expect(nav).toHaveAttribute("aria-hidden", "true");
+      expect(nav).toHaveAttribute("inert");
+      expect(screen.queryByRole("navigation", { name: /page sections/i })).toBeNull();
     });
   });
 });

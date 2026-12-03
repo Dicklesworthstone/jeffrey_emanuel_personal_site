@@ -28,7 +28,7 @@ describe("SiteHeader", () => {
     // Note: There are two search buttons (desktop and mobile). 
     // The mobile one is in the div with md:hidden.
     // We can select by aria-label "Search" which the mobile button has.
-    // The desktop button has "Search site (Cmd+K)".
+    // The desktop button has no aria-label: its name comes from its content.
     const mobileSearchBtn = screen.getByLabelText("Search");
     fireEvent.click(mobileSearchBtn);
 

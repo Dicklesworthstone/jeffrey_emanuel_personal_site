@@ -654,9 +654,11 @@ export function TldrSynergyDiagram({
           </div>
         </div>
 
-        {/* Legend */}
+        {/* Legend. min-h-8 reserves two lines so swapping the hint for the
+            shorter hover caption never changes the column's height: the page
+            grid centres this column, so a height change moved the diagram. */}
         <div className="mt-3 text-center">
-          <p className="text-xs text-slate-500" aria-live="polite" aria-atomic="true">
+          <p className="min-h-8 text-xs text-slate-500" aria-live="polite" aria-atomic="true">
             {hoveredNode
               ? `Showing connections for ${coreTools.find((t) => t.id === hoveredNode)?.shortName ?? "tool"}`
               : "Hover or tap a tool to see its connections · select it to jump to details"}
