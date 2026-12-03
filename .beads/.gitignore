@@ -18,6 +18,11 @@ bd.sock
 # Local recovery snapshots (fixing-beads-problems skill)
 recovery_*/
 
+# br runtime state and its own recovery backups
+.br-wal-index-*/
+.br_recovery/
+.write-waiters.lock/
+
 # Sync runtime/backoff state (created/removed by bd sync)
 sync-state.json
 
