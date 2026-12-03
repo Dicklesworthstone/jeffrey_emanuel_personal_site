@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { waitForStreamedContent } from "../support/page-ready";
 
 // Known issues that are acceptable or planned for future fixes
 // Color contrast on decorative elements and dark theme may trigger false positives
@@ -9,6 +10,7 @@ const KNOWN_ISSUE_RULES = [
 
 async function openTldrReadyForScan(page: Page) {
   await page.goto("/tldr");
+  await waitForStreamedContent(page);
   const hero = page.locator("#tldr-hero");
   await hero.waitFor({ state: "visible", timeout: 15000 });
 }

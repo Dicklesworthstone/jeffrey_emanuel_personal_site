@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { waitForStreamedContent } from "./support/page-ready";
 
 /**
  * E2E Tests for the About Page
@@ -8,6 +9,7 @@ test.describe("About Page", () => {
   test.beforeEach(async ({ page }) => {
     console.log("[E2E] Navigating to /about");
     await page.goto("/about");
+    await waitForStreamedContent(page);
   });
 
   test("should load the about page", async ({ page }) => {

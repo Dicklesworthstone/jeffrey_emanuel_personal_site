@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForHydration, waitForStreamedContent } from "./support/page-ready";
 
 /**
  * E2E Tests for the Interactive Synergy Diagram on the TL;DR Page
@@ -74,6 +75,10 @@ test.describe("TLDR Page - Interactive Synergy Diagram", () => {
   test.beforeEach(async ({ page }) => {
     console.log("[E2E:Diagram] Navigating to /tldr");
     await page.goto("/tldr", { waitUntil: "domcontentloaded" });
+    // Focus and click checks need the final DOM: no hidden streamed copy of the
+    // diagram, and React attached so handlers and node identity are stable.
+    await waitForStreamedContent(page);
+    await waitForHydration(page);
 
     const diagram = page.locator('svg[aria-label*="synergy diagram"]');
     await expect(diagram).toBeVisible();
