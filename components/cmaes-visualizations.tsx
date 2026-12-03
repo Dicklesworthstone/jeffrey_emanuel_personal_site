@@ -388,6 +388,8 @@ export function HeroCMAES() {
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true }}
         frameloop={capabilities.prefersReducedMotion ? "demand" : "always"}
+        // MeshTransmissionMaterial also renders the scene into its own buffer.
+        shaderWarmup="both"
       >
         <PerspectiveCamera makeDefault position={[0, 0, 35]} fov={45} />
         <Environment preset="night" />
@@ -815,6 +817,8 @@ export function ComparisonViz() {
           <Canvas
             dpr={[1, 2]}
             camera={{ position: [8, 8, 8], fov: 40 }}
+            // ContactShadows renders the scene into its own buffer as well.
+            shaderWarmup="both"
             // Vertical swipes keep scrolling the page; only horizontal drags orbit.
             style={{ touchAction: "pan-y" }}
             onCreated={({ gl }) => { gl.domElement.style.touchAction = "pan-y"; }}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, type CanvasProps } from "@react-three/fiber";
 import { useInView, useReducedMotion } from "framer-motion";
+import ShaderWarmup, { type ShaderWarmupVariants } from "@/components/shader-warmup";
 import { cn, supportsWebGL } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
@@ -12,18 +13,22 @@ const getWebGLServerSnapshot = () => true;
 type GatedCanvasProps = CanvasProps & {
   /** Class for the wrapper div that carries the visibility sentinel */
   wrapperClassName?: string;
+  /** Program variants to precompile; see ShaderWarmupVariants. */
+  shaderWarmup?: ShaderWarmupVariants;
 };
 
 /**
  * R3F <Canvas> whose render loop only runs while it is near the viewport.
  * Article pages mount several WebGL canvases at once; without this gate each
  * one runs its useFrame work at 60fps for the whole page lifetime, including
- * while scrolled far offscreen.
+ * while scrolled far offscreen. The loop also waits for ShaderWarmup, so the
+ * first frame does not stall the page compiling shaders.
  */
 export default function GatedCanvas({
   children,
   wrapperClassName,
   frameloop,
+  shaderWarmup,
   ...props
 }: GatedCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -32,6 +37,8 @@ export default function GatedCanvas({
   // changes show), but only on demand — no continuous time-based motion.
   const prefersReducedMotion = useReducedMotion();
   const hasWebGL = useSyncExternalStore(emptySubscribe, getWebGLClientSnapshot, getWebGLServerSnapshot);
+  const [shadersReady, setShadersReady] = useState(false);
+  const markShadersReady = useCallback(() => setShadersReady(true), []);
 
   // Without WebGL, mounting a Canvas throws an uncatchable async
   // context-creation error — render an empty placeholder instead.
@@ -43,8 +50,9 @@ export default function GatedCanvas({
 
   return (
     <div ref={wrapperRef} className={cn("h-full w-full", wrapperClassName)}>
-      <Canvas {...props} frameloop={isInView ? activeLoop : "never"}>
+      <Canvas {...props} frameloop={isInView && shadersReady ? activeLoop : "never"}>
         {children}
+        <ShaderWarmup onReady={markShadersReady} variants={shaderWarmup} />
       </Canvas>
     </div>
   );

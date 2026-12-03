@@ -1,9 +1,10 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense, Component, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense, Component, type ReactNode } from "react";
 import * as THREE from "three";
 import { Sparkles } from "lucide-react";
+import ShaderWarmup from "@/components/shader-warmup";
 import { supportsWebGL } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -823,6 +824,9 @@ export default function HeaderIcon3D() {
     () => false
   );
   const isMountedRef = useRef(false);
+  // The render loop waits until ShaderWarmup has compiled the icon's shaders.
+  const [shadersReady, setShadersReady] = useState(false);
+  const markShadersReady = useCallback(() => setShadersReady(true), []);
 
   // Stop the render loop entirely while the tab is hidden
   useEffect(() => {
@@ -879,7 +883,7 @@ export default function HeaderIcon3D() {
         <Suspense fallback={<StaticFallback />}>
           <Canvas
             camera={{ position: [0, 0, 2], fov: 45 }}
-            frameloop={pageVisible ? "demand" : "never"}
+            frameloop={pageVisible && shadersReady ? "demand" : "never"}
             dpr={1}
             gl={{
               antialias: false,
@@ -893,6 +897,7 @@ export default function HeaderIcon3D() {
             onError={handleCanvasError}
           >
             <Scene />
+            <ShaderWarmup onReady={markShadersReady} />
           </Canvas>
         </Suspense>
       </ThreeErrorBoundary>

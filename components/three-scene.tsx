@@ -5,6 +5,7 @@ import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState, useCallback, createContext, useContext, useSyncExternalStore } from "react";
 import type { JSX } from "react";
 import * as THREE from "three";
+import ShaderWarmup from "@/components/shader-warmup";
 import {
   useDeviceCapabilities,
   type QualitySettings,
@@ -3841,6 +3842,10 @@ export default function ThreeScene({
     getFinePointerServerSnapshot,
   );
 
+  // The render loop waits until ShaderWarmup has compiled the scene's shaders.
+  const [shadersReady, setShadersReady] = useState(false);
+  const markShadersReady = useCallback(() => setShadersReady(true), []);
+
   // Dynamic DPR state for performance scaling
   const [currentDpr, setCurrentDpr] = useState<number>(maxDpr);
   const [perfMode, setPerfMode] = useState<"normal" | "safe">("normal");
@@ -3941,7 +3946,7 @@ export default function ThreeScene({
         className="h-full w-full"
         dpr={currentDpr}
         style={{ touchAction: "pan-y" }}
-        frameloop={allowAnimation ? "always" : "demand"}
+        frameloop={!shadersReady ? "never" : allowAnimation ? "always" : "demand"}
         // MSAA on a 1000x460 canvas at dpr 2 is the single largest fill-rate
         // cost here; low-tier devices trade it for a stable frame rate.
         gl={{
@@ -3983,6 +3988,7 @@ export default function ThreeScene({
           />
           <TouchActionSync />
         </QualityContext.Provider>
+        <ShaderWarmup onReady={markShadersReady} />
       </Canvas>
     </div>
   );

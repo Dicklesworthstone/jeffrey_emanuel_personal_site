@@ -410,6 +410,7 @@ export function ConstraintViz() {
               camera={{ position: [0, 0, 5], fov: 45 }}
               dpr={[1, maxDpr]}
               frameloop={frozen ? "demand" : undefined}
+              shaderWarmup={high ? "offscreen" : "both"}
             >
               <color attach="background" args={['#050508']} />
               <Stars radius={100} depth={50} count={Math.max(300, Math.round(2000 * particles))} factor={4} saturation={0} fade speed={frozen ? 0 : 1} />
@@ -627,7 +628,7 @@ export function QualityCurveViz() {
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] opacity-20" aria-hidden="true" />
 
           <div className="absolute inset-0" aria-hidden="true">
-            <Canvas gl={{ alpha: true }} camera={{ position: [0, 0, 4] }} dpr={[1, maxDpr]} frameloop={frozen ? "demand" : undefined}>
+            <Canvas gl={{ alpha: true }} camera={{ position: [0, 0, 4] }} dpr={[1, maxDpr]} frameloop={frozen ? "demand" : undefined} shaderWarmup={high ? "offscreen" : "both"}>
               <ambientLight intensity={0.5} />
               <pointLight position={[10, 10, 10]} intensity={1} />
               <ShakeGroup active={zone === "over"} frozen={frozen}>
@@ -857,7 +858,7 @@ export function PlanExecuteViz() {
       <div className="px-4 md:px-6 py-6 md:py-8">
         <div className="relative w-full aspect-[16/9] md:aspect-[21/9] rounded-2xl bg-[#050508] border border-white/5 overflow-hidden shadow-2xl">
           <div className="absolute inset-0" aria-hidden="true">
-            <Canvas dpr={[1, maxDpr]} frameloop={frozen ? "demand" : undefined}>
+            <Canvas dpr={[1, maxDpr]} frameloop={frozen ? "demand" : undefined} shaderWarmup={high ? "offscreen" : "both"}>
               <PerspectiveCamera makeDefault position={[0, 0, PLAN_DISTANCE]} fov={40} />
               <CameraControls ref={controlsRef} minDistance={2} maxDistance={20} enabled={false} />
               <Stars radius={100} depth={50} count={Math.max(500, Math.round(5000 * particles))} factor={4} saturation={0} fade speed={frozen ? 0 : 1} />
