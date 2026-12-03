@@ -181,7 +181,7 @@ Ask the attorney:
 
 ## Cost math, one more time
 
-- $100 for one month of Claude Max, or $200 for GPT Pro.
+- $100 for one month of Claude Max, or $100 for ChatGPT Pro (the Pro 100 plan).
 - $20 for one month of jeffreys-skills.md.
 - Rough total: $120 for a serious weekend if you use Claude.
 - Baseline: often $15,000 to $25,000 for an attorney to do the entire process from scratch.
