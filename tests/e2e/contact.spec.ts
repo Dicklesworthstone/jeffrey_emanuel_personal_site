@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { siteConfig } from "../../lib/site-config";
 
 /**
  * E2E Tests for the Contact Page
@@ -44,18 +45,27 @@ test.describe("Contact Page", () => {
     console.log("[E2E] Social links verified");
   });
 
-  test("should display newsletter signup", async ({ page }) => {
-    console.log("[E2E] Testing newsletter signup visibility");
-    
-    // The newsletter on contact page uses "Or just follow along" heading
-    await expect(page.getByText("Or just follow along")).toBeVisible();
-    
-    // Check input exists (visually hidden label "Email address")
-    await expect(page.getByLabel("Email address")).toBeVisible();
-    
-    // Check button exists
-    await expect(page.getByRole("button", { name: /subscribe/i })).toBeVisible();
-    
-    console.log("[E2E] Newsletter component verified");
+  // The newsletter ships behind siteConfig.features.newsletter (off while the
+  // Buttondown list 404s, bd-4xqp), so check whichever state the flag says.
+  test("should show the newsletter signup only when the feature is on", async ({ page }) => {
+    console.log(`[E2E] Newsletter feature flag: ${siteConfig.features.newsletter}`);
+
+    if (siteConfig.features.newsletter) {
+      // The newsletter on contact page uses "Or just follow along" heading
+      await expect(page.getByText("Or just follow along")).toBeVisible();
+
+      // Check input exists (visually hidden label "Email address")
+      await expect(page.getByLabel("Email address")).toBeVisible();
+
+      // Check button exists
+      await expect(page.getByRole("button", { name: /subscribe/i })).toBeVisible();
+      console.log("[E2E] Newsletter component verified");
+    } else {
+      // A disabled newsletter must not render a form that cannot deliver
+      await expect(page.getByRole("heading", { name: /get in touch/i, level: 1 })).toBeVisible();
+      await expect(page.getByText("Or just follow along")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /subscribe/i })).toHaveCount(0);
+      console.log("[E2E] Newsletter correctly hidden");
+    }
   });
 });

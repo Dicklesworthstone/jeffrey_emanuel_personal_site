@@ -10,6 +10,10 @@ import { test, expect } from "@playwright/test";
  * Debug with: PWDEBUG=1 bunx playwright test tests/e2e/performance-optimization.spec.ts
  */
 
+// The homepage has two <dl>s: the stats grid and, nested inside it, the X
+// stats card's collapsed engagement list. The stats grid is therefore always
+// the first <dl> in document order, hence locator("dl").first().
+
 test.describe("Performance Optimization - Stats Grid", () => {
   test("stats display correctly on homepage", async ({ page }) => {
     console.log("[E2E] Testing stats grid functionality after memoization");
@@ -19,7 +23,7 @@ test.describe("Performance Optimization - Stats Grid", () => {
 
     // Wait for stats to be visible
     console.log("[E2E] Waiting for stats section");
-    const statsSection = page.locator("dl");
+    const statsSection = page.locator("dl").first();
     await expect(statsSection).toBeVisible();
     console.log("[E2E] Stats section visible");
 
@@ -45,7 +49,7 @@ test.describe("Performance Optimization - Stats Grid", () => {
 
     // Scroll to stats section
     console.log("[E2E] Scrolling stats into view");
-    const statsSection = page.locator("dl");
+    const statsSection = page.locator("dl").first();
     await statsSection.scrollIntoViewIfNeeded();
 
     // Wait a moment for animation
@@ -71,7 +75,7 @@ test.describe("Performance Optimization - Stats Grid", () => {
 
     // Stats should display immediately without animation
     console.log("[E2E] Checking stats display immediately");
-    const statsSection = page.locator("dl");
+    const statsSection = page.locator("dl").first();
     await expect(statsSection).toBeVisible();
 
     const statValues = page.locator("dd");
@@ -92,6 +96,12 @@ test.describe("Performance Optimization - Tool Grid Search", () => {
 
     await page.goto("/tldr");
     console.log("[E2E] Navigated to /tldr");
+
+    // Wait for hydration before typing into the controlled search input: the
+    // theme toggle leaves its "Switch color theme" SSR label once React runs.
+    await expect(
+      page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+    ).toBeAttached();
 
     // Find search input
     const searchInput = page.getByPlaceholder(/search tools/i);
@@ -136,6 +146,10 @@ test.describe("Performance Optimization - Tool Grid Search", () => {
     console.log("[E2E] Testing empty state after React.memo optimization");
 
     await page.goto("/tldr");
+    // Wait for hydration before typing (see the search test above)
+    await expect(
+      page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+    ).toBeAttached();
 
     const searchInput = page.getByPlaceholder(/search tools/i);
     await searchInput.fill("xyznonexistent123");
@@ -297,7 +311,7 @@ test.describe("Performance Optimization - Mobile Viewport", () => {
     await page.waitForLoadState("networkidle");
 
     console.log("[E2E] Checking stats visible on mobile");
-    const statsSection = page.locator("dl");
+    const statsSection = page.locator("dl").first();
     await expect(statsSection).toBeVisible();
 
     console.log("[E2E] Checking hero visible on mobile");

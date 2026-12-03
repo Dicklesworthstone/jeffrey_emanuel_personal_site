@@ -244,13 +244,20 @@ test.describe("Wills & Estate Planning Article", () => {
     await expect(page).toHaveURL(/#faq$/);
 
     logStep(scenario, "assert header offset");
-    const offset = await page.locator("#faq").evaluate((element) => {
-      const header = document.querySelector("header");
-      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-      return element.getBoundingClientRect().top - headerBottom;
-    });
-    expect(offset).toBeGreaterThanOrEqual(4);
-    expect(offset).toBeLessThanOrEqual(64);
+    // The jump aims 12px below the header, and a ResizeObserver realigns it
+    // within TOC_JUMP_SETTLE_MS (2.5s) as lazy visualizations above it mount.
+    // On a production build a first sample can land mid-correction (~2px),
+    // so assert the settled position rather than the first frame.
+    const headerOffset = () =>
+      page.locator("#faq").evaluate((element) => {
+        const header = document.querySelector("header");
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+        return element.getBoundingClientRect().top - headerBottom;
+      });
+    await expect
+      .poll(headerOffset, { timeout: 4000 })
+      .toBeGreaterThanOrEqual(4);
+    expect(await headerOffset()).toBeLessThanOrEqual(64);
 
     logStep(scenario, "scroll away immediately and assert the jump does not snap back");
     await page.mouse.wheel(0, 1400);
@@ -378,6 +385,7 @@ test.describe("Wills & Estate Planning Article", () => {
       };
       pricingWindow.__pricingCalcEvents = [];
 
+      // Development builds log the event with console.info...
       const originalInfo = console.info.bind(console);
       console.info = (...args) => {
         if (args[0] === "[pricing_calc_changed]" && args[1] && typeof args[1] === "object") {
@@ -387,6 +395,26 @@ test.describe("Wills & Estate Planning Article", () => {
         }
         originalInfo(...args);
       };
+
+      // ...production builds send it to window.gtag (the pre-push gate tests a
+      // production build). Record those calls, and forward them to the real
+      // gtag if analytics.tsx installs one later.
+      let realGtag: ((...args: unknown[]) => void) | undefined;
+      const recordingGtag = (...args: unknown[]) => {
+        if (args[0] === "event" && args[1] === "pricing_calc_changed" && args[2] && typeof args[2] === "object") {
+          pricingWindow.__pricingCalcEvents?.push(
+            args[2] as { net_worth_bucket: string; num_chips: number },
+          );
+        }
+        realGtag?.(...args);
+      };
+      Object.defineProperty(window, "gtag", {
+        configurable: true,
+        get: () => recordingGtag,
+        set: (fn: (...args: unknown[]) => void) => {
+          realGtag = fn;
+        },
+      });
     });
 
     await visitArticle(page, scenario);

@@ -78,6 +78,9 @@ test.describe("theme", () => {
 
   test("the T shortcut toggles the theme but not while typing", async ({ page }) => {
     await page.goto("/");
+    // The shortcut listener exists only after hydration, signalled by the
+    // toggle trading its SSR "Switch color theme" label for a specific one.
+    await expect(page.getByRole("button", { name: /switch to light mode/i }).first()).toBeAttached();
     await page.keyboard.press("t");
     await expect.poll(async () => (await readTheme(page)).html).toContain("light");
 

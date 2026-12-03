@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 /**
  * E2E Tests for the TL;DR Page (Flywheel Tools Showcase)
@@ -9,6 +9,16 @@ import { test, expect } from "@playwright/test";
  * Run with: bunx playwright test tests/e2e/tldr.spec.ts
  * Debug with: PWDEBUG=1 bunx playwright test tests/e2e/tldr.spec.ts
  */
+
+// React has hydrated once the header's theme toggle trades its server-rendered
+// "Switch color theme" label for "Switch to dark/light mode". Typing into a
+// controlled input or pressing a shortcut before then is lost: the DOM keeps
+// the text but React state never sees it, so the search tests flaked under load.
+async function waitForHydration(page: Page) {
+  await expect(
+    page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+  ).toBeAttached();
+}
 
 test.describe("TLDR Page - Flywheel Tools Showcase", () => {
   test.beforeEach(async ({ page }) => {
@@ -32,9 +42,14 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
     await expect(page.getByText(/tl;dr edition/i)).toBeVisible();
     console.log("[E2E] Subtitle visible");
 
-    // Check stats are displayed - use exact match to avoid ambiguity
+    // Check stats are displayed. Read the number inside the "Ecosystem Tools"
+    // stat: a bare getByText("14") also matched the GitHub Stars counter while
+    // it counted up through 14 (and permanently when the total was 14.xK).
     console.log("[E2E] Checking stats display");
-    await expect(page.getByText("14", { exact: true })).toBeVisible(); // Tools count
+    const toolsStat = page
+      .getByText("Ecosystem Tools", { exact: true })
+      .locator("xpath=..");
+    await expect(toolsStat.locator(".tabular-nums")).toHaveText("14"); // Tools count
     console.log("[E2E] Tools count (14) visible");
 
     // Stars count - check that the stats section has numeric values
@@ -287,9 +302,13 @@ test.describe("TLDR Page - Navigation", () => {
       }
     }
 
-    // Click on Flywheel link in navigation header (use exact match for header nav)
+    // Click the Flywheel link in the site navigation. The footer has a link
+    // with the same name, so scope to the header nav (or the mobile menu).
     console.log("[E2E] Looking for Flywheel link in navigation");
-    const flywheelLink = page.getByRole("link", { name: "Flywheel", exact: true });
+    const navigation = isMobile
+      ? page.getByRole("dialog", { name: "Mobile navigation" })
+      : page.getByRole("navigation", { name: "Main navigation" });
+    const flywheelLink = navigation.getByRole("link", { name: "Flywheel", exact: true });
     await flywheelLink.click();
     console.log("[E2E] Clicked Flywheel link");
 
@@ -312,8 +331,17 @@ test.describe("TLDR Page - Navigation", () => {
     await firstCard.scrollIntoViewIfNeeded();
     await page.waitForTimeout(100); // Let scroll settle
 
-    const cardBefore = await firstCard.boundingBox();
-    console.log(`[E2E] Card position: ${cardBefore?.y}px`);
+    // boundingBox() is relative to the viewport, so compare document positions
+    // (viewport y + scrollY). Comparing raw viewport y measured the scroll
+    // offset itself, which is why this once needed a 1000px "tolerance".
+    const documentY = async () => {
+      const box = await firstCard.boundingBox();
+      const scrollY = await page.evaluate(() => window.scrollY);
+      return box ? box.y + scrollY : null;
+    };
+
+    const yBefore = await documentY();
+    console.log(`[E2E] Card document position: ${yBefore}px`);
 
     // Scroll down and back up
     console.log("[E2E] Scrolling page to test layout stability");
@@ -322,24 +350,27 @@ test.describe("TLDR Page - Navigation", () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(100);
 
-    const cardAfter = await firstCard.boundingBox();
-    console.log(`[E2E] Card position after scrolling: ${cardAfter?.y}px`);
+    const yAfter = await documentY();
+    console.log(`[E2E] Card document position after scrolling: ${yAfter}px`);
 
-    // Position should be stable
-    if (cardBefore && cardAfter) {
-      const positionDelta = Math.abs(cardAfter.y - cardBefore.y);
-      console.log(`[E2E] Position delta: ${positionDelta}px`);
-      // Relaxed tolerance for CI environments where layout might shift due to asset loading
-      expect(positionDelta).toBeLessThan(1000); 
-    }
+    // Scrolling must not move the card within the document
+    expect(yBefore).not.toBeNull();
+    expect(yAfter).not.toBeNull();
+    const positionDelta = Math.abs((yAfter ?? 0) - (yBefore ?? 0));
+    console.log(`[E2E] Position delta: ${positionDelta}px`);
+    expect(positionDelta).toBeLessThan(2);
     console.log("[E2E] Stable layout test passed");
   });
 });
 
 test.describe("TLDR Page - Search Functionality", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/tldr");
+    await waitForHydration(page);
+  });
+
   test("should filter tools when searching", async ({ page }) => {
     console.log("[E2E] Testing search filter functionality");
-    await page.goto("/tldr");
 
     // Find the search input
     console.log("[E2E] Looking for search input");
@@ -367,7 +398,6 @@ test.describe("TLDR Page - Search Functionality", () => {
 
   test("should show empty state when no results match", async ({ page }) => {
     console.log("[E2E] Testing empty search state");
-    await page.goto("/tldr");
 
     // Search for something that won't match
     const searchInput = page.getByPlaceholder(/search tools/i);
@@ -392,14 +422,10 @@ test.describe("TLDR Page - Search Functionality", () => {
     console.log("[E2E] Empty search state test passed");
   });
 
-  // Skip: / key binding is functional but difficult to test reliably in Playwright
-  // The keyboard event listener works in real browsers but timing issues cause flakes in E2E
-  test.skip("should focus search with / keyboard shortcut", async ({ page }) => {
+  // Previously skipped for "timing issues": the key was pressed before React
+  // hydrated and attached the listener. beforeEach now waits for hydration.
+  test("should focus search with / keyboard shortcut", async ({ page }) => {
     console.log("[E2E] Testing / keyboard shortcut");
-    await page.goto("/tldr");
-
-    // Wait for page to be fully loaded
-    await page.waitForLoadState("networkidle");
 
     // Click outside any input first to ensure we're not in an input
     await page.locator("body").click();
@@ -422,7 +448,6 @@ test.describe("TLDR Page - Search Functionality", () => {
 
   test("should clear search with Escape key", async ({ page }) => {
     console.log("[E2E] Testing Escape key to clear search");
-    await page.goto("/tldr");
 
     // Type in search
     const searchInput = page.getByPlaceholder(/search tools/i);

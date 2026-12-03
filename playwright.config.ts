@@ -9,6 +9,23 @@ import { defineConfig, devices } from "@playwright/test";
 // WebKit requires system libraries that may not be installed
 const SKIP_WEBKIT = process.env.SKIP_WEBKIT === "true" || process.env.CI !== "true";
 
+// The browser projects below (the pre-push gate runs --project=chromium) skip
+// two kinds of spec that do not test the local change:
+// - `_*.spec.ts`: one-off probes left from debugging sessions; several end in
+//   expect(true).toBe(true) and one drives the live site. Run them on demand
+//   with --project=diagnostics.
+// - production-health.spec.ts: a post-deploy check of jeffreyemanuel.com. Run it
+//   with --project=production after a Vercel deploy.
+// The pre-push gate (`bun run test:e2e:gate`) builds first and sets
+// E2E_SERVER=production, so it tests what ships: `next start` serves the build,
+// and performance budgets (LCP, FCP) mean something. A plain `playwright test`
+// keeps the webpack dev server for iterating on specs.
+const PRODUCTION_SERVER = process.env.E2E_SERVER === "production";
+
+const DIAGNOSTIC_SPECS = /[\\/]_[^\\/]*\.spec\.ts$/;
+const PRODUCTION_SPECS = /production-health\.spec\.ts$/;
+const NON_GATE_SPECS = [DIAGNOSTIC_SPECS, PRODUCTION_SPECS];
+
 export default defineConfig({
   testDir: "./tests/e2e",
   /* Run tests in files in parallel */
@@ -35,28 +52,44 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: NON_GATE_SPECS,
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
     {
       name: "firefox",
+      testIgnore: NON_GATE_SPECS,
       use: { ...devices["Desktop Firefox"] },
     },
     // WebKit/Safari tests - skip if dependencies not installed
     // Install with: sudo npx playwright install-deps webkit
     ...(!SKIP_WEBKIT ? [{
       name: "webkit",
+      testIgnore: NON_GATE_SPECS,
       use: { ...devices["Desktop Safari"] },
     }] : []),
     /* Test against mobile viewports */
     {
       name: "Mobile Chrome",
+      testIgnore: NON_GATE_SPECS,
       use: { ...devices["Pixel 5"] },
     },
     // Mobile Safari - also requires WebKit
     ...(!SKIP_WEBKIT ? [{
       name: "Mobile Safari",
+      testIgnore: NON_GATE_SPECS,
       use: { ...devices["iPhone 12"] },
     }] : []),
+    /* Opt-in projects for the specs the gate skips (see NON_GATE_SPECS) */
+    {
+      name: "diagnostics",
+      testMatch: DIAGNOSTIC_SPECS,
+      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+    },
+    {
+      name: "production",
+      testMatch: PRODUCTION_SPECS,
+      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+    },
   ],
 
   /* Run your local dev server before starting the tests */
@@ -64,9 +97,11 @@ export default defineConfig({
     // Turbopack has intermittently corrupted its task DB under repeated
     // Playwright-driven dev-server spins in this repo, so keep the test lane
     // on webpack until the underlying issue is resolved.
-    command: "bun run dev -- --webpack",
+    command: PRODUCTION_SERVER ? "bun run start" : "bun run dev -- --webpack",
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    // Never reuse a server for the gate: a dev server left on :3000 would be
+    // tested in place of the production build.
+    reuseExistingServer: !process.env.CI && !PRODUCTION_SERVER,
     timeout: 120 * 1000,
   },
 });

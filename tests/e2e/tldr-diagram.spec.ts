@@ -181,7 +181,8 @@ test.describe("TLDR Page - Interactive Synergy Diagram", () => {
           .poll(
             measureDimmedNodes,
             {
-              timeout: 2500,
+              // One measurement is ~11 sequential evaluates; allow for a loaded machine.
+              timeout: 5000,
               intervals: [50, 100, 150, 250, 400],
             }
           )
@@ -296,12 +297,14 @@ test.describe("TLDR Page - Interactive Synergy Diagram", () => {
       const cassNode = diagram.locator('[role="button"][aria-label*="CASS"]');
       await cassNode.click();
 
+      // The highlight is applied on click and cleared 1.5s later. The windows
+      // below only bound how long a loaded machine may take to show either.
       await expect
         .poll(
           async () => {
             return isToolCardHighlighted(page, "cass");
           },
-          { timeout: 2200, intervals: [50, 100, 150, 250, 400] }
+          { timeout: 5000, intervals: [50, 100, 150, 250, 400] }
         )
         .toBe(true);
 
@@ -312,7 +315,7 @@ test.describe("TLDR Page - Interactive Synergy Diagram", () => {
           async () => {
             return isToolCardHighlighted(page, "cass");
           },
-          { timeout: 2500, intervals: [150, 250, 400, 500] }
+          { timeout: 4000, intervals: [150, 250, 400, 500] }
         )
         .toBe(false);
 

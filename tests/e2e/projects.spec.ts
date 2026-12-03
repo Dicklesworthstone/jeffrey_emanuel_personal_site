@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 /**
  * E2E Tests for the Projects Page
@@ -9,6 +9,24 @@ import { test, expect } from "@playwright/test";
  * Run with: bunx playwright test tests/e2e/projects.spec.ts
  * Debug with: PWDEBUG=1 bunx playwright test tests/e2e/projects.spec.ts
  */
+
+// The category filter is a labelled group of toggle buttons (aria-pressed),
+// not a tablist: filters narrow one grid rather than switching tab panels.
+// The page changed from tabs to toggles in 1d8d324 (Aug 28, 2026).
+const categoryFilters = (page: Page) =>
+  page.getByRole("group", { name: /filter projects by category/i });
+const categoryButton = (page: Page, name: RegExp) =>
+  categoryFilters(page).getByRole("button", { name });
+
+// Filter clicks before hydration are lost (aria-pressed never flips). React has
+// hydrated once the header's theme toggle leaves its SSR "Switch color theme"
+// label for "Switch to dark/light mode".
+async function gotoHydrated(page: Page, path: string) {
+  await page.goto(path);
+  await expect(
+    page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+  ).toBeAttached();
+}
 
 test.describe("Projects Page - Core Functionality", () => {
   test.beforeEach(async ({ page }) => {
@@ -39,17 +57,14 @@ test.describe("Projects Page - Core Functionality", () => {
   test("should display category filter buttons", async ({ page }) => {
     console.log("[E2E] Testing category filter buttons");
 
-    const filterNav = page.getByRole("tablist", {
-      name: /filter projects by category/i,
-    });
-    await expect(filterNav).toBeVisible();
+    await expect(categoryFilters(page)).toBeVisible();
 
     // Check all filter buttons exist
-    await expect(page.getByRole("tab", { name: /all work/i })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /products/i })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /research/i })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /open source/i })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /flywheel/i })).toBeVisible();
+    await expect(categoryButton(page, /all work/i)).toBeVisible();
+    await expect(categoryButton(page, /products/i)).toBeVisible();
+    await expect(categoryButton(page, /research/i)).toBeVisible();
+    await expect(categoryButton(page, /open source/i)).toBeVisible();
+    await expect(categoryButton(page, /flywheel/i)).toBeVisible();
     console.log("[E2E] All filter buttons visible");
   });
 
@@ -112,7 +127,7 @@ test.describe("Projects Page - Category Filtering", () => {
     console.log("[E2E] Testing Products filter");
 
     // Click Products filter
-    await page.getByRole("tab", { name: /products/i }).click();
+    await categoryButton(page, /products/i).click();
 
     // Wait for filter to apply - use longer timeout for slower browsers
     await page.waitForTimeout(500);
@@ -134,7 +149,7 @@ test.describe("Projects Page - Category Filtering", () => {
   }) => {
     console.log("[E2E] Testing Research filter");
 
-    await page.getByRole("tab", { name: /research/i }).click();
+    await categoryButton(page, /research/i).click();
     await page.waitForTimeout(500);
 
     // Check for showing text or that content area still has projects
@@ -148,7 +163,7 @@ test.describe("Projects Page - Category Filtering", () => {
   }) => {
     console.log("[E2E] Testing Open Source filter");
 
-    await page.getByRole("tab", { name: /open source/i }).click();
+    await categoryButton(page, /open source/i).click();
     await page.waitForTimeout(500);
 
     const hasContent = await page.locator("main").isVisible();
@@ -161,7 +176,7 @@ test.describe("Projects Page - Category Filtering", () => {
   }) => {
     console.log("[E2E] Testing Flywheel filter");
 
-    await page.getByRole("tab", { name: /flywheel/i }).click();
+    await categoryButton(page, /flywheel/i).click();
     await page.waitForTimeout(500);
 
     const hasContent = await page.locator("main").isVisible();
@@ -173,11 +188,11 @@ test.describe("Projects Page - Category Filtering", () => {
     console.log("[E2E] Testing return to All Work");
 
     // First filter to something
-    await page.getByRole("tab", { name: /products/i }).click();
+    await categoryButton(page, /products/i).click();
     await page.waitForTimeout(300);
 
     // Then return to all
-    await page.getByRole("tab", { name: /all work/i }).click();
+    await categoryButton(page, /all work/i).click();
     await page.waitForTimeout(300);
 
     // Results count should not be visible when showing all
@@ -197,7 +212,7 @@ test.describe("Projects Page - Category Filtering", () => {
     );
 
     // Click Products filter
-    await page.getByRole("tab", { name: /products/i }).click();
+    await categoryButton(page, /products/i).click();
     await page.waitForTimeout(500);
 
     // Flywheel should be hidden or have zero height
@@ -211,7 +226,7 @@ test.describe("Projects Page - Category Filtering", () => {
 
 test.describe("Projects Page - Tag Filtering", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/projects");
+    await gotoHydrated(page, "/projects");
   });
 
   test("should filter projects when clicking a tag", async ({ page }) => {
@@ -349,7 +364,7 @@ test.describe("Projects Page - Combined Filtering", () => {
     console.log(`[E2E] Initial card count: ${initialCards}`);
 
     // Select Products category
-    await page.getByRole("tab", { name: /products/i }).click();
+    await categoryButton(page, /products/i).click();
     await page.waitForTimeout(500);
 
     // Check filtering worked - page should still have content
@@ -384,32 +399,31 @@ test.describe("Projects Page - Combined Filtering", () => {
 
 test.describe("Projects Page - Accessibility", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/projects");
+    await gotoHydrated(page, "/projects");
   });
 
-  test("should have proper ARIA attributes on filter tabs", async ({
+  test("should have proper ARIA attributes on filter buttons", async ({
     page,
   }) => {
     console.log("[E2E] Testing ARIA attributes");
 
-    // Check tablist role
-    const tablist = page.getByRole("tablist", {
-      name: /filter projects by category/i,
-    });
-    await expect(tablist).toBeVisible();
+    // The category filter is a labelled group of toggle buttons
+    await expect(categoryFilters(page)).toBeVisible();
 
-    // Check tabs have proper roles
-    const allTab = page.getByRole("tab", { name: /all work/i });
-    await expect(allTab).toHaveAttribute("aria-selected", "true");
-    await expect(allTab).toHaveAttribute("aria-controls", "projects-grid");
+    // Exactly the active filter is pressed
+    await expect(categoryButton(page, /all work/i)).toHaveAttribute("aria-pressed", "true");
+    await expect(categoryButton(page, /products/i)).toHaveAttribute("aria-pressed", "false");
+
+    // Filtering results are announced through a polite status region
+    await expect(page.locator('[role="status"][aria-live="polite"]').first()).toBeAttached();
     console.log("[E2E] ARIA attributes verified");
   });
 
   test("should have keyboard-navigable filters", async ({ page }) => {
     console.log("[E2E] Testing keyboard navigation");
 
-    // Focus the first tab
-    await page.getByRole("tab", { name: /all work/i }).focus();
+    // Focus the first filter button
+    await categoryButton(page, /all work/i).focus();
 
     // Tab to next filter
     await page.keyboard.press("Tab");
@@ -434,7 +448,7 @@ test.describe("Projects Page - Responsive Design", () => {
     ).toBeVisible();
 
     // Filters should be visible
-    await expect(page.getByRole("tablist")).toBeVisible();
+    await expect(categoryFilters(page)).toBeVisible();
 
     console.log("[E2E] Mobile viewport test passed");
   });

@@ -23,6 +23,7 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:gate": "bun run build && E2E_SERVER=production playwright test --project=chromium --reporter=line --workers=6",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

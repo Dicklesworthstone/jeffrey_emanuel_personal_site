@@ -255,20 +255,36 @@ If there are errors:
 
 ## Testing
 
-We use **Playwright** for end-to-end testing:
+We use **Vitest** for unit tests (`bun run test`) and **Playwright** for end-to-end tests in `tests/e2e/`:
 
 ```bash
 # Install Playwright browsers (one-time)
 bunx playwright install
 
-# Run E2E tests
-bunx playwright test
+# The pre-push gate: builds the site, then runs desktop Chrome against `next start`
+# (~5 min). Port 3000 must be free; it never reuses a running server.
+bun run test:e2e:gate
+
+# Iterating on a spec: same suite against the webpack dev server (reuses one on :3000)
+bunx playwright test --project=chromium tests/e2e/tldr.spec.ts
+
+# Opt-in projects the gate skips (see playwright.config.ts):
+bunx playwright test --project=diagnostics   # `_*.spec.ts` probes left from debugging sessions
+bunx playwright test --project=production    # post-deploy check of jeffreyemanuel.com
 ```
 
-Test files live in the project root or a `tests/` directory. Tests should:
+`bun run test` (Vitest) does not run `tests/e2e/`. Nothing ran the Playwright suite before
+Dec 2, 2026, and it had sat at 34-39 failures for months: specs still expected a
+`tablist` the projects page dropped, labels a button no longer had, and typed into inputs
+before React hydrated. Run the gate before pushing so it cannot rot again.
+
+Tests should:
 * Cover critical user flows (navigation, search, 3D scene loading)
 * Use realistic scenarios, not mocked data
 * Verify the site works across viewport sizes
+* Wait for hydration before typing or pressing shortcuts. The header theme toggle reads
+  "Switch color theme" in server HTML and "Switch to dark/light mode" once React has run;
+  `waitForHydration` in `tests/e2e/tldr.spec.ts` waits for that.
 
 ---
 
@@ -279,7 +295,8 @@ The site deploys automatically to Vercel on push to `main`.
 **Before pushing:**
 1. Ensure `bun run build` succeeds locally
 2. Check for TypeScript errors with `bun tsc --noEmit`
-3. Verify the dev server works: `bun dev`
+3. Run the unit tests: `bun run test`
+4. Run the end-to-end gate: `bun run test:e2e:gate` (it must pass; fix or report any failure)
 
 **Vercel Configuration:**
 * Framework: Next.js
@@ -557,3 +574,13 @@ Currently the site is mostly static with no external API dependencies for core f
 | `next.config.mjs` | Next.js configuration |
 
 For any web requests you must make with curl or otherwise, identify yourself honestly: use a User-Agent that names this project, e.g. "jeffrey_emanuel_personal_site-agent (+https://github.com/Dicklesworthstone/jeffrey_emanuel_personal_site)". Never borrow another product's or company's crawler or client User-Agent, and never spoof a client to get past a block.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
