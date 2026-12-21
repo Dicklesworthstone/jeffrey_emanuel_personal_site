@@ -2,6 +2,9 @@
 
 import { useRef, useEffect, useState, useMemo } from "react";
 import * as d3 from "d3";
+// Adds .transition() to selections. "d3" is marked side-effect free, so the
+// bundler drops this module unless it is imported directly.
+import "d3-transition";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDeviceCapabilities } from "@/hooks/use-mobile-optimizations";
 import { supportsWebGL } from "@/lib/utils";

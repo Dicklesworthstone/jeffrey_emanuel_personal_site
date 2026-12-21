@@ -31,3 +31,16 @@ test.describe("Writing Page", () => {
     }
   });
 });
+
+test.describe("Hoeffding's D article", () => {
+  // The d3 7.9.2 upgrade tree-shook d3-transition and this figure rendered its
+  // error fallback for a month without any test noticing.
+  test("draws the Dependency Lab instead of its error fallback", async ({ page }) => {
+    await page.goto("/writing/hoeffdings_d_explainer");
+    const shapes = page.getByRole("group", { name: "Data shape" });
+    await shapes.scrollIntoViewIfNeeded();
+    const scatter = page.getByRole("img", { name: /rank-space scatter plot/i });
+    await expect(scatter.locator("circle")).toHaveCount(400);
+    await expect(page.getByText(/visualization could not be rendered/i)).toHaveCount(0);
+  });
+});
