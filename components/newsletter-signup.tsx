@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useId } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Mail, Check, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
+import { Check, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
 // Only siteConfig is needed: import from the small site-config module, not
@@ -74,8 +73,6 @@ export function NewsletterSignup({
   const [errorSuggestsEmail, setErrorSuggestsEmail] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const reducedMotion = prefersReducedMotion ?? false;
   const { lightTap, mediumTap } = useHapticFeedback();
   const isSubmittingRef = useRef(false);
   const inputId = useId();
@@ -138,16 +135,12 @@ export function NewsletterSignup({
   if (compact) {
     return (
       <div className={cn("relative", className)}>
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 pointer-fine:backdrop-blur-sm">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-purple-600">
-              <Mail className="h-4 w-4 text-white" aria-hidden="true" />
-            </div>
-            <span className="text-sm font-semibold text-white">{heading}</span>
-          </div>
+        <div>
+          <p className="font-semibold text-slate-100">{heading}</p>
+          <p className="mb-3 mt-1 text-[0.9375rem] text-slate-400">{description}</p>
 
           {status === "success" ? (
-            <div role="status" className="flex items-center gap-2 text-sm text-emerald-400">
+            <div role="status" className="flex items-center gap-2 text-brand">
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>You&apos;re subscribed!</span>
             </div>
@@ -174,21 +167,15 @@ export function NewsletterSignup({
                 disabled={status === "submitting"}
                 aria-describedby={status === "error" ? errorId : undefined}
                 className={cn(
-                  "min-h-10 flex-1 rounded-lg border bg-slate-950/50 px-3 py-2 text-sm text-white placeholder:text-slate-500",
-                  "outline-none transition-colors focus-visible:border-violet-500/50 focus-visible:ring-2 focus-visible:ring-violet-500/40",
-                  status === "error"
-                    ? "border-red-500/50"
-                    : "border-slate-700/50"
+                  "min-h-11 min-w-0 flex-1 rounded-lg border bg-slate-950 px-3.5 py-2 text-base text-slate-100 transition-colors placeholder:text-slate-500",
+                  status === "error" ? "border-red-500" : "border-slate-600"
                 )}
               />
               <button
                 type="submit"
                 disabled={status === "submitting"}
                 aria-label="Subscribe"
-                className={cn(
-                  "inline-flex min-h-10 items-center justify-center rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white transition-all",
-                  "hover:bg-violet-400 disabled:opacity-50 disabled:cursor-not-allowed"
-                )}
+                className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {status === "submitting" ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -200,11 +187,11 @@ export function NewsletterSignup({
           )}
 
           {status === "error" && errorMessage && (
-            <p id={errorId} role="alert" className="mt-2 flex flex-wrap items-center gap-1 text-xs text-red-400">
-              <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <p id={errorId} role="alert" className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.9375rem] text-red-400 light:text-red-700">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{errorMessage}</span>
               {errorSuggestsEmail && (
-                <a href={`mailto:${siteConfig.email}`} className="underline underline-offset-2 hover:text-red-300">
+                <a href={`mailto:${siteConfig.email}`} className="underline underline-offset-2">
                   {siteConfig.email}
                 </a>
               )}
@@ -216,43 +203,22 @@ export function NewsletterSignup({
   }
 
   return (
-    <div className={cn("relative", className)}>
-      <div className="relative overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/30 via-slate-900/80 to-slate-900/60 p-8 pointer-fine:backdrop-blur-sm sm:p-10">
-        {/* Background decorations */}
-        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-violet-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-purple-500/10 blur-3xl" />
-
-        <div className="relative z-10 flex flex-col items-center text-center">
-          {/* Icon */}
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/30">
-            <Mail className="h-7 w-7 text-white" aria-hidden="true" />
-          </div>
-
-          {/* Heading */}
-          <h3 className="mb-3 text-2xl font-bold text-white sm:text-3xl">
+    <div className={cn("rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-10", className)}>
+      <div className="grid gap-x-16 gap-y-6 lg:grid-cols-2 lg:items-center">
+        <div>
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">
             {heading}
-          </h3>
+          </h2>
+          <p className="text-pretty-pro mt-2 max-w-md leading-relaxed text-slate-400">{description}</p>
+        </div>
 
-          {/* Description */}
-          <p className="mb-8 max-w-md text-sm leading-relaxed text-slate-400 sm:text-base">
-            {description}
-          </p>
-
+        <div>
           {/* Form or success state */}
           {status === "success" ? (
-            <motion.div
-              role="status"
-              initial={reducedMotion ? {} : { scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="flex items-center gap-3 rounded-full bg-emerald-500/10 px-6 py-3 ring-1 ring-emerald-500/30"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20">
-                <Check className="h-5 w-5 text-emerald-400" />
-              </div>
-              <span className="text-sm font-semibold text-emerald-400">
-                You&apos;re on the list! Check your inbox to confirm.
-              </span>
-            </motion.div>
+            <p role="status" className="flex items-center gap-2.5 font-semibold text-brand">
+              <Check className="h-5 w-5 shrink-0" aria-hidden="true" />
+              You&apos;re on the list! Check your inbox to confirm.
+            </p>
           ) : (
             <form
               ref={formRef}
@@ -282,11 +248,8 @@ export function NewsletterSignup({
                   disabled={status === "submitting"}
                   aria-describedby={status === "error" ? errorId : undefined}
                   className={cn(
-                    "w-full rounded-xl border bg-slate-950/50 px-4 py-3 text-white placeholder:text-slate-500",
-                    "outline-none transition-all focus-visible:border-violet-500/50 focus-visible:ring-2 focus-visible:ring-violet-500/40",
-                    status === "error"
-                      ? "border-red-500/50"
-                      : "border-slate-700/50"
+                    "min-h-12 w-full rounded-lg border bg-slate-950 px-3.5 text-base text-slate-100 transition-colors placeholder:text-slate-500",
+                    status === "error" ? "border-red-500" : "border-slate-600"
                   )}
                 />
               </div>
@@ -294,49 +257,31 @@ export function NewsletterSignup({
               <button
                 type="submit"
                 disabled={status === "submitting"}
-                className={cn(
-                  "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3",
-                  "bg-gradient-to-r from-violet-500 to-purple-600 text-sm font-semibold text-white",
-                  "transition-all hover:brightness-110 hover:shadow-lg hover:shadow-violet-500/30",
-                  "disabled:opacity-50 disabled:cursor-not-allowed"
-                )}
+                className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {status === "submitting" ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Subscribing...
-                  </>
-                ) : (
-                  <>
-                    Subscribe
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
+                {status === "submitting" ? "Subscribing..." : "Subscribe"}
               </button>
             </form>
           )}
 
           {/* Error message */}
           {status === "error" && errorMessage && (
-            <motion.p
+            <p
               id={errorId}
               role="alert"
-              initial={reducedMotion ? false : { opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm text-red-400"
+              className="mt-3 flex flex-wrap items-center gap-2 text-[0.9375rem] text-red-400 light:text-red-700"
             >
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{errorMessage}</span>
               {errorSuggestsEmail && (
-                <a href={`mailto:${siteConfig.email}`} className="underline underline-offset-2 hover:text-red-300">
+                <a href={`mailto:${siteConfig.email}`} className="underline underline-offset-2">
                   {siteConfig.email}
                 </a>
               )}
-            </motion.p>
+            </p>
           )}
 
-          {/* Privacy note */}
-          <p className="mt-6 text-xs text-slate-500">
+          <p className="mt-3 text-sm text-slate-500">
             Unsubscribe anytime. No spam, ever.
           </p>
         </div>

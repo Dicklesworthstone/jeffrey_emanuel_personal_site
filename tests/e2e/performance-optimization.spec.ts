@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { waitForHydration } from "./support/page-ready";
 
 /**
  * E2E Tests for Performance Optimizations
@@ -10,9 +11,8 @@ import { test, expect } from "@playwright/test";
  * Debug with: PWDEBUG=1 bunx playwright test tests/e2e/performance-optimization.spec.ts
  */
 
-// The homepage has two <dl>s: the stats grid and, nested inside it, the X
-// stats card's collapsed engagement list. The stats grid is therefore always
-// the first <dl> in document order, hence locator("dl").first().
+// The stats grid is the first <dl> in the homepage's document order, hence
+// locator("dl").first().
 
 test.describe("Performance Optimization - Stats Grid", () => {
   test("stats display correctly on homepage", async ({ page }) => {
@@ -97,11 +97,8 @@ test.describe("Performance Optimization - Tool Grid Search", () => {
     await page.goto("/tldr");
     console.log("[E2E] Navigated to /tldr");
 
-    // Wait for hydration before typing into the controlled search input: the
-    // theme toggle leaves its "Switch color theme" SSR label once React runs.
-    await expect(
-      page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
-    ).toBeAttached();
+    // The search input is controlled: typing before hydration is lost
+    await waitForHydration(page);
 
     // Find search input
     const searchInput = page.getByPlaceholder(/search tools/i);
@@ -146,10 +143,7 @@ test.describe("Performance Optimization - Tool Grid Search", () => {
     console.log("[E2E] Testing empty state after React.memo optimization");
 
     await page.goto("/tldr");
-    // Wait for hydration before typing (see the search test above)
-    await expect(
-      page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
-    ).toBeAttached();
+    await waitForHydration(page);
 
     const searchInput = page.getByPlaceholder(/search tools/i);
     await searchInput.fill("xyznonexistent123");
@@ -264,7 +258,8 @@ test.describe("Performance Optimization - No Visual Regressions", () => {
     // Helper to open mobile menu if needed
     const openMobileMenuIfNeeded = async () => {
       if (isMobile) {
-        const menuButton = page.getByRole("button", { name: /menu|navigation/i });
+        // Exact: while the menu fades out its own close buttons are still there
+        const menuButton = page.getByRole("button", { name: "Open navigation menu" });
         if (await menuButton.isVisible()) {
           await menuButton.click();
           await page.waitForTimeout(300);
@@ -302,7 +297,20 @@ test.describe("Performance Optimization - No Visual Regressions", () => {
 });
 
 test.describe("Performance Optimization - Mobile Viewport", () => {
-  test.use({ viewport: { width: 375, height: 667 } });
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true });
+
+  test("tapping the contribution chart keeps that day's reading on screen", async ({ page }) => {
+    // Regression: the readout reset to the busiest day as soon as the finger lifted.
+    await page.goto("/");
+    await waitForHydration(page);
+    const days = page.getByLabel("Contributions by day");
+    await days.scrollIntoViewIfNeeded();
+    const chart = page.locator("figure").filter({ has: days });
+    await expect(chart).toContainText("Busiest day");
+
+    await days.tap();
+    await expect(chart).not.toContainText("Busiest day");
+  });
 
   test("homepage works on mobile after optimizations", async ({ page }) => {
     console.log("[E2E] Testing homepage on mobile viewport (375x667)");

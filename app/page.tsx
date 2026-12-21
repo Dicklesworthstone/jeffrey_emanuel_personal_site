@@ -1,25 +1,28 @@
-import Hero from "@/components/hero";
-import SectionShell, { Eyebrow } from "@/components/section-shell";
-import ProjectCard from "@/components/project-card";
-import Timeline from "@/components/timeline";
-import AnimatedGrid from "@/components/animated-grid";
-import { Cpu, GitBranch, PenSquare, Workflow, Zap, ArrowRight, Quote, Play, Mail, Activity, Globe } from "lucide-react";
-import { careerTimeline, projects, threads, writingHighlights, tldrFlywheelTools, heroStats, featuredSites } from "@/lib/content";
+import Image from "next/image";
+import Link from "next/link";
 import FeaturedSites from "@/components/featured-sites";
-import { HapticLink } from "@/components/haptic-link";
-import { fetchGitHubStats, formatStarsDisplay } from "@/lib/github-stats";
+import Hero from "@/components/hero";
 import { JsonLd } from "@/components/json-ld";
-import { siteConfig } from "@/lib/content";
-import EndorsementShowcase from "@/components/endorsement-showcase";
-import DemoShowcase from "@/components/demo-showcase";
-import NewsletterSignup from "@/components/newsletter-signup";
-import NotableStargazers from "@/components/notable-stargazers-wrapper";
-import GitHubHeartbeat from "@/components/github-heartbeat-wrapper";
-
-import WritingCard from "@/components/writing-card";
-import ThreadCard from "@/components/thread-card";
-import Magnetic from "@/components/magnetic";
-import { SnapshotCard } from "@/components/homepage-snapshot";
+import SectionShell, { SectionSubhead } from "@/components/section-shell";
+import Timeline from "@/components/timeline";
+import {
+  careerTimeline,
+  consultingOfferings,
+  endorsements,
+  featuredSites,
+  heroStats,
+  openSourceContent,
+  products,
+  projects,
+  siteConfig,
+  tldrFlywheelTools,
+  tldrToolStarsFetchedAt,
+  writingHighlights,
+  type Endorsement,
+  type Product,
+} from "@/lib/content";
+import { formatStarCountFull } from "@/lib/format-stars";
+import { fetchGitHubStats, formatStarsDisplay } from "@/lib/github-stats";
 import { cn } from "@/lib/utils";
 
 const PERSON_SCHEMA = {
@@ -44,30 +47,145 @@ const PERSON_SCHEMA = {
   knowsAbout: ["AI Agents", "Markets", "Software Engineering", "Mathematics", "Finance"],
 };
 
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** The lead quote first, then the two that speak to finance and engineering together, then reach. */
+const PROOF_IDS = ["levine-nvidia", "willison-nvidia", "steve-yegge", "naval-ravikant"];
+const proof = PROOF_IDS.map((id) => endorsements.find((e) => e.id === id)).filter(
+  (e): e is Endorsement => e !== undefined
+);
+
+/** The essays an investment reader should meet first; the rest follow in their usual order. */
+const LEAD_ESSAYS = ["/writing/the_short_case_for_nvda", "/writing/barra-factor-model"];
+
+function Quote({ item, lead = false, wide = lead }: { item: Endorsement; lead?: boolean; wide?: boolean }) {
+  const attribution = [item.author.name, item.author.company].filter(Boolean).join(", ");
+  return (
+    <figure className={cn("border-t border-slate-700 py-6", wide && "sm:col-span-2")}>
+      <blockquote
+        className={cn(
+          "text-pretty-pro font-display text-slate-100",
+          lead ? "text-3xl leading-tight tracking-tight sm:text-4xl" : "text-xl leading-snug"
+        )}
+      >
+        <p>&ldquo;{item.quote}&rdquo;</p>
+      </blockquote>
+      <figcaption className="mt-3 text-[0.9375rem] text-slate-400">
+        {item.source.url ? (
+          <a
+            href={item.source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-slate-600 underline-offset-4 hover:text-white hover:decoration-current"
+          >
+            {attribution}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : (
+          attribution
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
+function ProductPanel({ product, wide = false }: { product: Product; wide?: boolean }) {
+  return (
+    <article
+      className={cn(
+        "overflow-hidden rounded-2xl border border-slate-700 bg-slate-900",
+        wide && "lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      )}
+    >
+      <a
+        href={product.href}
+        target="_blank"
+        rel="noopener"
+        data-cta={`product-${product.id}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        className={cn("block border-slate-700", wide ? "border-b lg:order-2 lg:border-b-0 lg:border-l" : "border-b")}
+      >
+        <Image
+          src={product.image.src}
+          alt=""
+          width={product.image.width}
+          height={product.image.height}
+          sizes={wide ? "(min-width: 1024px) 700px, 100vw" : "(min-width: 1024px) 600px, 100vw"}
+          className="h-full w-full object-cover object-left-top"
+        />
+      </a>
+      <div className="flex flex-col p-6 sm:p-8 lg:order-1">
+        <p className="text-[0.9375rem] text-slate-400">
+          <span className="font-semibold text-brand">{product.name}</span>
+          <span className="block">{product.audience}</span>
+        </p>
+        <h3 className="text-balance-pro mt-4 font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100 sm:text-3xl">
+          {product.headline}
+        </h3>
+        <p className="text-pretty-pro mt-3 leading-relaxed text-slate-300">{product.description}</p>
+        <ul className="mt-5 space-y-1.5 text-[0.9375rem] text-slate-400">
+          {product.points.map((point) => (
+            <li key={point} className="flex gap-2.5">
+              <span className="mt-[0.65em] h-px w-3 shrink-0 bg-brand" aria-hidden="true" />
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-auto lg:pt-8">
+          <a
+            href={product.href}
+            target="_blank"
+            rel="noopener"
+            data-cta={`product-${product.id}`}
+            className="btn-secondary"
+          >
+            {product.cta}
+            <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
+          </a>
+          <span className="font-semibold text-slate-100">{product.price}</span>
+          <a
+            href={product.secondary.href}
+            target="_blank"
+            rel="noopener"
+            data-cta={`product-${product.id}-secondary`}
+            className="link-brand inline-flex min-h-11 items-center text-[0.9375rem]"
+          >
+            {product.secondary.label}
+            <span className="sr-only"> for {product.name} (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default async function HomePage() {
-  const featuredProjects = projects.slice(0, 6);
-  const featuredWriting = writingHighlights.filter((item) => !item.draft).slice(0, 6);
-  const featuredThreads = threads.slice(0, 6);
-  
+  const [skills, ...otherProducts] = products;
+  const selectedProjects = projects.slice(0, 6);
+  const published = writingHighlights.filter((item) => !item.draft);
+  const essays = [
+    ...LEAD_ESSAYS.flatMap((href) => published.filter((item) => item.href === href)),
+    ...published.filter((item) => !LEAD_ESSAYS.includes(item.href)),
+  ].slice(0, 7);
+  const openSourceTools = openSourceContent.tools.flatMap(({ id, summary }) => {
+    const tool = tldrFlywheelTools.find((t) => t.id === id);
+    return tool ? [{ id, summary, name: tool.name, stars: tool.stars ?? 0 }] : [];
+  });
+
   // Fetch live stats
   const githubStats = await fetchGitHubStats();
-  const liveStats = githubStats ? heroStats.map((stat) => {
+  const liveStats = heroStats.map((stat) => {
     if (stat.label === "GitHub Stars") {
-      return {
-        ...stat,
-        value: formatStarsDisplay(githubStats.totalStars),
-        // Keep the helper's repo count in step with the live star count.
-        helper: githubStats.repoCount > 0
-          ? `Across ${githubStats.repoCount.toLocaleString("en-US")} open-source agent tools, runtimes, and infrastructure.`
-          : stat.helper,
-      };
+      // Without live GitHub data the committed star count is as frozen as the
+      // other hand-updated stats, so label it the same way.
+      return githubStats
+        ? { ...stat, value: formatStarsDisplay(githubStats.totalStars) }
+        : { ...stat, asOf: "Sep 2026" };
     }
     return stat;
-  }) : heroStats.map((stat) =>
-    // Without live GitHub data the committed star count is as frozen as the
-    // other hand-updated stats, so label it the same way.
-    stat.label === "GitHub Stars" ? { ...stat, asOf: "Sep 2026" } : stat
-  );
+  });
 
   return (
     <>
@@ -75,304 +193,193 @@ export default async function HomePage() {
       <Hero stats={liveStats} />
 
       <SectionShell
-        id="snapshot"
-        iconNode={<Cpu className="h-5 w-5" />}
-        eyebrow="Snapshot"
-        title="Where I sit in the AI stack"
-        kicker="Three overlapping threads: an ecosystem of agent tools I use to run 10+ agents simultaneously, research that moves markets, and protocol infrastructure."
+        id="endorsements"
+        layout="split"
+        title="In January 2025 I published the short case for Nvidia"
+        kicker="Two days later Nvidia lost about $600 billion of market value in a session, then the largest one-day drop in stock market history. The essay is widely credited with contributing to it."
+        aside={
+          <p className="flex flex-wrap gap-x-6">
+            <Link href="/writing/the_short_case_for_nvda" className="link-brand inline-flex min-h-11 items-center">
+              Read the essay
+            </Link>
+            <Link href="/nvidia-story" className="link-brand inline-flex min-h-11 items-center">
+              How that week unfolded
+            </Link>
+          </p>
+        }
       >
-        <AnimatedGrid
-          className="flex -mx-4 px-4 gap-4 overflow-x-auto pb-8 snap-x snap-mandatory md:grid md:grid-cols-3 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0 md:overflow-visible no-scrollbar"
-          staggerDelay={0.12}
-          scrollIndicator
-        >
-          <SnapshotCard
-            eyebrow="The Flywheel"
-            title="14 Tools That Amplify Each Other"
-            description="MCP Agent Mail, Beads Viewer, CASS Memory, and 11 more tools that let coding agents coordinate, remember, and work safely together. Each tool makes the others more powerful."
-            href="/projects"
-            linkText="Explore the ecosystem"
-            accentColor="text-violet-400"
-            hoverBorder="hover:border-violet-500/40"
-          />
-          <SnapshotCard
-            eyebrow="Markets & research"
-            title="Essays that move numbers"
-            description="Long-form work that connects model internals and infrastructure economics all the way back to cash flows and valuations."
-            href="/writing"
-            linkText="Read essays"
-            accentColor="text-fuchsia-400"
-            hoverBorder="hover:border-fuchsia-500/30"
-          />
-          <SnapshotCard
-            eyebrow="Infrastructure"
-            title="Lumera Network"
-            description="A Cosmos-based L1 for durable storage and AI verification, aimed at the world where agents talk to chains as fluently as to APIs."
-            href="https://lumera.io"
-            linkText="Visit Lumera"
-            accentColor="text-sky-400"
-            hoverBorder="hover:border-sky-500/30"
-          />
-        </AnimatedGrid>
+        <div className="grid gap-x-10 sm:grid-cols-2">
+          {proof.map((item, index) => (
+            <Quote key={item.id} item={item} lead={index === 0} wide={index === 0 || index === proof.length - 1} />
+          ))}
+        </div>
       </SectionShell>
 
-      {/* Flywheel Preview Banner */}
-      <section className="relative overflow-hidden py-20 sm:py-28 lg:py-32">
-        {/* Background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-violet-950/10 via-transparent to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.08),transparent_70%)]" />
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="group relative isolate rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/30 via-black/40 to-black/20 light:from-violet-200/50 p-8 sm:p-12 transition-[border-color,box-shadow] duration-300 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-500/10 focus-within:border-violet-500/40">
-            {/* Decorative elements */}
-            <div className="absolute -right-20 -top-20 -z-10 h-60 w-60 rounded-full bg-violet-500/10 blur-3xl" aria-hidden="true" />
-            <div className="absolute -bottom-10 -left-10 -z-10 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-3xl" aria-hidden="true" />
-
-            <div className="flex flex-col items-center text-center lg:flex-row lg:items-start lg:text-left lg:justify-between lg:gap-12">
-              <div className="max-w-2xl">
-                <div className="mb-4 flex items-center justify-center lg:justify-start gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/30">
-                    <Workflow className="h-5 w-5 text-white" aria-hidden="true" />
-                  </div>
-                  <Eyebrow color="violet">Featured Ecosystem</Eyebrow>
-                </div>
-
-                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  The Agentic Coding Tooling Flywheel
-                </h2>
-
-                <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
-                  Fourteen interconnected tools that transform how AI coding agents work together.
-                  Coordination, memory, task tracking, safety, and search. I use these to run
-                  10+ agents simultaneously. My GitHub squares get darker green each month because
-                  each tool amplifies the others.
-                </p>
-
-                {/* Notable Stargazers - rendered outside the CTA link (its avatars are links
-                    themselves) and lifted above the stretched-link overlay so they stay clickable */}
-                <div className="relative z-10 mt-6">
-                  <NotableStargazers variant="compact" maxItems={6} />
-                </div>
-              </div>
-
-              {/* Mini flywheel preview */}
-              <div className="mt-8 lg:mt-0 flex flex-col items-center">
-                <div className="relative flex h-32 w-32 sm:h-40 sm:w-40 items-center justify-center" aria-hidden="true">
-                  {/* Dashed ring - CSS animation (Server Component); the only motion in this banner.
-                      The spin lives on the <svg> box, not the <circle>: a transform animation on an
-                      SVG child element is not composited in Blink and re-laid-out the shape every
-                      frame (83% of all layouts during a mobile load); the svg's only child is this
-                      centred circle, so rotating the box is pixel-identical. */}
-                  <svg className="absolute inset-0 h-full w-full motion-safe:animate-[spin_20s_linear_infinite] origin-center" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="48"
-                      fill="none"
-                      stroke="rgba(139, 92, 246, 0.3)"
-                      strokeWidth="1"
-                      strokeDasharray="8 4"
-                    />
-                  </svg>
-                  {/* Tool dots - static; positioned using percentages for responsive scaling */}
-                  {tldrFlywheelTools.map((tool, i) => {
-                    const angle = ((i / tldrFlywheelTools.length) * 2 * Math.PI) - (Math.PI / 2);
-                    // Use 38% of container size as radius (leaves room for dot size)
-                    const radiusPercent = 38;
-                    const xPercent = Math.cos(angle) * radiusPercent;
-                    const yPercent = Math.sin(angle) * radiusPercent;
-                    return (
-                      <div
-                        key={tool.id}
-                        className={cn(
-                          "absolute h-3 w-3 sm:h-4 sm:w-4 rounded-full bg-gradient-to-br shadow-lg",
-                          tool.color
-                        )}
-                        style={{
-                          left: `calc(50% + ${xPercent}%)`,
-                          top: `calc(50% + ${yPercent}%)`,
-                          transform: "translate(-50%, -50%)",
-                        }}
-                      />
-                    );
-                  })}
-                  {/* Center icon */}
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-500/20 ring-1 ring-violet-500/40">
-                    <Zap className="h-6 w-6 text-violet-400" />
-                  </div>
-                </div>
-
-                {/* The CTA is the only anchor; after:inset-0 stretches its hit area over the card */}
-                <HapticLink
-                  href="/tldr"
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-violet-400 transition-colors group-hover:text-violet-300 after:absolute after:inset-0 after:rounded-3xl after:content-['']"
-                >
-                  Explore the TLDR
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </HapticLink>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Sites */}
       <SectionShell
-        id="sites"
-        iconNode={<Globe className="h-5 w-5" />}
-        eyebrow="Explore"
-        title="More from the flywheel"
-        kicker="Dedicated sites for the tools, Rust ports, and prompt collections that make up the flywheel."
+        id="consulting"
+        layout="split"
+        title="What firms hire me for"
+        kicker="I consult to hedge funds and private equity firms. I know how a research process runs because I worked in one, and I build the agents myself."
+        aside={
+          <Link href="/consulting" data-cta="home-consulting" className="btn-primary">
+            Work with me
+          </Link>
+        }
       >
-        <FeaturedSites sites={featuredSites} />
+        <ul className="border-b border-slate-700">
+          {consultingOfferings.map((offering) => (
+            <li
+              key={offering.title}
+              className="grid gap-x-8 gap-y-1.5 border-t border-slate-700 py-6 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+            >
+              <h3 className="font-display text-xl font-semibold leading-snug text-slate-100">{offering.title}</h3>
+              <p className="text-pretty-pro leading-relaxed text-slate-400">{offering.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </SectionShell>
+
+      <SectionShell
+        id="products"
+        title="Three products you can use today"
+        kicker="I designed and built each of them, and each has its own site."
+      >
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+          <ProductPanel product={skills} wide />
+          {otherProducts.map((product) => (
+            <ProductPanel key={product.id} product={product} />
+          ))}
+        </div>
+      </SectionShell>
+
+      <SectionShell id="open-source" layout="split" title={openSourceContent.title}>
+        <div className="space-y-4 leading-relaxed text-slate-300">
+          {openSourceContent.body.map((paragraph) => (
+            <p key={paragraph.slice(0, 40)} className="text-pretty-pro max-w-2xl">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+
+        <ul className="mt-8 border-b border-slate-700">
+          {openSourceTools.map((tool) => (
+            <li key={tool.id} className="border-t border-slate-700">
+              <Link
+                href={`/tldr#tool-card-${tool.id}`}
+                className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-4"
+              >
+                <span className="font-semibold text-slate-100 decoration-brand underline-offset-4 group-hover:underline">
+                  {tool.name}
+                </span>
+                <span className="text-right text-[0.9375rem] tabular-nums text-slate-300">
+                  {formatStarCountFull(tool.stars)}
+                  <span className="text-slate-500"> stars</span>
+                </span>
+                <span className="text-[0.9375rem] leading-relaxed text-slate-400">{tool.summary}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {tldrToolStarsFetchedAt && (
+          <p className="mt-3 text-sm text-slate-500">GitHub stars as of {formatDate(tldrToolStarsFetchedAt)}.</p>
+        )}
+
+        <Link href="/tldr" className="link-brand mt-6 inline-flex min-h-11 items-center">
+          See all {tldrFlywheelTools.length} flywheel tools
+        </Link>
       </SectionShell>
 
       <SectionShell
         id="projects"
-        iconNode={<GitBranch className="h-5 w-5" />}
-        eyebrow="Projects"
-        title="Products and open source"
-        kicker="A comprehensive collection of the tools, protocols, and experiments I'm building."
+        title="More projects and sites"
+        kicker="Research code, Rust rewrites and experiments, some with a site of their own."
+        aside={
+          <Link href="/projects" className="link-brand inline-flex min-h-11 items-center">
+            Browse every project
+          </Link>
+        }
       >
-        <AnimatedGrid
-          className="flex -mx-4 px-4 gap-4 overflow-x-auto pb-8 snap-x snap-mandatory md:grid md:grid-cols-2 md:gap-6 lg:gap-8 lg:grid-cols-3 md:mx-0 md:px-0 md:pb-0 md:overflow-visible no-scrollbar"
-          staggerDelay={0.08}
-          scrollIndicator
-          animateIn={false}
-        >
-          {featuredProjects.map((project) => (
-              <div key={project.name} className="snap-center shrink-0 w-[85vw] sm:w-[60vw] md:w-auto h-full">
-                <ProjectCard project={project} />
-              </div>
-          ))}
-        </AnimatedGrid>
-      </SectionShell>
+        <FeaturedSites sites={featuredSites.filter((site) => site.id !== skills.id)} />
 
-      {/* Endorsements - Social proof after projects */}
-      <SectionShell
-        id="endorsements"
-        iconNode={<Quote className="h-5 w-5" />}
-        eyebrow="Recognition"
-        title="What people are saying"
-        kicker="From industry leaders, investors, and fellow engineers."
-      >
-        <EndorsementShowcase
-          layout="featured"
-          featuredOnly
-          maxItems={5}
-          heading=""
-          className="mt-2"
-        />
-        {/* Subtle link to Nvidia story - understated but findable */}
-        <div className="mt-8 text-center">
-          <Magnetic strength={0.15} className="inline-block">
-            <HapticLink
-              href="/nvidia-story"
-              className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-300"
-            >
-              <span>See the story behind the $600B drop</span>
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </HapticLink>
-          </Magnetic>
-        </div>
+        <SectionSubhead as="h3" className="mt-12 sm:mt-14">
+          Research and tools on GitHub
+        </SectionSubhead>
+        <ul className="mt-5 grid gap-x-10 border-b border-slate-700 sm:grid-cols-2 sm:border-b-0 lg:grid-cols-3">
+          {selectedProjects.map((project) => (
+            <li key={project.name} className="border-t border-slate-700">
+              <Link
+                href={project.slug ? `/projects/${project.slug}` : project.href}
+                {...(project.slug ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                className="group block h-full py-3 sm:py-4"
+              >
+                <span className="font-semibold text-slate-100 decoration-brand underline-offset-4 group-hover:underline">
+                  {project.name}
+                </span>
+                <span className="text-pretty-pro mt-1 hidden text-[0.9375rem] leading-relaxed text-slate-400 sm:block">
+                  {project.short}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </SectionShell>
 
       <SectionShell
         id="writing"
-        iconNode={<PenSquare className="h-5 w-5" />}
-        eyebrow="Writing"
-        title="Essays, memos, and research notes"
-        kicker="A mix of public writing and GitHub-native research artifacts."
+        layout="split"
+        title="Essays and research notes"
+        kicker="On markets, AI and the history of ideas."
+        aside={
+          <Link href="/writing" className="link-brand inline-flex min-h-11 items-center">
+            All writing
+          </Link>
+        }
       >
-        <AnimatedGrid
-          className="flex -mx-4 px-4 gap-4 overflow-x-auto pb-8 snap-x snap-mandatory md:grid md:grid-cols-3 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0 md:overflow-visible no-scrollbar"
-          staggerDelay={0.1}
-          scrollIndicator
-          animateIn={false}
-        >
-          {featuredWriting.map((item) => (
-            <div key={item.title} className="snap-center shrink-0 w-[85vw] sm:w-[60vw] md:w-auto h-full">
-              <WritingCard item={item} />
-            </div>
+        <ul className="border-b border-slate-700">
+          {essays.map((essay) => (
+            <li key={essay.href} className="border-t border-slate-700">
+              <Link href={essay.href} className="group block py-5">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <span className="font-display text-xl font-semibold leading-snug text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover:underline">
+                    {essay.title}
+                  </span>
+                  <time dateTime={essay.date} className="text-sm tabular-nums text-slate-500">
+                    {formatDate(essay.date)}
+                  </time>
+                </span>
+                <span className="text-pretty-pro mt-1.5 line-clamp-2 text-[0.9375rem] leading-relaxed text-slate-400 sm:line-clamp-none sm:block">
+                  {essay.blurb}
+                </span>
+              </Link>
+            </li>
           ))}
-        </AnimatedGrid>
+        </ul>
       </SectionShell>
 
       <SectionShell
         id="timeline"
-        iconNode={<Cpu className="h-5 w-5" />}
-        eyebrow="Background"
-        title="From hedge funds to agents and chains"
-        kicker="A condensed view of the path that got me here."
+        layout="split"
+        title="A decade on the buy side, then software"
+        kicker="Seven funds, a math degree, and since 2021 my own company."
+        aside={
+          <p className="flex flex-wrap gap-x-6">
+            <Link href="/about" className="link-brand inline-flex min-h-11 items-center">
+              More about me
+            </Link>
+            <a
+              href="https://lumera.io"
+              target="_blank"
+              rel="noopener"
+              className="link-brand inline-flex min-h-11 items-center"
+            >
+              Lumera Network
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        }
       >
         <Timeline items={careerTimeline} />
       </SectionShell>
-
-      {/* Try It - Live Demos */}
-      <SectionShell
-        id="demos"
-        iconNode={<Play className="h-5 w-5" />}
-        eyebrow="Try It"
-        title="Live demos you can explore"
-        kicker="Interactive projects running in your browser right now."
-      >
-        <DemoShowcase
-          heading=""
-          className="mt-2"
-        />
-      </SectionShell>
-
-      {/* GitHub Heartbeat - Live Activity */}
-      <SectionShell
-        id="activity"
-        iconNode={<Activity className="h-5 w-5" />}
-        eyebrow="Recent Activity"
-        title="GitHub Heartbeat"
-        kicker="Recent public events from my GitHub account, refreshed every few minutes."
-      >
-        <div className="mx-auto max-w-2xl">
-          <GitHubHeartbeat />
-        </div>
-      </SectionShell>
-
-      {featuredThreads.length > 0 && (
-        <SectionShell
-          id="threads"
-          iconNode={<PenSquare className="h-5 w-5" />}
-          eyebrow="Threads"
-          title="Selected X posts"
-          kicker="I write a lot more informally on X. Here are a few good entry points."
-        >
-          <AnimatedGrid
-            className="flex -mx-4 px-4 gap-4 overflow-x-auto pb-8 snap-x snap-mandatory md:grid md:grid-cols-3 md:gap-6 lg:gap-8 md:mx-0 md:px-0 md:pb-0 md:overflow-visible no-scrollbar"
-            staggerDelay={0.1}
-            scrollIndicator
-            animateIn={false}
-          >
-            {featuredThreads.map((thread) => (
-              <ThreadCard key={thread.href} thread={thread} />
-            ))}
-          </AnimatedGrid>
-        </SectionShell>
-      )}
-
-      {/* Newsletter Signup - hidden until siteConfig.features.newsletter is true */}
-      {siteConfig.features.newsletter && (
-        <SectionShell
-          id="newsletter"
-          iconNode={<Mail className="h-5 w-5" />}
-          eyebrow="Newsletter"
-          title="Stay updated"
-          kicker="New essays, tools, and insights delivered to your inbox."
-        >
-          <div className="mx-auto max-w-2xl">
-            <NewsletterSignup
-              heading="Join the mailing list"
-              description="Get notified when I publish new essays, release tools, or share research. No spam, just signal. Unsubscribe anytime."
-            />
-          </div>
-        </SectionShell>
-      )}
     </>
   );
 }

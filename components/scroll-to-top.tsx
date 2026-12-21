@@ -89,7 +89,7 @@ export default function ScrollToTop() {
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }}
           onClick={scrollToTop}
           onTouchStart={mediumTap}
-          className="fixed bottom-[max(1.5rem,calc(1.5rem+env(safe-area-inset-bottom)))] right-4 z-50 flex h-11 w-11 items-center sm:right-6 sm:h-12 sm:w-12 justify-center rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-300 shadow-lg shadow-sky-500/20 backdrop-blur-xl transition-[border-color,background-color,transform] active:scale-95 hover:border-sky-500/60 hover:bg-sky-500/20"
+          className="fixed bottom-[max(1.5rem,calc(1.5rem+env(safe-area-inset-bottom)))] right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 shadow-lg transition-colors hover:text-white sm:right-6"
           aria-label="Scroll to top"
         >
           {/* Progress ring */}
@@ -98,18 +98,12 @@ export default function ScrollToTop() {
             viewBox="0 0 48 48"
             aria-hidden="true"
           >
-            <defs>
-              <linearGradient id="scroll-progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#38bdf8" />
-                <stop offset="100%" stopColor="#a78bfa" />
-              </linearGradient>
-            </defs>
             <motion.circle
               cx="24"
               cy="24"
               r={CIRCLE_RADIUS}
               fill="none"
-              stroke="url(#scroll-progress-gradient)"
+              className="stroke-brand"
               strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray={CIRCUMFERENCE}

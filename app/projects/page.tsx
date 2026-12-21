@@ -1,257 +1,253 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
-import SectionShell from "@/components/section-shell";
-import BentoGrid from "@/components/bento-grid";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import DemoShowcase from "@/components/demo-showcase";
 import FlywheelVisualization from "@/components/flywheel-visualization";
-import ErrorBoundary from "@/components/error-boundary";
-import { projects } from "@/lib/content";
-import { GitBranch, Layers, Zap, Beaker, Box, Workflow, Tag, X, Repeat, Puzzle } from "lucide-react";
+import GitHubHeartbeat from "@/components/github-heartbeat";
+import ProjectCard from "@/components/project-card";
+import SectionShell, { SectionSubhead } from "@/components/section-shell";
+import { flywheelDescription, products, projects, type Project } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-const filters = [
-  { id: "all", label: "All Work", icon: Layers },
-  { id: "product", label: "Products", icon: Box },
-  { id: "research", label: "Research", icon: Beaker },
-  { id: "oss", label: "Open Source", icon: GitBranch },
-  { id: "rust-port", label: "Rust Ports", icon: Repeat },
-  { id: "flywheel", label: "Flywheel", icon: Workflow },
-  { id: "frankensuite", label: "FrankenSuite", icon: Puzzle },
-] as const;
+const FILTERS: { id: string; label: string; matches: (project: Project) => boolean }[] = [
+  { id: "all", label: "All work", matches: () => true },
+  { id: "product", label: "Products", matches: (p) => p.kind === "product" },
+  { id: "research", label: "Research", matches: (p) => p.kind === "research" },
+  { id: "oss", label: "Open source", matches: (p) => p.kind === "oss" },
+  { id: "rust-port", label: "Rust ports", matches: (p) => p.kind === "rust-port" },
+  { id: "flywheel", label: "Flywheel", matches: (p) => p.tags.includes("Flywheel") },
+  { id: "frankensuite", label: "FrankenSuite", matches: (p) => p.tags.includes("FrankenSuite") },
+];
 
-// Extract all unique tags and count occurrences
-const tagCounts = projects.reduce<Record<string, number>>((acc, project) => {
-  project.tags.forEach((tag) => {
-    acc[tag] = (acc[tag] || 0) + 1;
-  });
-  return acc;
-}, {});
+const tagCounts = new Map<string, number>();
+for (const project of projects) {
+  for (const tag of project.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
 
-// Get tags that appear in 2+ projects, sorted by frequency
-const popularTags = Object.entries(tagCounts)
-  .filter(([, count]) => count >= 2)
-  .sort((a, b) => b[1] - a[1])
-  .map(([tag]) => tag);
+/** Tags on at least two projects, most used first. */
+const sharedTags = [...tagCounts].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
+
+/** From tablet width up the rest wait behind a button; phones scroll the whole row sideways. */
+const TAGS_SHOWN = 14;
+
+/** Bleeds to the screen edge while it scrolls, so a cut-off item says "scroll me". */
+const SCROLL_ROW =
+  "no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:overflow-visible lg:px-0";
+
+function ProductRow() {
+  return (
+    <ul className="mt-5 grid rounded-2xl border border-slate-700 bg-slate-900 lg:grid-cols-3">
+      {products.map((product) => (
+        <li
+          key={product.id}
+          className="flex flex-col border-t border-slate-700 p-5 first:border-t-0 sm:p-6 lg:border-l lg:border-t-0 lg:first:border-l-0"
+        >
+          <h3 className="font-semibold text-brand">{product.name}</h3>
+          <p className="text-[0.9375rem] text-slate-400">{product.audience}</p>
+          <p className="text-balance-pro mt-2 font-display text-xl font-semibold leading-snug text-slate-100">
+            {product.headline}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-auto lg:pt-5">
+            <a
+              href={product.href}
+              target="_blank"
+              rel="noopener"
+              data-cta={`projects-product-${product.id}`}
+              className="btn-secondary btn-compact"
+            >
+              {product.cta}
+              <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
+            </a>
+            <span className="text-[0.9375rem] font-semibold text-slate-100">{product.price}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ProjectsPage() {
-  const [activeFilter, setActiveFilter] = useState<typeof filters[number]["id"]>("all");
-  const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
+  const [filterId, setFilterId] = useState("all");
+  const [selectedTags, setSelectedTags] = useState<ReadonlySet<string>>(new Set());
+  const [showAllTags, setShowAllTags] = useState(false);
 
   const toggleTag = (tag: string) => {
-    setSelectedTags((prev) => {
-      const next = new Set(prev);
-      if (next.has(tag)) {
-        next.delete(tag);
-      } else {
-        next.add(tag);
-      }
+    setSelectedTags((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(tag)) next.add(tag);
       return next;
     });
   };
 
-  const clearTags = () => {
+  const clearFilters = () => {
+    setFilterId("all");
     setSelectedTags(new Set());
   };
 
-  const filteredProjects = useMemo(() => {
-    return projects.filter((project) => {
-      // First apply category filter
-      let passesCategory = true;
-      if (activeFilter !== "all") {
-        if (activeFilter === "flywheel") {
-          passesCategory = project.tags.includes("Flywheel");
-        } else if (activeFilter === "frankensuite") {
-          passesCategory = project.tags.includes("FrankenSuite");
-        } else {
-          passesCategory = project.kind === activeFilter;
-        }
-      }
+  // A project has to match the category and any one of the selected tags.
+  const visibleProjects = useMemo(() => {
+    const filter = FILTERS.find(({ id }) => id === filterId) ?? FILTERS[0];
+    return projects.filter(
+      (project) =>
+        filter.matches(project) && (selectedTags.size === 0 || project.tags.some((tag) => selectedTags.has(tag)))
+    );
+  }, [filterId, selectedTags]);
 
-      // Then apply tag filter (OR logic - matches if ANY selected tag is present)
-      let passesTags = true;
-      if (selectedTags.size > 0) {
-        passesTags = project.tags.some((tag) => selectedTags.has(tag));
-      }
-
-      return passesCategory && passesTags;
-    });
-  }, [activeFilter, selectedTags]);
-
-  const showFlywheel = activeFilter === "all" || activeFilter === "flywheel";
-  const isFiltering = selectedTags.size > 0 || activeFilter !== "all";
+  const isFiltering = filterId !== "all" || selectedTags.size > 0;
 
   return (
-    <SectionShell
-      id="projects"
-      icon={Zap}
-      eyebrow={`${projects.length} projects`}
-      title="A catalog of experiments and products"
-      kicker="Explore the ecosystem of tools, protocols, and research papers I've built. Filter by category or browse the full grid."
-      headingLevel={1}
-    >
-      {/* Filter Controls */}
-      <LayoutGroup>
+    <>
+      <SectionShell
+        id="projects"
+        eyebrow={`${projects.length} projects`}
+        title="A catalog of experiments and products"
+        kicker="Explore the ecosystem of tools, protocols, and research papers I've built. Filter by category or browse the full grid."
+        headingLevel={1}
+      >
+        <SectionSubhead>Three products you can use today</SectionSubhead>
+        <ProductRow />
+
+        <SectionSubhead className="mt-14 md:mt-16">Every project</SectionSubhead>
         <div
-          className="mb-4 sm:mb-6 flex flex-wrap justify-center gap-1.5 sm:gap-2"
           role="group"
           aria-label="Filter projects by category"
+          className={cn(SCROLL_ROW, "mt-3 gap-x-6 border-b border-slate-700")}
         >
-          {filters.map((filter) => {
-            const Icon = filter.icon;
-            const isActive = activeFilter === filter.id;
+          {FILTERS.map(({ id, label, matches }) => {
+            const isActive = id === filterId;
             return (
               <button
+                key={id}
                 type="button"
-                key={filter.id}
-                onClick={() => setActiveFilter(filter.id)}
+                onClick={() => setFilterId(id)}
                 aria-pressed={isActive}
                 className={cn(
-                  "relative flex min-h-10 items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                  // The side padding is for the focus ring, which has to sit inside the scroller.
+                  "relative -mx-2 min-h-12 shrink-0 px-2 outline-offset-[-2px]! transition-colors",
                   isActive
-                    ? "text-white"
-                    : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    ? "font-semibold text-white after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-brand"
+                    : "text-slate-400 hover:text-white"
                 )}
               >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeFilter"
-                    className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-inset ring-white/20"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                  />
-                )}
-                <Icon className="relative z-10 h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-                <span className="relative z-10">{filter.label}</span>
+                {label}{" "}
+                <span className="text-sm font-normal tabular-nums text-slate-500">
+                  {projects.filter(matches).length}
+                </span>
               </button>
             );
           })}
         </div>
-      </LayoutGroup>
 
-      {/* Flywheel Visualization - only shown for "all" or "flywheel" filters */}
-      <AnimatePresence mode="wait" initial={false}>
-        {showFlywheel && (
-          <motion.div
-            key="flywheel-section"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="mb-12 sm:mb-16 overflow-hidden"
-          >
-            <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-b from-violet-950/20 via-black/40 to-black/20 p-4 sm:p-6 md:p-8 lg:p-12 backdrop-blur-sm">
-              <ErrorBoundary
-                fallback={
-                  <div className="flex min-h-[300px] items-center justify-center text-slate-400">
-                    <p className="text-sm">Unable to load flywheel visualization</p>
-                  </div>
-                }
-              >
-                <FlywheelVisualization />
-              </ErrorBoundary>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Tag Filters - positioned below flywheel */}
-      <div className="mb-8 sm:mb-12">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <Tag className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
-            Filter by tag
-          </span>
-          {selectedTags.size > 0 && (
-            <button
-              type="button"
-              onClick={clearTags}
-              className="ml-2 flex min-h-10 items-center gap-1 rounded-full bg-violet-500/20 px-2.5 py-0.5 text-xs font-medium text-violet-300 transition-colors hover:bg-violet-500/30"
-              aria-label={`Clear ${selectedTags.size} selected tags`}
-            >
-              <X className="h-3 w-3" aria-hidden="true" />
-              Clear ({selectedTags.size})
+        <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-3 text-[0.9375rem] text-slate-400 sm:gap-x-4">
+          <p className="mr-auto">Filter by tag</p>
+          {/* Stays mounted so every filter change is announced. */}
+          <p role="status" aria-live="polite">
+            {isFiltering && (
+              <>
+                Showing <span className="font-semibold tabular-nums text-white">{visibleProjects.length}</span>{" "}
+                {visibleProjects.length === 1 ? "project" : "projects"}
+              </>
+            )}
+          </p>
+          {isFiltering && (
+            <button type="button" onClick={clearFilters} className="link-brand min-h-11">
+              Clear<span className="max-[359px]:sr-only"> filters</span>
             </button>
           )}
         </div>
         <div
-          className="flex flex-wrap justify-center gap-1.5 sm:gap-2"
           role="group"
           aria-label="Filter projects by tags"
+          className={cn(SCROLL_ROW, "gap-2 py-1 sm:flex-wrap sm:overflow-visible")}
         >
-          {popularTags.map((tag) => {
+          {sharedTags.map(([tag, count], index) => {
             const isSelected = selectedTags.has(tag);
-            const count = tagCounts[tag];
             return (
               <button
-                type="button"
                 key={tag}
+                type="button"
                 onClick={() => toggleTag(tag)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "inline-flex min-h-10 items-center rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-medium transition-all",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                  "min-h-11 shrink-0 rounded-md border px-3 text-sm transition-colors lg:min-h-9 lg:px-2.5",
                   isSelected
-                    ? "bg-violet-500/30 text-violet-200 ring-1 ring-inset ring-violet-500/50"
-                    : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                    ? "border-brand font-semibold text-brand"
+                    : "border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white",
+                  index >= TAGS_SHOWN && !showAllTags && !isSelected && "sm:hidden"
                 )}
               >
-                {tag}
-                <span className="ml-1 text-xs opacity-60">({count})</span>
+                {tag} <span className="font-normal tabular-nums text-slate-500">{count}</span>
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setShowAllTags((shown) => !shown)}
+            aria-expanded={showAllTags}
+            className="link-brand hidden min-h-11 px-1 text-sm sm:block lg:min-h-9"
+          >
+            {showAllTags ? "Fewer tags" : `All ${sharedTags.length} tags`}
+          </button>
         </div>
-      </div>
 
-      {/* Results count indicator - a persistent live region so filter changes are announced */}
-      <div
-        role="status"
-        aria-live="polite"
-        className={cn("text-center", isFiltering && "mb-6")}
-      >
-        {isFiltering && (
-          <p className="text-sm text-slate-400">
-            Showing <span className="font-semibold text-white">{filteredProjects.length}</span>{" "}
-            {filteredProjects.length === 1 ? "project" : "projects"}
-            {selectedTags.size > 0 && (
-              <span> matching {selectedTags.size === 1 ? "tag" : "tags"}</span>
-            )}
-          </p>
-        )}
-      </div>
-
-      {/* The Grid - moves up immediately when flywheel is hidden */}
-      <motion.div
-        id="projects-grid"
-        layout="position"
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-      >
-        <ErrorBoundary
-          fallback={
-            <div className="flex min-h-[200px] items-center justify-center text-slate-400">
-              <p className="text-sm">Unable to load projects grid</p>
-            </div>
-          }
+        <ul
+          id="projects-grid"
+          className="mt-5 grid gap-x-10 border-b border-slate-700 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <BentoGrid projects={filteredProjects} />
-        </ErrorBoundary>
-      </motion.div>
+          {visibleProjects.map((project) => (
+            <li key={project.name}>
+              <ProjectCard project={project} />
+            </li>
+          ))}
+        </ul>
 
-      <div className="mt-12 sm:mt-16 text-center">
-        <p className="text-xs sm:text-sm text-slate-500">
+        <p className="mt-6 text-slate-400">
           Looking for more? Check out my{" "}
           <a
             href="https://github.com/Dicklesworthstone"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline decoration-slate-700 underline-offset-4 transition-colors hover:text-slate-300 hover:decoration-slate-500"
+            className="link-brand"
           >
             GitHub profile
           </a>{" "}
           for the full archive of 200+ repos.
         </p>
-      </div>
-    </SectionShell>
+      </SectionShell>
+
+      {(filterId === "all" || filterId === "flywheel") && (
+        <SectionShell
+          id="flywheel"
+          title={flywheelDescription.title}
+          kicker={flywheelDescription.subtitle}
+          aside={
+            <Link href="/tldr" className="link-brand inline-flex min-h-11 items-center">
+              Read what each tool does
+            </Link>
+          }
+        >
+          <FlywheelVisualization />
+        </SectionShell>
+      )}
+
+      <SectionShell
+        id="demos"
+        layout="split"
+        title="Live demos you can explore"
+        kicker="Interactive projects running in your browser right now."
+      >
+        <DemoShowcase />
+      </SectionShell>
+
+      <SectionShell
+        id="activity"
+        layout="split"
+        title="GitHub Heartbeat"
+        kicker="Recent public events from my GitHub account, refreshed every few minutes."
+      >
+        <GitHubHeartbeat />
+      </SectionShell>
+    </>
   );
 }

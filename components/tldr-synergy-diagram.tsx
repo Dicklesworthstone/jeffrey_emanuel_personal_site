@@ -1,21 +1,15 @@
 "use client";
 
-import {
-  useRef,
-  useMemo,
-  useState,
-  useCallback,
-  useId,
-  useEffect,
-} from "react";
+import { useRef, useMemo, useState, useCallback, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getColorDefinition } from "@/lib/colors";
+import { formatStarCount } from "@/lib/format-stars";
 import type { TldrFlywheelTool } from "@/lib/content";
 
 const DIAGRAM_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const DIAGRAM_HIGHLIGHT_ATTR = "data-diagram-highlighted";
+// Same radius as the tool card it lands on.
+const HIGHLIGHT_CLASSES = ["ring-2", "ring-brand", "rounded-2xl"];
 
 // =============================================================================
 // TYPES
@@ -31,10 +25,13 @@ interface NodePosition {
   y: number;
 }
 
-// SVG viewBox dimensions
+// SVG viewBox dimensions. Sized for phones: at a 390px viewport one unit is
+// about 0.78px, so the 15-unit labels still render near 12px.
 const VB_SIZE = 460;
 const VB_CENTER = VB_SIZE / 2;
-const VB_RADIUS = 175;
+const VB_RADIUS = 190;
+const HUB_RADIUS = 54;
+const NODE_RADIUS = 30;
 
 // Generate a curved path between two points through the center area
 function getCurvedPath(from: NodePosition, to: NodePosition) {
@@ -54,7 +51,6 @@ export function TldrSynergyDiagram({
   tools,
   className,
 }: TldrSynergyDiagramProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const touchHoverResetRef = useRef<number | NodeJS.Timeout | null>(null);
   const scrollFixTimeoutRef = useRef<number | NodeJS.Timeout | null>(null);
   const highlightTimeoutRef = useRef<number | NodeJS.Timeout | null>(null);
@@ -66,7 +62,6 @@ export function TldrSynergyDiagram({
   const [hasFinePointer, setHasFinePointer] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const reducedMotion = prefersReducedMotion ?? false;
-  const scopeId = useId();
   const shouldAnimateDiagram = !reducedMotion && hasFinePointer;
 
   const clearTouchHoverState = useCallback(() => {
@@ -76,7 +71,7 @@ export function TldrSynergyDiagram({
 
   const clearCardHighlight = useCallback(() => {
     cardHighlightRefs.current.forEach((el) => {
-      el.classList.remove("ring-2", "ring-violet-400/60", "rounded-2xl");
+      el.classList.remove(...HIGHLIGHT_CLASSES);
       el.removeAttribute(DIAGRAM_HIGHLIGHT_ATTR);
     });
     cardHighlightRefs.current = [];
@@ -104,7 +99,7 @@ export function TldrSynergyDiagram({
       cardHighlightRefs.current = highlightTargets;
 
       highlightTargets.forEach((el) => {
-        el.classList.add("ring-2", "ring-violet-400/60", "rounded-2xl");
+        el.classList.add(...HIGHLIGHT_CLASSES);
         el.setAttribute(DIAGRAM_HIGHLIGHT_ATTR, "true");
       });
 
@@ -205,15 +200,13 @@ export function TldrSynergyDiagram({
     return positions;
   }, [coreTools]);
 
-  // Generate connection lines with both colors
+  // One line per connected pair, whichever side declares the synergy
   const connections = useMemo(() => {
     const lines: Array<{
       from: string;
       to: string;
       fromPos: NodePosition;
       toPos: NodePosition;
-      fromColor: string;
-      toColor: string;
     }> = [];
 
     coreTools.forEach((tool) => {
@@ -231,8 +224,6 @@ export function TldrSynergyDiagram({
               to: synergy.toolId,
               fromPos: nodePositions[tool.id],
               toPos: nodePositions[synergy.toolId],
-              fromColor: tool.color,
-              toColor: targetTool.color,
             });
           }
         }
@@ -365,7 +356,6 @@ export function TldrSynergyDiagram({
     [handleNodeClick]
   );
 
-  // Total stars for vitality badge
   const totalStars = useMemo(
     () => coreTools.reduce((sum, t) => sum + (t.stars ?? 0), 0),
     [coreTools]
@@ -374,122 +364,51 @@ export function TldrSynergyDiagram({
   // Defensive: handle no core tools (guard placed after all hooks)
   if (coreTools.length === 0) {
     return (
-      <div ref={containerRef} className={cn("relative", className)}>
-        <div className="mx-auto flex h-48 max-w-md items-center justify-center rounded-2xl border border-slate-800/40 bg-slate-900/30">
-          <p className="text-sm text-slate-500">No tools to visualize</p>
-        </div>
+      <div className={cn("border-t border-slate-700 py-6", className)}>
+        <p className="text-slate-400">No tools to visualize</p>
       </div>
     );
   }
 
+  const hoveredTool = coreTools.find((t) => t.id === hoveredNode);
+  const connectedNames = coreTools
+    .filter((t) => connectedToHovered.has(t.id))
+    .map((t) => t.shortName)
+    .join(", ");
+
   return (
-    <div ref={containerRef} className={cn("relative", className)}>
-      <div className="mx-auto max-w-lg">
+    <div className={className}>
+      <div className="mx-auto max-w-xl">
         <svg
           viewBox={`0 0 ${VB_SIZE} ${VB_SIZE}`}
           className="h-auto w-full"
+          role="group"
           aria-label="Flywheel tool synergy diagram showing connections between core tools. Click a tool to scroll to its details."
           tabIndex={-1}
           focusable="false"
         >
-          {/* All gradient definitions */}
-          <defs>
-            <radialGradient id={`${scopeId}-centerGlow`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="rgb(139, 92, 246)" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="rgb(139, 92, 246)" stopOpacity="0" />
-            </radialGradient>
-
-            {/* Tool-specific gradients */}
-            {coreTools.map((tool) => (
-              <linearGradient
-                key={`gradient-${tool.id}`}
-                id={`${scopeId}-gradient-${tool.id}`}
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor={getColorDefinition(tool.color).from} />
-                <stop offset="100%" stopColor={getColorDefinition(tool.color).to} />
-              </linearGradient>
-            ))}
-
-            {/* Per-connection gradient definitions */}
-            {connections.map((conn) => {
-              const color1 = getColorDefinition(conn.fromColor).primary;
-              const color2 = getColorDefinition(conn.toColor).primary;
-              const gradId = `${scopeId}-conn-${conn.from}-${conn.to}`;
-              return (
-                <linearGradient
-                  key={`defs-${conn.from}-${conn.to}`}
-                  id={gradId}
-                  gradientUnits="userSpaceOnUse"
-                  x1={conn.fromPos.x}
-                  y1={conn.fromPos.y}
-                  x2={conn.toPos.x}
-                  y2={conn.toPos.y}
-                >
-                  <stop offset="0%" stopColor={color1} stopOpacity="0.35" />
-                  <stop offset="100%" stopColor={color2} stopOpacity="0.35" />
-                </linearGradient>
-              );
-            })}
-          </defs>
-
-          {/* Center glow */}
-          <circle cx={VB_CENTER} cy={VB_CENTER} r={VB_RADIUS + 40} fill={`url(#${scopeId}-centerGlow)`} />
-
-          {/* Decorative outer ring */}
+          {/* The wheel's rim, behind the nodes */}
           <circle
             cx={VB_CENTER}
             cy={VB_CENTER}
-            r={VB_RADIUS + 20}
+            r={VB_RADIUS}
             fill="none"
-            stroke="rgba(139, 92, 246, 0.1)"
-            strokeWidth="1"
-            strokeDasharray="8 6"
-          />
-
-          {/* Inner decorative ring */}
-          <circle
-            cx={VB_CENTER}
-            cy={VB_CENTER}
-            r={VB_RADIUS * 0.5}
-            fill="none"
-            stroke="rgba(139, 92, 246, 0.08)"
+            className="stroke-slate-700"
             strokeWidth="1"
           />
 
           {/* Connection lines */}
-          <g className="connections">
+          <g className="connections" fill="none" strokeLinecap="round">
             {connections.map((conn) => {
               const highlighted = isConnectionHighlighted(conn.from, conn.to);
-              const dimmed = hoveredNode && !highlighted;
-              const path = getCurvedPath(conn.fromPos, conn.toPos);
-              const gradId = `${scopeId}-conn-${conn.from}-${conn.to}`;
-
               return (
-                <g key={`${conn.from}-${conn.to}`}>
-                  {/* Base curved connection line */}
-                  <line
-                    x1={conn.fromPos.x}
-                    y1={conn.fromPos.y}
-                    x2={conn.toPos.x}
-                    y2={conn.toPos.y}
-                    fill="none"
-                    stroke="transparent"
-                    strokeWidth="0"
-                  />
-
-                  <path
-                    d={path}
-                    fill="none"
-                    stroke={`url(#${gradId})`}
-                    strokeWidth={highlighted ? 2.5 : 1.5}
-                    strokeLinecap="round"
-                    opacity={dimmed ? 0.15 : highlighted ? 1 : 0.4}
-                  />
-                </g>
+                <path
+                  key={`${conn.from}-${conn.to}`}
+                  d={getCurvedPath(conn.fromPos, conn.toPos)}
+                  className={highlighted ? "stroke-brand" : "stroke-slate-600"}
+                  strokeWidth={highlighted ? 2.25 : 1.25}
+                  opacity={hoveredNode && !highlighted ? 0.35 : 1}
+                />
               );
             })}
           </g>
@@ -499,24 +418,23 @@ export function TldrSynergyDiagram({
             <circle
               cx={VB_CENTER}
               cy={VB_CENTER}
-              r="35"
-              fill="rgba(15, 23, 42, 0.9)"
-              stroke="rgba(139, 92, 246, 0.4)"
-              strokeWidth="2"
+              r={HUB_RADIUS}
+              className="fill-slate-950 stroke-slate-700"
+              strokeWidth="1"
             />
             <text
               x={VB_CENTER}
-              y={VB_CENTER - 4}
+              y={VB_CENTER + 1}
               textAnchor="middle"
-              className="fill-violet-400 text-xs font-bold uppercase tracking-wider"
+              className="fill-slate-100 font-display text-[20px] font-semibold"
             >
               Flywheel
             </text>
             <text
               x={VB_CENTER}
-              y={VB_CENTER + 10}
+              y={VB_CENTER + 18}
               textAnchor="middle"
-              className="fill-slate-500 text-[9px]"
+              className="fill-slate-400 text-[13px]"
             >
               {coreTools.length} Core Tools
             </text>
@@ -526,11 +444,9 @@ export function TldrSynergyDiagram({
           {coreTools.map((tool) => {
             const pos = nodePositions[tool.id];
             if (!pos) return null;
-            const nodeRadius = coreTools.length > 10 ? 20 : coreTools.length > 8 ? 22 : 28;
-            const ringRadius = coreTools.length > 10 ? 18 : coreTools.length > 8 ? 20 : 26;
-            const fontSize = coreTools.length > 10 ? "8px" : coreTools.length > 8 ? "9px" : "11px";
             const nodeOpacity = getNodeOpacity(tool.id);
             const isHovered = hoveredNode === tool.id;
+            const isConnected = connectedToHovered.has(tool.id);
 
             return (
               <g
@@ -558,7 +474,7 @@ export function TldrSynergyDiagram({
                 onBlur={() => setHoveredNode(null)}
                 onClick={() => handleNodeClick(tool.id)}
                 onKeyDown={(e) => handleNodeKeyDown(e, tool.id)}
-                className="cursor-pointer outline-none"
+                className="group cursor-pointer outline-none"
                 style={{
                   opacity: nodeOpacity,
                   transformOrigin: `${pos.x}px ${pos.y}px`,
@@ -568,59 +484,40 @@ export function TldrSynergyDiagram({
                   pointerEvents: "auto",
                 }}
               >
-                {/* Glow behind node on hover */}
-                {isHovered && (
-                  <circle
-                    cx={pos.x}
-                    cy={pos.y}
-                    r={nodeRadius + 6}
-                    fill={getColorDefinition(tool.color).primary}
-                    opacity={0.22}
-                    style={{ filter: "blur(8px)" }}
-                  />
-                )}
-
-                {/* Focus ring (visible on keyboard focus) */}
+                {/* Keyboard focus ring, separate from the hover fill so it survives the pointer leaving */}
                 <circle
                   cx={pos.x}
                   cy={pos.y}
-                  r={nodeRadius + 4}
+                  r={NODE_RADIUS + 4}
                   fill="none"
-                  stroke="rgb(139, 92, 246)"
                   strokeWidth="2"
-                  opacity={isHovered ? 0.6 : 0}
+                  className="stroke-brand opacity-0 group-focus-visible:opacity-100"
                 />
 
-                {/* Node background */}
+                {/* Canvas-coloured, so the rim and the lines stop at the node's edge */}
                 <circle
                   cx={pos.x}
                   cy={pos.y}
-                  r={nodeRadius}
-                  fill="rgba(15, 23, 42, 0.95)"
-                  stroke={isHovered ? "rgba(255, 255, 255, 0.3)" : "rgba(255, 255, 255, 0.1)"}
-                  strokeWidth={isHovered ? 1.5 : 1}
-                  style={{ transition: "stroke 120ms linear, stroke-width 120ms linear" }}
-                />
-
-                {/* Gradient ring */}
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r={ringRadius}
-                  fill="none"
-                  stroke={`url(#${scopeId}-gradient-${tool.id})`}
-                  strokeWidth={isHovered ? 3 : 2}
-                  opacity={isHovered ? 0.9 : 0.6}
-                  style={{ transition: "stroke-width 120ms linear, opacity 120ms linear" }}
+                  r={NODE_RADIUS}
+                  className={cn(
+                    isHovered
+                      ? "fill-brand stroke-brand"
+                      : isConnected
+                        ? "fill-slate-950 stroke-brand"
+                        : "fill-slate-950 stroke-slate-500"
+                  )}
+                  strokeWidth={isConnected ? 2 : 1.25}
                 />
 
                 {/* Tool label */}
                 <text
                   x={pos.x}
-                  y={pos.y + 3}
+                  y={pos.y + 5}
                   textAnchor="middle"
-                  className="fill-white font-bold pointer-events-none"
-                  style={{ fontSize }}
+                  className={cn(
+                    "pointer-events-none text-[15px] font-semibold",
+                    isHovered ? "fill-on-brand" : "fill-slate-100"
+                  )}
                 >
                   {tool.shortName}
                 </text>
@@ -629,41 +526,24 @@ export function TldrSynergyDiagram({
           })}
         </svg>
 
-        {/* Ecosystem vitality badge */}
-        <div className="mt-6 flex justify-center">
-          <div className="inline-flex items-center gap-3 rounded-full border border-violet-500/20 bg-violet-500/5 px-4 py-2 backdrop-blur-sm">
-            {/* Tool count */}
-            <div className="flex items-center gap-1.5">
-              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-500/20">
-                <Zap className="h-3 w-3 text-violet-400" />
-              </div>
-              <span className="text-sm font-semibold text-white">{coreTools.length}</span>
-              <span className="text-xs text-slate-400">tools</span>
-            </div>
-
-            <div className="h-4 w-px bg-violet-500/30" />
-
-            {/* Stars (sum of the core tools' counts from lib/data/tldr-tool-stars.json) */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold text-white">
-                {totalStars >= 1000 ? `${(totalStars / 1000).toFixed(1).replace(/\.0$/, "")}K+` : `${totalStars}+`}
-              </span>
-              <span className="text-xs text-slate-400">GitHub stars</span>
-            </div>
-            {/* No "Active" dot: it was a constant, not a probed status. */}
-          </div>
-        </div>
-
-        {/* Legend. min-h-8 reserves two lines so swapping the hint for the
-            shorter hover caption never changes the column's height: the page
-            grid centres this column, so a height change moved the diagram. */}
-        <div className="mt-3 text-center">
-          <p className="min-h-8 text-xs text-slate-500" aria-live="polite" aria-atomic="true">
-            {hoveredNode
-              ? `Showing connections for ${coreTools.find((t) => t.id === hoveredNode)?.shortName ?? "tool"}`
-              : "Hover or tap a tool to see its connections · select it to jump to details"}
-          </p>
-        </div>
+        {/* Caption. The min-height reserves the longest state (three lines on a
+            phone, two from sm), so hovering a node never changes the height of
+            the page and nothing slides out from under the pointer. */}
+        <p
+          className="text-pretty-pro mt-5 min-h-[4.5rem] text-center text-[0.9375rem] leading-6 text-slate-400 sm:min-h-12"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {hoveredTool
+            ? connectedNames
+              ? `${hoveredTool.shortName} connects to ${connectedNames}`
+              : `${hoveredTool.shortName} has no connections to the other core tools`
+            : "Hover or tap a tool to see its connections. Select it to jump to details."}
+        </p>
+        {/* Stars: sum of the core tools' counts from lib/data/tldr-tool-stars.json */}
+        <p className="text-center text-[0.9375rem] tabular-nums text-slate-500">
+          {coreTools.length} tools, {formatStarCount(totalStars)}+ GitHub stars
+        </p>
       </div>
     </div>
   );

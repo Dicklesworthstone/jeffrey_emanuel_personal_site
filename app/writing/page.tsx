@@ -1,13 +1,17 @@
-import SectionShell from "@/components/section-shell";
-import WritingGrid from "@/components/writing-grid";
-import { writingHighlights, type WritingItem } from "@/lib/content";
-import { getPublishedPostsMeta, isDraftPost } from "@/lib/mdx";
-import { PenSquare } from "lucide-react";
 import type { Metadata } from "next";
+import NewsletterSignup from "@/components/newsletter-signup";
+import SectionShell from "@/components/section-shell";
+import ThreadCard from "@/components/thread-card";
+import WritingGrid from "@/components/writing-grid";
+import { siteConfig, threads, writingHighlights, type WritingItem } from "@/lib/content";
+import { getPublishedPostsMeta, isDraftPost } from "@/lib/mdx";
 
 const WRITING_HREF_ALIASES: Record<string, string> = {
   "/writing/barra_factor_model_article": "/writing/barra-factor-model",
 };
+
+// The essay people come for, and the best argument for the consulting work.
+const LEAD_ESSAY_HREF = "/writing/the_short_case_for_nvda";
 
 function canonicalizeWritingHref(href: string): string {
   const normalizedHref = href.trim().replace(/\/+$/, "") || "/";
@@ -71,9 +75,13 @@ export default function WritingPage() {
 
   const mergedItems = Array.from(itemsByHref.values()).filter((item) => !item.draft);
 
-  // Get featured items
+  // Featured items: the lead essay, then newest first
   const featured = mergedItems.filter((item) => item.featured)
-    .sort((a, b) => dateValue(b.date) - dateValue(a.date));
+    .sort(
+      (a, b) =>
+        Number(b.href === LEAD_ESSAY_HREF) - Number(a.href === LEAD_ESSAY_HREF) ||
+        dateValue(b.date) - dateValue(a.date)
+    );
   
   const featuredHrefs = new Set(featured.map((f) => f.href));
 
@@ -100,10 +108,9 @@ export default function WritingPage() {
   const eyebrow = `${essayCount} ${essayCount === 1 ? "essay" : "essays"}${yearRange ? ` · ${yearRange}` : ""}`;
 
   return (
-    <div>
+    <>
       <SectionShell
         id="writing-main"
-        iconNode={<PenSquare className="h-5 w-5" />}
         eyebrow={eyebrow}
         title="Essays, research notes, and deep dives"
         kicker="I write to think. This is a collection of my technical essays on AI architecture, market mechanics, and software engineering."
@@ -111,6 +118,39 @@ export default function WritingPage() {
       >
         <WritingGrid featured={featured} archive={archive} />
       </SectionShell>
-    </div>
+
+      <SectionShell
+        id="threads"
+        layout="split"
+        title="Threads on X"
+        kicker="Shorter notes on running many coding agents at once."
+        aside={
+          <a
+            href={siteConfig.social.x}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="link-brand inline-flex min-h-11 items-center"
+          >
+            Follow @doodlestein
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        }
+      >
+        <ul className="border-b border-slate-700">
+          {threads.map((thread) => (
+            <li key={thread.href}>
+              <ThreadCard thread={thread} />
+            </li>
+          ))}
+        </ul>
+      </SectionShell>
+
+      {/* Hidden until a real list exists: see siteConfig.features */}
+      {siteConfig.features.newsletter && (
+        <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+          <NewsletterSignup />
+        </div>
+      )}
+    </>
   );
 }

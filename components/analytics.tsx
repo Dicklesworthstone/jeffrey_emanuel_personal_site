@@ -15,7 +15,28 @@ const CONSENT_DENIED_REGIONS = [
   "SE", "IS", "LI", "NO", "GB", "CH",
 ];
 
-export function GoogleAnalytics({ gaId }: GoogleAnalyticsProps) {
+/** Sends a GA event. Does nothing in development or before the tag is set up. */
+export function trackEvent(name: string, params: Record<string, string>) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  window.gtag("event", name, params);
+}
+
+/**
+ * One listener for every call to action, so pages only need a `data-cta` name:
+ * - `cta_click` for any link carrying `data-cta`
+ * - `email_click` for every mailto: link
+ */
+function trackLinkClick(event: MouseEvent) {
+  const link = event.target instanceof Element ? event.target.closest("a") : null;
+  if (!link) return;
+  const cta = link.closest<HTMLElement>("[data-cta]")?.dataset.cta;
+  if (cta) trackEvent("cta_click", { cta, destination: link.href.split("?")[0] });
+  if (link.protocol === "mailto:") trackEvent("email_click", { cta: cta ?? "none" });
+}
+
+export function GoogleAnalytics({ gaId: rawGaId }: GoogleAnalyticsProps) {
+  // The production env value carries a trailing newline.
+  const gaId = rawGaId.trim();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const initialized = useRef(false);
@@ -23,15 +44,17 @@ export function GoogleAnalytics({ gaId }: GoogleAnalyticsProps) {
   // Initialize GA on mount (avoids Script component minification bug)
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
-    if (!gaId || gaId === "") return;
+    if (!gaId) return;
     if (initialized.current) return;
 
     initialized.current = true;
 
-    // Initialize dataLayer and gtag function
+    // gtag.js only acts on `arguments` objects. A plain array (which is what a
+    // rest parameter gives you) is silently ignored and nothing is ever sent.
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag(...args: Parameters<typeof window.gtag>) {
-      window.dataLayer.push(args);
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer.push(arguments);
     };
 
     // Consent Mode v2 defaults, set before the tag loads. Visitors in the
@@ -72,6 +95,13 @@ export function GoogleAnalytics({ gaId }: GoogleAnalyticsProps) {
       page_path: pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : ""),
     });
   }, [pathname, searchParams, gaId]);
+
+  // Capture phase: some links stop propagation, and navigation follows at once.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") return;
+    document.addEventListener("click", trackLinkClick, { capture: true });
+    return () => document.removeEventListener("click", trackLinkClick, { capture: true });
+  }, []);
 
   return null;
 }

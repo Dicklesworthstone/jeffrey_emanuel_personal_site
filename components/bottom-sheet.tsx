@@ -154,7 +154,7 @@ export default function BottomSheet({
         animate={{ opacity: 1 }}
         exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
         transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }}
-        className="fixed inset-0 z-[96] bg-slate-950/80 backdrop-blur-sm"
+        className="fixed inset-0 z-[96] bg-slate-950/80"
         data-testid="bottom-sheet-backdrop"
         onClick={handleBackdropClick}
         onTouchStart={mediumTap}
@@ -186,7 +186,7 @@ export default function BottomSheet({
           }
         }}
         onAnimationComplete={() => onOpenComplete?.()}
-        className="fixed inset-x-0 bottom-0 z-[97] mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-t border-slate-700/80 bg-slate-950 shadow-2xl"
+        className="fixed inset-x-0 bottom-0 z-[97] mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-slate-600 bg-slate-950 shadow-2xl"
         style={{ maxHeight: sheetMaxHeight }}
         role="dialog"
         aria-modal="true"
@@ -200,14 +200,14 @@ export default function BottomSheet({
             onPointerDown={(e) => dragControls.start(e)}
             data-testid="drag-handle"
           >
-            <div className="h-1 w-12 rounded-full bg-slate-700" />
+            <div className="h-1 w-12 rounded-full bg-slate-600" />
           </div>
         )}
 
         {/* Header */}
         {title && (
-          <div className="flex items-center justify-between border-b border-slate-800/80 px-4 pb-3 sm:px-6 sm:pb-4">
-            <h2 id={titleId} className="text-base font-semibold text-slate-50 sm:text-lg">
+          <div className="flex items-center justify-between border-b border-slate-700 pb-3 pl-6 pr-3">
+            <h2 id={titleId} className="font-display text-xl font-semibold leading-tight tracking-tight text-slate-100">
               {title}
             </h2>
             <button

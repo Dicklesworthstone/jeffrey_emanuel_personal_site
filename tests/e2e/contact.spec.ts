@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { siteConfig } from "../../lib/site-config";
+import { waitForHydration } from "./support/page-ready";
 
 /**
  * E2E Tests for the Contact Page
@@ -43,6 +44,16 @@ test.describe("Contact Page", () => {
     await expect(githubLink).toHaveAttribute("href", "https://github.com/Dicklesworthstone");
     
     console.log("[E2E] Social links verified");
+  });
+
+  // Links into a section of another page used to keep the old scroll offset:
+  // app/loading.tsx paints before the section exists and Next drops the jump.
+  test("the consulting button lands on the inquiry form", async ({ page }) => {
+    await waitForHydration(page);
+    await page.getByRole("link", { name: /start a consulting inquiry/i }).click();
+    await expect(page).toHaveURL(/\/consulting#consulting-inquiry$/);
+    await expect(page.locator("#consulting-inquiry")).toBeInViewport({ ratio: 0.3 });
+    await expect(page.getByLabel("Work email")).toBeInViewport();
   });
 
   // The newsletter ships behind siteConfig.features.newsletter (off while the

@@ -1,15 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import SectionShell from "../section-shell";
-import { Zap } from "lucide-react";
-
-// Mock the intersection observer hook
-vi.mock("@/hooks/use-intersection-observer", () => ({
-  useIntersectionObserver: () => ({
-    ref: { current: null },
-    isIntersecting: true,
-  }),
-}));
 
 describe("SectionShell", () => {
   it("renders with required props", () => {
@@ -65,26 +56,32 @@ describe("SectionShell", () => {
     expect(screen.getByText("This is a description")).toBeInTheDocument();
   });
 
-  it("renders icon when provided", () => {
+  it("renders the aside (a CTA or link) with the header, before the content", () => {
     render(
-      <SectionShell title="Title" icon={Zap}>
+      <SectionShell title="Title" aside={<a href="https://example.com">Browse every project</a>}>
         <div>Content</div>
       </SectionShell>
     );
 
-    // Icon should be rendered - check for the container
-    const iconContainer = document.querySelector(".rounded-2xl");
-    expect(iconContainer).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Browse every project" });
+    const follows = link.compareDocumentPosition(screen.getByText("Content"));
+    expect(follows & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("renders custom iconNode when provided", () => {
-    render(
-      <SectionShell title="Title" iconNode={<span data-testid="custom-icon">Custom</span>}>
+  it("puts the header beside the content in the split layout only", () => {
+    const { rerender } = render(
+      <SectionShell title="Title" layout="split">
         <div>Content</div>
       </SectionShell>
     );
+    expect(document.querySelector("section")).toHaveClass("lg:grid");
 
-    expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
+    rerender(
+      <SectionShell title="Title">
+        <div>Content</div>
+      </SectionShell>
+    );
+    expect(document.querySelector("section")).not.toHaveClass("lg:grid");
   });
 
   it("sets id on section and heading", () => {

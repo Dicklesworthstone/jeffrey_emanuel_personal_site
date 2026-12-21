@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { X, Keyboard } from "lucide-react";
+import { X } from "lucide-react";
 import { keyboardShortcutsList } from "@/hooks/use-keyboard-shortcuts";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 
@@ -122,7 +122,7 @@ export default function KeyboardShortcutsModal({
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
             transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }}
-            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-[#000]/60"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -141,21 +141,13 @@ export default function KeyboardShortcutsModal({
           >
             <div
               ref={modalRef}
-              className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-white/10 bg-slate-900/95 p-6 shadow-2xl backdrop-blur-xl"
+              className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
             >
               {/* Header */}
               <div className="mb-6 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600">
-                    <Keyboard className="h-5 w-5 text-white" />
-                  </div>
-                  <h2
-                    id="shortcuts-title"
-                    className="text-lg font-bold text-white"
-                  >
-                    Keyboard Shortcuts
-                  </h2>
-                </div>
+                <h2 id="shortcuts-title" className="font-display text-xl font-semibold tracking-tight text-white">
+                  Keyboard Shortcuts
+                </h2>
                 <button
                   ref={closeButtonRef}
                   type="button"
@@ -183,7 +175,7 @@ export default function KeyboardShortcutsModal({
                   and tremors can fire bare keys. Cmd/Ctrl+K stays available and
                   the command palette lists this help, so it remains reachable. */}
               {onToggleSingleKey && (
-                <div className="mt-6 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-700 px-3 pt-4">
                   <span id="single-key-shortcuts-label" className="text-sm text-slate-300">
                     Single-key shortcuts
                     <span className="block text-xs text-slate-500">
@@ -201,7 +193,7 @@ export default function KeyboardShortcutsModal({
                     <span
                       aria-hidden="true"
                       className={`relative inline-block h-6 w-11 rounded-full transition-colors ${
-                        singleKeyEnabled ? "bg-sky-500" : "bg-slate-600"
+                        singleKeyEnabled ? "bg-brand" : "bg-slate-600"
                       }`}
                     >
                       <span
@@ -242,10 +234,10 @@ function ShortcutSection({
 }) {
   return (
     <div>
-      <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
+      <h3 className="mb-1.5 px-3 text-sm font-medium text-slate-500">
         {title}
       </h3>
-      <div className="space-y-2">
+      <div>
         {shortcuts.map((shortcut) => (
           <div
             key={shortcut.description}

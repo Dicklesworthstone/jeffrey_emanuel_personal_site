@@ -14,9 +14,10 @@ import { test, expect, type Page } from "@playwright/test";
 // "Switch color theme" label for "Switch to dark/light mode". Typing into a
 // controlled input or pressing a shortcut before then is lost: the DOM keeps
 // the text but React state never sees it, so the search tests flaked under load.
+// includeHidden: on phones the toggle is in the header markup but not displayed.
 async function waitForHydration(page: Page) {
   await expect(
-    page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+    page.getByRole("button", { name: /switch to (dark|light) mode/i, includeHidden: true }).first()
   ).toBeAttached();
 }
 
@@ -53,9 +54,7 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
     console.log("[E2E] Tools count (14) visible");
 
     // Stars count - check that the stats section has numeric values
-    // Stats use responsive font sizes: text-2xl sm:text-3xl md:text-4xl
-    // Use a more robust selector that works across all viewport sizes
-    const statsContainer = page.locator(".text-2xl, .text-3xl, .text-4xl").filter({
+    const statsContainer = page.locator("#tldr-hero dd.tabular-nums").filter({
       hasText: /^\d/  // Starts with a digit (stat values like "13", "3,600+", "5")
     });
     const statsCount = await statsContainer.count();
@@ -224,11 +223,9 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
   test("should display tool stars count", async ({ page }) => {
     console.log("[E2E] Testing star count display");
 
-    // Check that star badges are visible (number with star icon in amber badge)
-    // The star badge shows a number like "1,400" or "1.4K" next to an SVG star icon
-    // Star badges now use gradient background with amber colors
-    console.log("[E2E] Looking for star badge with amber styling");
-    const starBadge = page.locator('[class*="ring-amber-400"]').first();
+    // Each card carries its count as "1,400 stars", labelled "1,400 GitHub stars"
+    console.log("[E2E] Looking for a card's star count");
+    const starBadge = page.locator('[data-testid="tool-card"] [aria-label$="GitHub stars"]').first();
     await expect(starBadge).toBeVisible();
     console.log("[E2E] Star badge visible");
 
@@ -257,7 +254,7 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
 
     // Tool cards should be stacked in single column
     console.log("[E2E] Checking tool cards visibility");
-    const toolCards = page.locator('[class*="rounded-2xl"][class*="border"]');
+    const toolCards = page.locator('[data-testid="tool-card"]');
     await expect(toolCards.first()).toBeVisible();
     console.log("[E2E] Tool cards visible on mobile");
     console.log("[E2E] Mobile viewport test passed");
@@ -327,7 +324,7 @@ test.describe("TLDR Page - Navigation", () => {
 
     // Get the position of the first tool card
     console.log("[E2E] Getting position of first tool card");
-    const firstCard = page.locator('[class*="rounded-2xl"][class*="border"]').first();
+    const firstCard = page.locator('[data-testid="tool-card"]').first();
     await firstCard.scrollIntoViewIfNeeded();
     await page.waitForTimeout(100); // Let scroll settle
 

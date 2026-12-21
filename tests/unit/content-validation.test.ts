@@ -7,9 +7,14 @@
  * Run with: bunx vitest run tests/unit/content-validation.test.ts
  */
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, test, expect, beforeAll, afterAll } from "vitest";
 import {
   projects,
+  products,
+  contributionYear,
+  openSourceContent,
   heroStats,
   heroContent,
   navItems,
@@ -431,37 +436,56 @@ describe("Hero Content Validation", () => {
     expect(heroContent.title.length).toBeGreaterThan(0);
     expect(heroContent.intro).toBeDefined();
     expect(heroContent.intro.length).toBeGreaterThan(0);
-    expect(Array.isArray(heroContent.tools)).toBe(true);
-    expect(heroContent.tools.length).toBeGreaterThanOrEqual(4);
 
-    expect(heroContent.highlight.metric).toBeDefined();
-    expect(heroContent.highlight.label).toBeDefined();
-    expect(heroContent.highlight.context).toBeDefined();
-    expect(heroContent.highlight.subtext).toBeDefined();
+    // The hero's primary action is the consulting page: that is the site's job.
+    expect(heroContent.primaryCta.href).toBe("/consulting");
+    expect(heroContent.secondaryCta.href).toBe("#products");
 
-    expect(heroContent.primaryCta.href.startsWith("/")).toBe(true);
-    expect(heroContent.secondaryCta.href.startsWith("/")).toBe(true);
-
-    testLog.testEnd("Hero content required fields", 10);
+    testLog.testEnd("Hero content required fields", 6);
   });
 
-  test("all hero tools map to existing TLDR flywheel tools", () => {
-    testLog.testStart("Hero tools TLDR mapping");
+  test("all homepage open-source tools map to starred TLDR flywheel tools", () => {
+    testLog.testStart("Open-source tools TLDR mapping");
 
-    heroContent.tools.forEach((tool) => {
-      const lowerName = tool.name.toLowerCase();
-      const match = tldrFlywheelTools.find(
-        (t) =>
-          t.name === tool.name ||
-          t.id === lowerName ||
-          ("tagline" in tool && tool.tagline !== undefined && t.name === tool.tagline)
-      );
-
-      expect(match).toBeDefined();
-      expect(match?.id).toBeDefined();
+    expect(openSourceContent.tools.length).toBeGreaterThanOrEqual(4);
+    openSourceContent.tools.forEach((tool) => {
+      const match = tldrFlywheelTools.find((t) => t.id === tool.id);
+      expect(match, `no flywheel tool with id "${tool.id}"`).toBeDefined();
+      expect(match?.stars, `${tool.id} has no star count to show`).toBeGreaterThan(0);
     });
 
-    testLog.testEnd("Hero tools TLDR mapping", heroContent.tools.length);
+    testLog.testEnd("Open-source tools TLDR mapping", openSourceContent.tools.length);
+  });
+
+  test("the contribution year's days, dates and total agree", () => {
+    const { start, end, total, daily } = contributionYear;
+    const spanDays = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+    expect(daily).toHaveLength(spanDays);
+    expect(daily.reduce((sum, count) => sum + count, 0)).toBe(total);
+    expect(daily.every((count) => Number.isInteger(count) && count >= 0)).toBe(true);
+  });
+});
+
+// =============================================================================
+// PRODUCTS VALIDATION
+// =============================================================================
+
+describe("Products Validation", () => {
+  test("every product links to its own https domain and ships its screenshot", () => {
+    expect(products.map((p) => p.id)).toEqual(["jeffreys-skills", "midas-edge", "quartertone"]);
+
+    products.forEach((product) => {
+      for (const href of [product.href, product.secondary.href]) {
+        const url = new URL(href);
+        expect(url.protocol).toBe("https:");
+        expect(url.hostname).toBe(product.domain);
+        // Bare URLs: the referrer carries attribution (see lib/site-config.ts).
+        expect(url.search).toBe("");
+      }
+      expect(product.price.length).toBeGreaterThan(0);
+      expect(product.image.alt.length).toBeGreaterThan(10);
+      expect(existsSync(join(process.cwd(), "public", product.image.src)), product.image.src).toBe(true);
+    });
   });
 });
 

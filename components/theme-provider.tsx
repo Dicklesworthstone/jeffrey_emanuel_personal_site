@@ -23,8 +23,8 @@ export const THEME_STORAGE_KEY = "theme";
 export const DEFAULT_THEME: Theme = "dark";
 
 const THEME_COLOR: Record<Theme, string> = {
-  dark: "#020617",
-  light: "#f8fafc",
+  dark: "#0a0f0d",
+  light: "#f4f8f6",
 };
 
 /** Mirrors the selection logic of the inline script: only a stored "light" wins. */

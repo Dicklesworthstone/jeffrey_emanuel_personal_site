@@ -145,7 +145,7 @@ We do **not** care about backwards compatibility — we want the cleanest possib
 │   ├── media/             # Press & media appearances
 │   └── contact/           # Contact page
 ├── components/            # React components
-│   ├── hero.tsx          # Homepage hero with 3D scene
+│   ├── hero.tsx          # Homepage hero
 │   ├── flywheel-*.tsx    # Flywheel ecosystem visualization
 │   ├── command-palette.tsx # Cmd+K search interface
 │   ├── site-header.tsx   # Navigation header
@@ -167,23 +167,17 @@ We do **not** care about backwards compatibility — we want the cleanest possib
 
 ## Key Components & Patterns
 
-### Three.js 3D Scene
+### Three.js 3D Figures
 
-The homepage features a 3D visualization using Three.js + React Three Fiber. Key considerations:
+The interactive articles use Three.js + React Three Fiber (the homepage no longer does). Key considerations:
 
-* **Performance:** The scene must respect `prefers-reduced-motion`. Mobile devices get reduced quality.
-* **Error Boundaries:** The 3D scene has error boundaries to prevent crashes from breaking the page.
+* **Performance:** Scenes must respect `prefers-reduced-motion`. Mobile devices get reduced quality.
+* **Error Boundaries:** 3D scenes have error boundaries to prevent crashes from breaking the page.
 * **Lazy Loading:** Heavy 3D components are dynamically imported.
 
-```tsx
-// Pattern for 3D components
-import dynamic from 'next/dynamic';
+### Visual System
 
-const HeroScene = dynamic(() => import('@/components/hero-scene'), {
-  ssr: false,
-  loading: () => <div className="hero-placeholder" />
-});
-```
+`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: serif headings, hairline rules instead of cards, one `brand` accent, no glows or gradients, and one filled `btn-primary` per section for the action that earns money.
 
 ### Content Management
 
@@ -229,7 +223,7 @@ The site is **dark by default for everyone**; light mode is opt-in via the heade
 * `dark:` and `light:` are **class-bound** custom variants (never the media query). `tests/unit/theme-css-binding.test.ts` compiles the real stylesheet and fails if that binding regresses.
 * The slate ramp, `white` and `black` are remapped to role tokens that flip per theme (`@theme inline`). **Write markup in the dark vocabulary** (`bg-slate-900`, `text-white`, `border-white/10`, `bg-black/20`) and let the tokens flip. Do not write `dark:`/light-mode class pairs, and never `light:bg-white` or `light:text-black` — `white` is *ink* and `black` is *paper* in light mode.
 * Accent colours (sky, violet, amber, ...) do not flip; use `light:` only for accent tweaks.
-* Anything composed against a hardcoded near-black (the 3D hero, the interactive article components with `background: "#020204"`) gets `className="dark ..."` on its root so it stays a dark island in light mode.
+* Anything composed against a hardcoded near-black (the interactive article components with `background: "#020204"`) gets `className="dark ..."` on its root so it stays a dark island in light mode.
 * Verify visually in both themes; `tests/e2e/theme-toggle.spec.ts` covers the contract.
 
 ---
@@ -284,7 +278,7 @@ Tests should:
 * Verify the site works across viewport sizes
 * Wait for hydration before typing or pressing shortcuts. The header theme toggle reads
   "Switch color theme" in server HTML and "Switch to dark/light mode" once React has run;
-  `waitForHydration` in `tests/e2e/tldr.spec.ts` waits for that.
+  `waitForHydration` in `tests/e2e/support/page-ready.ts` waits for that.
 
 ---
 
@@ -567,7 +561,7 @@ Currently the site is mostly static with no external API dependencies for core f
 |------|---------|
 | `lib/content.ts` | All site content (projects, timeline, threads) |
 | `lib/constants.ts` | Site configuration and metadata |
-| `components/hero.tsx` | Homepage hero with 3D scene |
+| `components/hero.tsx` | Homepage hero |
 | `components/command-palette.tsx` | Cmd+K search interface |
 | `app/layout.tsx` | Root layout with metadata |
 | `tailwind.config.ts` | Tailwind configuration |

@@ -22,9 +22,10 @@ test.describe("TLDR Page - Copy-to-Clipboard", () => {
     console.log("[E2E:Copy] Navigating to /tldr");
     await page.goto("/tldr");
     // Clicks before hydration are lost; the theme toggle leaves its SSR
-    // "Switch color theme" label once React has run.
+    // "Switch color theme" label once React has run. includeHidden: on phones
+    // the toggle is in the header markup but not displayed.
     await expect(
-      page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+      page.getByRole("button", { name: /switch to (dark|light) mode/i, includeHidden: true }).first()
     ).toBeAttached();
   });
 

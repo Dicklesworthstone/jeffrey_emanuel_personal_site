@@ -13,6 +13,6 @@ const GitHubHeartbeat = dynamic(() => import("@/components/github-heartbeat"), {
   ),
 });
 
-export default function GitHubHeartbeatWrapper({ className }: { className?: string }) {
-  return <GitHubHeartbeat className={className} />;
+export default function GitHubHeartbeatWrapper() {
+  return <GitHubHeartbeat />;
 }

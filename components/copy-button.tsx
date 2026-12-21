@@ -56,10 +56,10 @@ export default function CopyButton({ text, className, onCopy }: CopyButtonProps)
       onClick={handleCopy}
       type="button"
       className={cn(
-        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 focus:ring-offset-slate-900",
-        status === "idle" && "border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600 hover:bg-slate-700 hover:text-slate-200",
-        status === "copied" && "border-emerald-500/50 bg-emerald-500/10 text-emerald-400",
-        status === "error" && "border-red-500/50 bg-red-500/10 text-red-400",
+        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border bg-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 focus:ring-offset-slate-900",
+        status === "idle" && "border-slate-600 text-slate-400 hover:border-slate-500 hover:text-slate-100",
+        status === "copied" && "border-brand text-brand",
+        status === "error" && "border-red-500 text-red-400 light:text-red-700",
         className
       )}
       aria-label={STATUS_LABEL[status]}

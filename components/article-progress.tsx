@@ -94,12 +94,12 @@ export default function ArticleProgress() {
 
   return (
     <div
-      className="fixed left-0 right-0 z-[95] h-1 bg-slate-900/50"
+      className="fixed left-0 right-0 z-[95] h-0.5"
       style={{ top: "env(safe-area-inset-top, 0px)" }}
       aria-hidden="true"
     >
       <motion.div
-        className="h-full bg-gradient-to-r from-sky-500 to-violet-500 origin-left"
+        className="h-full origin-left bg-brand"
         style={{ scaleX: prefersReducedMotion ? progress : scaleX }}
         initial={{ scaleX: 0 }}
       />

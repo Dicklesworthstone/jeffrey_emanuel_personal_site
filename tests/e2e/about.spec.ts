@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { waitForStreamedContent } from "./support/page-ready";
+import { waitForHydration, waitForStreamedContent } from "./support/page-ready";
 
 /**
  * E2E Tests for the About Page
@@ -37,5 +37,19 @@ test.describe("About Page", () => {
     const paragraphs = page.locator("p");
     await expect(paragraphs.first()).toBeVisible();
     console.log("[E2E] Content paragraphs visible");
+  });
+
+  // From a scrolled page: the jump has to beat both the old scroll offset and,
+  // on phones, the menu's scroll lock restoring it.
+  test("the Products link lands on the homepage products section", async ({ page }) => {
+    await waitForHydration(page);
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+
+    const menuButton = page.getByRole("button", { name: "Open navigation menu" });
+    if (await menuButton.isVisible()) await menuButton.click();
+    await page.getByRole("link", { name: "Products", exact: true }).filter({ visible: true }).click();
+
+    await expect(page).toHaveURL(/\/#products$/);
+    await expect(page.locator("#products").getByRole("heading").first()).toBeInViewport();
   });
 });

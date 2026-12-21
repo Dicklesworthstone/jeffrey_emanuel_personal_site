@@ -15,8 +15,8 @@ import ArticleProgress from "@/components/article-progress";
 import TableOfContents from "@/components/table-of-contents";
 import { calculateReadingTime } from "@/lib/reading-time";
 import { extractHeadings } from "@/lib/extract-headings";
-import { cn, formatDate } from "@/lib/utils";
-import { ArrowLeft, Clock } from "lucide-react";
+import { formatDate } from "@/lib/utils";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
@@ -87,7 +87,7 @@ const markdownComponents: Components = {
     return (
       <code
         {...props}
-        className={cn("bg-slate-800/50 rounded px-1.5 py-0.5 text-sm font-mono text-sky-200", className)}
+        className={className}
       >
         {children}
       </code>
@@ -109,20 +109,10 @@ const markdownComponents: Components = {
   },
   table({ node: _node, children }) {
     return (
-      <div className="overflow-x-auto my-8 border border-slate-800 rounded-lg">
-        <table className="min-w-full text-left text-sm">{children}</table>
+      <div className="my-8 overflow-x-auto">
+        <table className="min-w-full">{children}</table>
       </div>
     );
-  },
-  thead({ node: _node, children }) {
-    return (
-      <thead className="bg-slate-900/50 text-slate-200 font-semibold border-b border-slate-800">
-        {children}
-      </thead>
-    );
-  },
-  th({ node: _node, children }) {
-    return <th className="px-6 py-4">{children}</th>;
   },
   // Markdown wraps a lone image in <p>; our img override renders a block
   // <figure>, which the HTML parser cannot keep inside <p> (it closes the
@@ -157,11 +147,11 @@ const markdownComponents: Components = {
           height={height}
           loading="lazy"
           decoding="async"
-          className="rounded-xl border border-slate-800 shadow-2xl mx-auto max-w-full h-auto"
+          className="mx-auto h-auto max-w-full"
           style={{ aspectRatio: width && height ? `${width}/${height}` : "auto" }}
         />
         {cleanAlt && (
-          <figcaption className="block text-center text-sm text-slate-500 mt-2 italic">
+          <figcaption className="mt-3 text-center font-sans text-sm text-slate-400">
             {cleanAlt}
           </figcaption>
         )}
@@ -174,14 +164,12 @@ function ArticleBody({ content }: { content: string }) {
   return (
     <ErrorBoundary
       fallback={
-        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-6 text-center">
-          <p className="text-sm text-amber-200/80">
-            Unable to render this content. The article may contain formatting that couldn&apos;t be processed.
-          </p>
-        </div>
+        <p className="border-y border-slate-700 py-6 text-slate-300">
+          Unable to render this content. The article may contain formatting that couldn&apos;t be processed.
+        </p>
       }
     >
-      <div className="prose prose-lg prose-invert max-w-none pb-6 prose-pre:bg-slate-900/50 prose-pre:border prose-pre:border-slate-800 prose-headings:font-semibold prose-a:text-sky-300 hover:prose-a:text-sky-200 prose-img:rounded-xl">
+      <div className="prose max-w-none pb-6">
         <ReactMarkdown
           remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: true }]]}
           // rehype-slug adds IDs to headings for TOC navigation; math is
@@ -292,60 +280,46 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
       <article className="min-h-screen bg-slate-950">
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pt-28 pb-20 md:pt-36">
-          <div className="reading-surface mx-auto max-w-3xl">
+          <div className="mx-auto max-w-2xl">
             <Link
               href="/writing"
-              className="group mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition-colors hover:text-sky-300"
+              className="mb-8 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-slate-400 transition-colors hover:text-white"
             >
-              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to writing
             </Link>
 
-            <header className="mb-12 border-b border-slate-800/60 pb-10">
-              <div className="flex flex-wrap items-center gap-4 text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
-                {post.category && <span className="text-sky-300">{post.category}</span>}
-                {post.date && (
-                  <div className="flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-slate-600" />
-                    <time dateTime={post.date}>
-                      {formatDate(post.date)}
-                    </time>
-                  </div>
-                )}
-                {/* Reading time */}
-                <div className="flex items-center gap-2">
-                  <span className="h-1 w-1 rounded-full bg-slate-600" />
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="h-3 w-3" />
-                    {readingTime.text}
-                  </span>
-                </div>
-              </div>
+            <header className="mb-12 border-b border-slate-700 pb-8">
+              <h1
+                className="text-balance-pro font-display font-semibold leading-[1.08] tracking-tight text-slate-100"
+                style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
+              >
+                {post.title}
+              </h1>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight text-slate-50 text-balance-pro">
-              {post.title}
-            </h1>
+              {post.excerpt && (
+                <p className="text-pretty-pro mt-5 text-lg leading-relaxed text-slate-300 md:text-xl md:leading-relaxed">
+                  {post.excerpt}
+                </p>
+              )}
 
-            {post.excerpt && (
-              <p className="mt-6 text-lg leading-relaxed text-slate-300 md:text-xl">
-                {post.excerpt}
+              <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] tabular-nums text-slate-400">
+                <span className="font-semibold text-slate-200">Jeffrey Emanuel</span>
+                {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
+                {post.category && <span>{post.category}</span>}
+                <span>{readingTime.text}</span>
               </p>
-            )}
-          </header>
+            </header>
 
-          <ArticleBody content={post.content} />
+            <ArticleBody content={post.content} />
 
-          <div className="mt-14 pt-10 border-t border-slate-800/60">
-            <Link
-              href="/writing"
-              className="inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-800/60 px-8 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-700 hover:text-white"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Read more articles
-            </Link>
+            <div className="mt-12 border-t border-slate-700 pt-8">
+              <Link href="/writing" className="btn-secondary">
+                Read more articles
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
       </article>
     </>
   );

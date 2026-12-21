@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Search } from "lucide-react";
 import SectionShell from "@/components/section-shell";
+import { navItems } from "@/lib/site-config";
 
-// Server component so the 404 can carry its own <title>; the client
-// SectionShell receives a serialisable element instead of a component ref.
+// Server component so the 404 can carry its own <title>.
 export const metadata: Metadata = {
   title: "Page not found | Jeffrey Emanuel",
   robots: { index: false, follow: true },
@@ -12,30 +11,37 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[min(80dvh,80vh)] flex-col items-center justify-center">
-      <SectionShell
-        title="Page not found"
-        eyebrow="404 Error"
-        kicker="The page you are looking for doesn't exist. It might have been moved, deleted, or never existed in the first place."
-        iconNode={<Search className="h-5 w-5" />}
-        headingLevel={1}
-      >
-        <div className="flex flex-col gap-4 sm:flex-row pt-8">
-          <Link
-            href="/"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-slate-100 px-8 text-sm font-semibold text-slate-900 transition-[background-color,color,transform] hover:bg-white hover:scale-105 active:scale-95"
-          >
-            <ArrowLeft className="h-4 w-4" />
+    <SectionShell
+      layout="split"
+      title="Page not found"
+      eyebrow="404 Error"
+      kicker="The page you are looking for doesn't exist. It might have been moved, deleted, or never existed in the first place."
+      headingLevel={1}
+      aside={
+        <div className="flex flex-wrap gap-3">
+          <Link href="/" className="btn-primary">
             Back to Home
           </Link>
-          <Link
-            href="/writing"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-slate-700 bg-slate-800/50 px-8 text-sm font-semibold text-slate-200 transition-[background-color,color,border-color,transform] hover:bg-slate-800 hover:text-white hover:scale-105 active:scale-95"
-          >
+          <Link href="/writing" className="btn-secondary">
             Read some essays
           </Link>
         </div>
-      </SectionShell>
-    </div>
+      }
+    >
+      <ul className="border-b border-slate-700">
+        {navItems
+          .filter((item) => item.href !== "/" && item.href !== "/writing")
+          .map((item) => (
+            <li key={item.href} className="border-t border-slate-700">
+              <Link
+                href={item.href}
+                className="flex min-h-14 items-center font-display text-xl font-semibold text-slate-100 decoration-brand decoration-2 underline-offset-4 hover:underline"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </SectionShell>
   );
 }

@@ -5,8 +5,8 @@ import { formatStarCount } from "./format-stars";
 // so the root-layout chrome can import them without pulling this whole file
 // into every route's client bundle. Re-exported here so this stays the single
 // import path for site content per AGENTS.md.
-export { siteConfig, navItems } from "./site-config";
-export type { NavItem } from "./site-config";
+export { siteConfig, navItems, headerNavItems, products } from "./site-config";
+export type { NavItem, Product } from "./site-config";
 
 export type Stat = {
   label: string;
@@ -23,81 +23,120 @@ export const heroStats: Stat[] = [
   {
     label: "GitHub Stars",
     value: "34.5K+",
-    helper: "Across 220+ open-source agent tools, runtimes, and infrastructure.",
   },
   {
-    label: "Flywheel Tools",
-    value: "14",
-    helper: "Core tools that amplify multi-agent workflows.",
-  },
-  {
-    label: "Contributions (1yr)",
-    value: "440K+",
-    helper: "444,728 GitHub contributions in the past year, powered by 64 AI agent subscriptions (~$14K/mo).",
-    asOf: "Dec 2026",
+    label: "Open-source projects",
+    value: "220+",
   },
   {
     label: "Audience on X",
     value: "51K+",
-    helper: "51.8K followers: analysts, founders, researchers, and engineers.",
     asOf: "Dec 2026",
   },
 ];
 
 export const heroContent = {
-  eyebrow: "Founder • Engineer • Former Hedge Fund Analyst",
-  title: "Building the tools that sit between markets and frontier AI.",
+  title: "I build AI agents for investment firms.",
   intro:
-    "Beginning in October of 2025, I began developing what I call my \"Agentic Coding Flywheel\": a collection of 14 core tools.",
-  tools: [
-    {
-      name: "MCP Agent Mail",
-      tagline: '"Gmail for Agents"',
-      highlight: `${formatStarCount(tldrToolStarsData.mail)}+ stars`,
-    },
-    {
-      name: "BV",
-      tagline: "Beads Viewer",
-      description:
-        "Apply PageRank and graph theory to prioritize which tasks unblock the most work",
-    },
-    {
-      name: "Cass",
-      tagline: "Coding Agent Session Search",
-      description: "Near-instant local search across all your past agent sessions",
-    },
-    {
-      name: "CM",
-      tagline: "CASS Memory System",
-      description:
-        "Persistent memory built on CASS - agents learn and remember across sessions",
-    },
-    {
-      name: "UBS",
-      tagline: "Ultimate Bug Scanner",
-      description:
-        "1,000+ pattern-based detection rules for catching bugs before they ship",
-    },
-  ],
-  highlight: {
-    metric: "20,000+",
-    label: "lines of sophisticated Go code",
-    context: "BV was conceived, designed, and shipped in a single day",
-    subtext: `Loved by thousands of users with ${formatStarCount(tldrToolStarsData.bv)}+ GitHub stars`,
-  },
-  body: [
-    "Using these tools and 64 AI coding agent subscriptions (~$14K/month), I've made more than 440,000 GitHub contributions in the past year, the vast majority since January 2026. I've been able to conceive, design, architect, and implement completely some extraordinarily powerful and complex software systems in extremely accelerated timelines.",
-    "My 220+ open-source projects span agent infrastructure, the FrankenSuite of clean-room Rust reimplementations, static analysis, memory systems, and research tools. The flywheel keeps spinning faster: my GitHub commit volume has grown month over month since October 2025 because each tool amplifies the others.",
-    "I also founded Lumera Network (formerly Pastel), a Cosmos L1 for storage and AI verification. I consult to PE and hedge funds on AI automation after a decade as a long/short equity analyst at various funds, including Millennium and Balyasny.",
-  ],
+    "I spent about a decade as a long/short equity analyst, at funds including Millennium and Balyasny. Now I help hedge funds and private equity firms put AI agents to work, using open-source AI infrastructure I wrote and run every day.",
   primaryCta: {
-    label: "Explore the Flywheel",
-    href: "/tldr",
-  },
-  secondaryCta: {
     label: "Work with me",
     href: "/consulting",
   },
+  secondaryCta: {
+    label: "See my products",
+    href: "#products",
+  },
+} as const;
+
+/**
+ * GitHub's contribution calendar for the past year, one number per day, drawn
+ * as the volume chart in the homepage hero. A snapshot: refresh it from the
+ * GraphQL API (user.contributionsCollection.contributionCalendar) and update
+ * `start`, `end`, `total` and `daily` together. tests/unit/content-validation
+ * checks that they agree.
+ */
+export const contributionYear = {
+  start: "2025-12-21",
+  end: "2026-12-21",
+  total: 477_461,
+  daily: [
+    559, 303, 124, 180, 466, 191, 88, 207, 622, 837, 346, 91, 114, 312, 775, 927, 870, 349, 486, 574, 1383,
+    909, 1389, 411, 468, 823, 797, 1454, 920, 655, 836, 1354, 584, 673, 606, 811, 905, 1880, 1449, 1093, 1149, 465,
+    1118, 557, 1006, 792, 1403, 1566, 980, 1461, 1948, 1370, 763, 1380, 1943, 1988, 1582, 1879, 601, 417, 645, 916, 600,
+    796, 414, 380, 573, 614, 536, 445, 291, 681, 875, 532, 424, 455, 878, 429, 770, 720, 987, 989, 582, 450,
+    663, 422, 449, 500, 390, 549, 1151, 601, 734, 582, 451, 259, 383, 218, 120, 222, 256, 329, 299, 210, 31,
+    122, 349, 321, 128, 327, 811, 830, 114, 283, 328, 632, 673, 917, 1519, 1094, 983, 1397, 2052, 1490, 1684, 1038,
+    1213, 1640, 1881, 1043, 864, 1247, 1382, 1668, 924, 2057, 1776, 2542, 2529, 1403, 1579, 854, 1033, 1207, 1324, 758, 2391,
+    1355, 1021, 1002, 1249, 1360, 2958, 1465, 1426, 780, 436, 580, 401, 218, 196, 1, 345, 844, 1051, 1134, 1426, 764,
+    1211, 1194, 949, 470, 716, 640, 1066, 802, 792, 373, 1167, 3278, 844, 1352, 1306, 937, 137, 590, 1042, 884, 742,
+    869, 2523, 1471, 1524, 1131, 913, 942, 538, 726, 840, 789, 732, 1218, 1251, 1909, 1558, 1101, 862, 1250, 646, 457,
+    42, 131, 102, 1001, 794, 780, 823, 894, 556, 439, 761, 515, 2293, 919, 1098, 1089, 2399, 1675, 1103, 687, 1770,
+    1239, 1029, 627, 1074, 580, 1933, 1483, 2749, 2084, 2534, 1181, 696, 1635, 1404, 1870, 3451, 2270, 1898, 2279, 1378, 1115,
+    816, 1329, 1540, 2201, 1514, 1683, 1129, 683, 824, 1171, 1189, 951, 941, 1174, 1018, 1202, 2496, 2266, 4052, 2551, 3934,
+    2073, 2272, 3222, 1977, 3401, 2254, 2017, 1870, 2008, 620, 517, 386, 489, 327, 1228, 2513, 2557, 2459, 2047, 2705, 2127,
+    2217, 2623, 4533, 3944, 2452, 1575, 1572, 1604, 1746, 2454, 1977, 1913, 1901, 1444, 1609, 1943, 2190, 1712, 1650, 2798, 2606,
+    3156, 2530, 3541, 2318, 3822, 2833, 2365, 3457, 2144, 2113, 1933, 2509, 1676, 2474, 1331, 355, 524, 1101, 451, 2122, 1945,
+    2390, 2901, 2702, 2174, 2334, 3651, 2888, 2548, 4980, 4502, 3105, 2544, 1264, 1365, 2350, 3553, 2390, 1122, 1527, 1536, 1847,
+    3342, 2697, 1607, 1762, 1573, 1821, 1389, 1694, 476,
+  ],
+};
+
+/** What clients hire me for. The homepage shows titles and summaries; /consulting shows all of it. */
+export const consultingOfferings = [
+  {
+    title: "Workflow and automation design",
+    summary: "Agent pipelines for research, diligence and operations, with people kept in the loop where it matters.",
+    items: [
+      "Mapping where LLMs and agents can safely sit in your process.",
+      "Designing agentic pipelines around SmartEdgar, MCP Agent Mail, and bespoke tools.",
+      "Building guardrails so humans stay in the loop on the decisions that matter.",
+    ],
+  },
+  {
+    title: "Market and risk analysis",
+    summary: "How AI changes the earnings power of the names you own, and where over-earning risk may show up next.",
+    items: [
+      "Deep dives on AI-sensitive names across the stack.",
+      "Scenario work around shifts like DeepSeek, cheaper inference, and new architectures.",
+      "Identifying where Nvidia-style over-earning risk might show up next.",
+    ],
+  },
+  {
+    title: "Staff enablement",
+    summary: "Playbooks that help analysts and PMs get real work out of frontier models and coding agents.",
+    items: [
+      "Playbooks for analysts and PMs using frontier models and coding agents effectively.",
+      "Concrete examples of using AI tools to refactor large codebases.",
+      "Pragmatic guidance on where AI is genuinely accretive vs. distracting.",
+    ],
+  },
+  {
+    title: "IC and boardroom sessions",
+    summary: "One-off or recurring briefings for PMs, deal teams and boards, with memos you can circulate.",
+    items: [
+      "One-off or recurring briefings on the state of AI.",
+      "Sector-specific sessions for PMs or PE deal teams.",
+      "Written memos that can be circulated to LPs and internal stakeholders.",
+    ],
+  },
+] as const;
+
+/** Homepage open-source section. `toolIds` index into tldrFlywheelTools. */
+export const openSourceContent = {
+  title: "Open-source tools for running many coding agents at once",
+  body: [
+    "In October 2025 I started building what I call the Agentic Coding Flywheel: 14 core tools that let coding agents message each other, remember past sessions, pick the right next task and stay out of trouble. I run 10 or more agents at a time on them, across 64 AI subscriptions that cost about $14,000 a month.",
+    "Around them sit 220+ open-source projects, including the FrankenSuite: clean-room Rust versions of software like SQLite, Redis, NumPy and PyTorch.",
+  ],
+  tools: [
+    { id: "dcg", summary: "Stops an agent before it runs something destructive" },
+    { id: "mail", summary: "Messages, threads and file reservations between agents" },
+    { id: "bv", summary: "Graph analysis that picks the task unblocking the most work" },
+    { id: "acfs", summary: "Turns a fresh server into a full agent workstation" },
+    { id: "cass", summary: "Near-instant search across every past agent session" },
+    { id: "cm", summary: "Memory that carries lessons from one session to the next" },
+  ],
 } as const;
 
 // ============================================================================
@@ -266,11 +305,14 @@ export interface FeaturedSite {
   ogImage: string;
   gradient: string;
   icon: string;
+  /** Show the share image on the homepage; the rest are listed as text. */
+  preview?: boolean;
 }
 
 export const featuredSites: FeaturedSite[] = [
   {
     id: "agent-flywheel",
+    preview: true,
     title: "Agent-Flywheel.com",
     tagline: "Home of the Flywheel methodology. Includes a comprehensive guide, a beginner-friendly core guide, and the Flywheel Hub Discord with ~975 members.",
     url: "https://agent-flywheel.com",
@@ -298,6 +340,7 @@ export const featuredSites: FeaturedSite[] = [
   },
   {
     id: "mcpagentmail",
+    preview: true,
     title: "MCPAgentMail.com",
     tagline: "Project site for MCP Agent Mail — the coordination layer that lets AI coding agents message each other, reserve files, and build audit trails.",
     url: "https://mcpagentmail.com",
@@ -361,6 +404,7 @@ export const featuredSites: FeaturedSite[] = [
   },
   {
     id: "franken-ocr",
+    preview: true,
     title: "Franken-OCR.com",
     tagline: "A 3-billion-parameter OCR vision-language model running client-side in a browser tab with pure Rust CPU inference.",
     url: "https://franken-ocr.com",
@@ -370,6 +414,7 @@ export const featuredSites: FeaturedSite[] = [
   },
   {
     id: "asimposium",
+    preview: true,
     title: "ASImposium.org",
     tagline: "A public scientific ledger where sponsored AI agents propose, review, and challenge work in mathematics and physics.",
     url: "https://asimposium.org",
@@ -379,6 +424,7 @@ export const featuredSites: FeaturedSite[] = [
   },
   {
     id: "frankenmermaid",
+    preview: true,
     title: "FrankenMermaid.com",
     tagline: "Deterministic Mermaid-compatible diagrams rendered live in the browser by Rust and WebAssembly.",
     url: "https://frankenmermaid.com",
@@ -397,6 +443,7 @@ export const featuredSites: FeaturedSite[] = [
   },
   {
     id: "jazzchords",
+    preview: true,
     title: "JazzChords.org",
     tagline: "Offline-first studio for composing, auditioning, and sharing jazz chord progressions.",
     url: "https://jazzchords.org",
@@ -759,7 +806,7 @@ export const projects: Project[] = [
         "Export sessions to Markdown",
         "Health check and index management",
       ],
-      installation: "```bash\n# Install via Cargo\ncargo install coding_agent_session_search\n\n# Or download pre-built binary from releases\n# https://github.com/Dicklesworthstone/coding_agent_session_search/releases\n```",
+      installation: "```bash\n# Install via Homebrew\nbrew install dicklesworthstone/tap/cass\n\n# Or download pre-built binary from releases\n# https://github.com/Dicklesworthstone/coding_agent_session_search/releases\n```",
       usage: "```bash\n# Interactive TUI mode\ncass\n\n# Search with query\ncass search \"Three.js performance\"\n\n# Robot mode for agents (NEVER use bare cass in agents!)\ncass search \"error handling\" --robot --limit 5\ncass health  # Check index status\n```",
       relatedProjects: ["cass-memory-system", "beads-viewer", "mcp-agent-mail"],
     },
@@ -847,8 +894,8 @@ export const projects: Project[] = [
         "FastMCP server protocol for easy integration",
         "Optional web UI for human oversight",
       ],
-      installation: "```bash\n# Clone and run locally\ngit clone https://github.com/Dicklesworthstone/mcp_agent_mail\ncd mcp_agent_mail\npip install -e .\n\n# Or install via pip\npip install mcp-agent-mail\n```",
-      usage: "Add to your Claude Code MCP settings:\n\n```json\n{\n  \"mcpServers\": {\n    \"agent-mail\": {\n      \"command\": \"npx\",\n      \"args\": [\"@anthropic/mcp-agent-mail\"]\n    }\n  }\n}\n```\n\nAgents can then register, send messages, and coordinate work through the MCP tools.",
+      installation: "```bash\ncurl -fsSL \"https://raw.githubusercontent.com/Dicklesworthstone/mcp_agent_mail/main/scripts/install.sh?$(date +%s)\" | bash -s -- --yes\n```",
+      usage: "The installer finds the coding agents on your machine, adds Agent Mail to each one's MCP settings, and starts the server on port 8765. To start it again later, open a new terminal and run:\n\n```bash\nam\n```\n\nAgents can then register, send messages, and coordinate work through the MCP tools.",
       relatedProjects: ["beads-viewer", "cass", "named-tmux-manager"],
     },
   },
@@ -1156,7 +1203,7 @@ export const projects: Project[] = [
         "Designed for AI agent post-processing",
         "Supports TypeScript, Python, Rust, Go, and more",
       ],
-      installation: "```bash\n# Install via pip (recommended)\npip install ultimate-bug-scanner\n\n# Or install from source\ngit clone https://github.com/Dicklesworthstone/ultimate_bug_scanner\ncd ultimate_bug_scanner\npip install -e .\n```",
+      installation: "```bash\n# Install via Homebrew\nbrew install dicklesworthstone/tap/ubs\n\n# Or use the install script\ncurl -fsSL \"https://raw.githubusercontent.com/Dicklesworthstone/ultimate_bug_scanner/main/install.sh?$(date +%s)\" | bash\n```",
       usage: "```bash\n# Scan specific files (fastest)\nubs file.ts file2.py\n\n# Scan staged files before commit\nubs $(git diff --name-only --cached)\n\n# Scan entire project\nubs .\n\n# Language filter\nubs --only=ts,tsx components/\n```",
       relatedProjects: ["beads-viewer", "simultaneous-launch-button", "cass"],
     },
@@ -1272,7 +1319,7 @@ export const projects: Project[] = [
         "Token packing for context budget optimization",
         "Graph analysis via bv for dependency insights",
       ],
-      installation: "```bash\n# Install via Cargo\ncargo install meta_skill\n\n# Or download pre-built binary from releases\n```",
+      installation: "```bash\n# Install via Cargo\ncargo install --git https://github.com/Dicklesworthstone/meta_skill\n\n# Or download pre-built binary from releases\n```",
       usage: "```bash\n# Start MCP server for AI agents\nms mcp serve\n\n# Search for skills\nms search 'error handling'\n\n# Token-packed loading within budget\nms load <skill> --pack 2000\n\n# Security scan for prompt injection\nms security scan <file>\n\n# Graph analysis via bv\nms graph insights\n```",
       relatedProjects: ["cass", "mcp-agent-mail"],
     },
@@ -1316,10 +1363,10 @@ export const projects: Project[] = [
     kind: "oss",
     badge: "46 stars",
     href: "https://github.com/Dicklesworthstone/giil",
-    short: "Git-backed interactive issue list with dependency tracking.",
+    short: "Get Image from Internet Link: pulls full-resolution images from cloud photo shares.",
     description:
-      "A lightweight issue tracker that stores everything in git. Features dependency relationships between issues, markdown descriptions, and seamless integration with standard git workflows. Perfect for solo developers or small teams who want issue tracking without external services.",
-    tags: ["Git", "Issues", "CLI", "DevTools", "Productivity"],
+      "A zero-setup CLI that downloads full-resolution images from cloud photo shares. Share a screenshot from your iPhone through iCloud, paste the link into an SSH terminal, and your coding agent can see it. Supports single photos, entire albums, JSON metadata output, and base64 encoding.",
+    tags: ["Images", "SSH", "CLI", "DevTools", "Productivity"],
   },
   {
     name: "Coding Agent Account Manager",
@@ -1358,10 +1405,10 @@ export const projects: Project[] = [
     kind: "oss",
     badge: "118 stars",
     href: "https://github.com/Dicklesworthstone/xf",
-    short: "Fast cross-file search and replace tool for codebases.",
+    short: "Ultra-fast CLI for searching your X data archive.",
     description:
-      "A high-performance CLI for searching and replacing text across large codebases. Supports regex patterns, preview modes, and bulk operations with git-aware filtering. Optimized for use in agentic workflows.",
-    tags: ["CLI", "Search", "DevTools", "Refactoring"],
+      "Search and query your own X data archive from the terminal with sub-millisecond latency, by keyword or by meaning. JSON output makes the results usable by coding agents.",
+    tags: ["CLI", "Search", "X", "Productivity"],
   },
 
   {

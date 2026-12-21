@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { List, ChevronRight, X } from "lucide-react";
+import { List, X } from "lucide-react";
 import type { TocHeading } from "@/lib/extract-headings";
 import { cn } from "@/lib/utils";
 
@@ -136,7 +136,6 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
   const resolvedActiveId = headings.some((h) => h.id === activeId)
     ? activeId
     : defaultHeadingId;
-  const activeHeading = headings.find((h) => h.id === resolvedActiveId);
 
   return (
     <>
@@ -146,10 +145,10 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            "flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all",
+            "flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg transition-colors",
             isOpen
-              ? "bg-violet-500 text-white"
-              : "border border-white/10 bg-slate-900/90 text-slate-300 hover:bg-slate-800"
+              ? "border-brand bg-brand text-on-brand"
+              : "border-slate-600 bg-slate-900 text-slate-200 hover:border-slate-500 hover:text-white"
           )}
           aria-label="Toggle table of contents"
           aria-expanded={isOpen}
@@ -174,7 +173,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm 2xl:hidden cursor-pointer"
+              className="fixed inset-0 z-30 cursor-pointer bg-[#000]/50 2xl:hidden"
               aria-hidden="true"
               onClick={() => setIsOpen(false)}
             />
@@ -185,15 +184,13 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="fixed bottom-[calc(3rem+env(safe-area-inset-bottom))] right-4 z-40 w-72 rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl 2xl:hidden"
+              className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 w-72 rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-xl 2xl:hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Table of contents"
             >
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">
-                  Contents
-                </h3>
+                <p className="text-sm font-semibold text-slate-100">Contents</p>
                 <button
                   ref={closeButtonRef}
                   type="button"
@@ -221,8 +218,8 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
                             "block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors",
                             heading.level === 3 && "pl-6",
                             isActive
-                              ? "bg-violet-500/20 text-violet-300"
-                              : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                              ? "bg-slate-800 font-medium text-brand"
+                              : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
                           )}
                         >
                           <span className="line-clamp-2">{heading.text}</span>
@@ -239,58 +236,32 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
 
       {/* Wide desktop (2xl+): sidebar anchored beside the reading column */}
       <aside className="hidden 2xl:block fixed top-32 left-[calc(50%+26rem)] w-64 max-h-[min(calc(100vh-160px),calc(100dvh-160px))] overflow-y-auto">
-        <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-md">
-          <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-500">
-            <List className="h-4 w-4" aria-hidden="true" />
-            On this page
-          </h3>
-          <nav aria-label="Table of contents">
-            <ul className="space-y-1">
-              {headings.map((heading) => {
-                const isActive = resolvedActiveId === heading.id;
-                return (
-                  <li key={heading.id}>
-                    <a
-                      href={`#${heading.id}`}
-                      onClick={(event) => handleHeadingClick(event, heading.id)}
-                      aria-current={isActive ? "location" : undefined}
-                      className={cn(
-                        "group flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-all",
-                        heading.level === 3 && "pl-5",
-                        isActive
-                          ? "bg-violet-500/20 text-violet-300"
-                          : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
-                      )}
-                    >
-                      <ChevronRight
-                        aria-hidden="true"
-                        className={cn(
-                          "h-3 w-3 shrink-0 transition-transform",
-                          isActive
-                            ? "text-violet-400"
-                            : "text-slate-500 group-hover:text-slate-400"
-                        )}
-                      />
-                      <span className="line-clamp-2">{heading.text}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </div>
-
-        {/* Current section indicator (visual only; aria-current on the link carries the state) */}
-        {activeHeading && (
-          <div className="mt-4 rounded-xl border border-violet-500/20 bg-violet-500/10 px-4 py-3" aria-hidden="true">
-            <p className="text-xs font-bold uppercase tracking-widest text-violet-400">
-              Reading
-            </p>
-            <p className="mt-1 text-sm font-medium text-slate-300 line-clamp-2">
-              {activeHeading.text}
-            </p>
-          </div>
-        )}
+        <p className="mb-3 pl-4 text-sm font-semibold text-slate-100">On this page</p>
+        <nav aria-label="Table of contents">
+          <ul className="border-l border-slate-700">
+            {headings.map((heading) => {
+              const isActive = resolvedActiveId === heading.id;
+              return (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    onClick={(event) => handleHeadingClick(event, heading.id)}
+                    aria-current={isActive ? "location" : undefined}
+                    className={cn(
+                      "-ml-px block border-l-2 py-1.5 pl-4 text-sm leading-snug transition-colors",
+                      heading.level === 3 && "pl-7",
+                      isActive
+                        ? "border-brand font-medium text-slate-100"
+                        : "border-transparent text-slate-400 hover:text-slate-100"
+                    )}
+                  >
+                    <span className="line-clamp-2">{heading.text}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </aside>
     </>
   );

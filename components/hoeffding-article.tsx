@@ -215,8 +215,8 @@ export function HoeffdingArticle() {
         />
       </div>
 
-      {/* Floating Navigation */}
-      <nav className="fixed top-24 left-8 z-40 hidden lg:block">
+      {/* Floating Navigation: only where the margin is wide enough to hold it */}
+      <nav className="fixed top-24 left-8 z-40 hidden 2xl:block">
         <Link 
           href="/writing"
           className="hd-glass-panel min-h-11 px-6 py-3 rounded-full flex items-center gap-3 hover:scale-105 transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"

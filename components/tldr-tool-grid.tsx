@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo, useRef, useEffect, useCallback, memo } from "react";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
-import { Layers, Wrench, Search, X, ArrowUpRight, Star, GitCompare } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { ArrowUpRight, GitCompare, Search, X } from "lucide-react";
 import Fuse from "fuse.js";
 import { cn } from "@/lib/utils";
-import { formatStarCount, formatStarCountFull } from "@/lib/format-stars";
+import { formatStarCountFull } from "@/lib/format-stars";
 import BottomSheet from "@/components/bottom-sheet";
-import { TldrToolCard, DynamicIcon } from "./tldr-tool-card";
+import { TldrToolCard, ToolDetails, ToolStars } from "@/components/tldr-tool-card";
 import type { TldrFlywheelTool } from "@/lib/content";
 
 // =============================================================================
@@ -26,95 +26,42 @@ interface TldrToolGridProps {
 const ToolSearchBar = memo(function ToolSearchBar({
   query,
   onQueryChange,
-  resultCount,
-  totalCount,
   inputRef,
-  reducedMotion,
 }: {
   query: string;
   onQueryChange: (query: string) => void;
-  resultCount: number;
-  totalCount: number;
   inputRef: React.RefObject<HTMLInputElement | null>;
-  reducedMotion: boolean;
 }) {
   return (
-    <motion.div
-      initial={reducedMotion ? {} : { opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reducedMotion ? 0 : 0.3 }}
-      className="mb-8 sm:mb-10"
-    >
-      <div className="relative mx-auto max-w-2xl">
-        {/* Glass morphism search container */}
-        <div className="relative rounded-xl border border-white/10 bg-slate-900/50 backdrop-blur-sm sm:rounded-2xl">
-          {/* Search icon */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4">
-            <Search className="h-4 w-4 text-slate-400 sm:h-5 sm:w-5" aria-hidden="true" />
-          </div>
-
-          {/* Input field */}
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search tools..."
-            aria-label="Search flywheel tools"
-            className="w-full rounded-xl bg-transparent py-3 pl-10 pr-16 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 sm:rounded-2xl sm:py-4 sm:pl-12 sm:pr-20"
-          />
-
-          {/* Clear button and keyboard hint */}
-          <div className="absolute inset-y-0 right-0 flex items-center gap-1.5 pr-3 sm:gap-2 sm:pr-4">
-            {query && (
-              <button
-                type="button"
-                onClick={() => onQueryChange("")}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
-                aria-label="Clear search"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-            <kbd className="hidden rounded-md border border-slate-700 bg-slate-800/50 px-2 py-1 text-xs font-medium text-slate-400 sm:inline-block">
-              /
-            </kbd>
-          </div>
-        </div>
-
-        {/* Results count */}
-        <AnimatePresence>
-          {query && (
-            <motion.div
-              initial={reducedMotion ? {} : { opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? {} : { opacity: 0, y: -5 }}
-              className="mt-2 text-center sm:mt-3"
-              role="status"
-              aria-live="polite"
-            >
-              <span className="text-xs text-slate-400 sm:text-sm">
-                {resultCount === 0 ? (
-                  "No tools match your search"
-                ) : (
-                  <>
-                    Showing{" "}
-                    <span className="font-semibold text-white">
-                      {resultCount}
-                    </span>{" "}
-                    of{" "}
-                    <span className="font-semibold text-white">
-                      {totalCount}
-                    </span>{" "}
-                    tools
-                  </>
-                )}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
+    <div className="relative min-w-0 flex-1 sm:max-w-md">
+      <Search
+        className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+        aria-hidden="true"
+      />
+      <input
+        ref={inputRef}
+        type="text"
+        value={query}
+        onChange={(e) => onQueryChange(e.target.value)}
+        placeholder="Search tools..."
+        aria-label="Search flywheel tools"
+        className="min-h-12 w-full rounded-lg border border-slate-600 bg-slate-900 py-2 pl-11 pr-14 text-base text-slate-100 transition-colors placeholder:text-slate-500 hover:border-slate-500"
+      />
+      {query ? (
+        <button
+          type="button"
+          onClick={() => onQueryChange("")}
+          className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:text-slate-100"
+          aria-label="Clear search"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      ) : (
+        <kbd className="pointer-events-none absolute right-3.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 px-2 py-0.5 text-xs text-slate-400 sm:inline-block">
+          /
+        </kbd>
+      )}
+    </div>
   );
 });
 
@@ -125,85 +72,68 @@ const ToolSearchBar = memo(function ToolSearchBar({
 const EmptySearchState = memo(function EmptySearchState({
   query,
   onClear,
-  reducedMotion,
 }: {
   query: string;
   onClear: () => void;
-  reducedMotion: boolean;
 }) {
   return (
-    <motion.div
-      initial={reducedMotion ? {} : { opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: reducedMotion ? 0 : 0.3 }}
-      className="py-16 text-center"
-    >
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/10">
-        <Search className="h-8 w-8 text-violet-400" aria-hidden="true" />
-      </div>
-      <h3 className="mt-6 text-lg font-semibold text-white">
+    <div className="mt-10 border-t border-slate-700 py-10">
+      <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100">
         No tools match &quot;{query}&quot;
       </h3>
-      <p className="mt-2 text-sm text-slate-400">
+      <p className="mt-2 text-slate-400">
         Try searching for &quot;session&quot;, &quot;memory&quot;, or
         &quot;search&quot;
       </p>
-      <button
-        type="button"
-        onClick={onClear}
-        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-violet-500/10 px-4 py-2 text-sm font-medium text-violet-300 transition-colors hover:bg-violet-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
-      >
-        <X className="h-4 w-4" />
+      <button type="button" onClick={onClear} className="btn-secondary mt-6">
         Clear search
       </button>
-    </motion.div>
+    </div>
   );
 });
 
 // =============================================================================
-// SECTION HEADER COMPONENT
+// TOOL SECTION (header + card grid)
 // =============================================================================
 
-const SectionHeader = memo(function SectionHeader({
+function ToolSection({
+  id,
   title,
   description,
-  icon: Icon,
   count,
-  reducedMotion,
+  children,
 }: {
+  id: string;
   title: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
   count: number;
-  reducedMotion: boolean;
+  children: React.ReactNode;
 }) {
   return (
-    <motion.div
-      initial={reducedMotion ? {} : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: reducedMotion ? 0 : 0.5 }}
-      className="mb-6 sm:mb-8"
-    >
-      <div className="flex items-center gap-2 sm:gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/20 text-violet-400 sm:h-10 sm:w-10 sm:rounded-xl">
-          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-        </div>
-        <div>
-          <h2 className="text-lg font-bold text-white sm:text-xl md:text-2xl">
-            {title}
-            <span className="ml-1.5 text-xs font-normal text-slate-500 sm:ml-2 sm:text-sm">
-              ({count})
-            </span>
-          </h2>
-        </div>
-      </div>
-      <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-400 sm:mt-3 sm:text-sm">
-        {description}
-      </p>
-    </motion.div>
+    // Clears the 64px site header plus the 49px sticky section nav.
+    <section id={id} className="scroll-mt-36 pt-14 md:pt-20">
+      <h2
+        className="text-balance-pro font-display font-semibold leading-[1.06] tracking-tight text-slate-100"
+        style={{ fontSize: "clamp(1.875rem, 3.6vw, 2.75rem)" }}
+      >
+        {title} <span className="tabular-nums text-slate-500">({count})</span>
+      </h2>
+      <p className="text-pretty-pro mt-4 max-w-2xl text-lg leading-relaxed text-slate-400">{description}</p>
+      {/* One tool per row: each card holds a few paragraphs, so it lays its own
+          columns out instead of being squeezed into a third of the page. */}
+      <div className="mt-10 grid gap-4">{children}</div>
+    </section>
   );
-});
+}
+
+/** Row label in the comparison table. */
+function RowHeader({ children }: { children: React.ReactNode }) {
+  return (
+    <th scope="row" className="w-28 py-4 pr-4 text-sm font-semibold text-slate-200">
+      {children}
+    </th>
+  );
+}
 
 // =============================================================================
 // MAIN COMPONENT
@@ -415,28 +345,33 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
   // Defensive: handle empty tools array
   if (tools.length === 0) {
     return (
-      <div className={cn("py-16 text-center", className)}>
-        <p className="text-sm text-slate-500">No tools to display.</p>
+      <div className={cn("py-16", className)}>
+        <p className="text-slate-400">No tools to display.</p>
       </div>
     );
   }
 
+  const renderCard = (tool: TldrFlywheelTool) => (
+    // The id is a public hash target (the homepage links to /tldr#tool-card-dcg).
+    <div key={tool.id} id={`tool-card-${tool.id}`} className="scroll-mt-36">
+      <TldrToolCard
+        tool={tool}
+        allTools={tools}
+        onMobileTap={compareMode ? undefined : handleMobileTap}
+        isFocused={focusedToolId === tool.id}
+        isCompareMode={compareMode}
+        isSelectedForCompare={compareIds.has(tool.id)}
+        onToggleCompare={toggleCompareSelection}
+      />
+    </div>
+  );
+
   return (
     // data-shortcuts-off: the grid owns j/k/g/c/G roving-focus keys, so the
     // global single-key shortcuts must not fire while a card has focus.
-    <div className={cn("space-y-16", className)} data-shortcuts-off>
-      {/* Search Bar */}
-      <ToolSearchBar
-        query={searchQuery}
-        onQueryChange={setSearchQuery}
-        resultCount={filteredTools.length}
-        totalCount={tools.length}
-        inputRef={searchInputRef}
-        reducedMotion={reducedMotion}
-      />
-
-      {/* Compare Mode Controls */}
-      <div className="flex items-center justify-end gap-3 -mt-4 sm:-mt-6">
+    <div className={className} data-shortcuts-off>
+      <div className="flex flex-col gap-3 min-[360px]:flex-row">
+        <ToolSearchBar query={searchQuery} onQueryChange={setSearchQuery} inputRef={searchInputRef} />
         <button
           type="button"
           onClick={() => {
@@ -446,145 +381,69 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
               setCompareMode(true);
             }
           }}
-          className={cn(
-            "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all sm:text-sm",
-            compareMode
-              ? "bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/40"
-              : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
-          )}
+          className={cn("btn-secondary shrink-0", compareMode && "border-brand text-brand hover:border-brand")}
         >
           <GitCompare className="h-4 w-4" aria-hidden="true" />
           {compareMode ? "Exit Compare" : "Compare"}
         </button>
       </div>
 
-      {/* Compare Mode Floating Pill */}
-      <AnimatePresence>
-        {compareMode && compareIds.size > 0 && (
-          <motion.div
-            initial={reducedMotion ? {} : { opacity: 0, y: 0 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? {} : { opacity: 0, y: 20 }}
-            className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 flex items-center gap-3 rounded-full border border-violet-500/30 bg-slate-900/95 px-5 py-3 shadow-2xl shadow-violet-500/10 backdrop-blur-lg"
-          >
-            <span className="text-sm font-medium text-white">
-              {compareIds.size} of 3 selected
-            </span>
-            {compareIds.size >= 2 && (
-              <button
-                type="button"
-                onClick={() => setShowComparison(true)}
-                className="inline-flex min-h-11 items-center rounded-full bg-violet-500 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-violet-400"
-              >
-                Compare
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={exitCompareMode}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
-              aria-label="Exit compare mode"
-            >
-              <X className="h-4 w-4" />
+      {searchQuery && (
+        <p role="status" aria-live="polite" className="mt-3 text-[0.9375rem] tabular-nums text-slate-400">
+          {hasResults
+            ? `Showing ${filteredTools.length} of ${tools.length} tools`
+            : "No tools match your search"}
+        </p>
+      )}
+
+      {/* Compare mode tray */}
+      {compareMode && compareIds.size > 0 && (
+        <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-xl border border-slate-600 bg-slate-900 py-2 pl-5 pr-2 shadow-lg">
+          <span className="text-[0.9375rem] font-medium tabular-nums text-slate-100">
+            {compareIds.size} of 3 selected
+          </span>
+          {compareIds.size >= 2 && (
+            <button type="button" onClick={() => setShowComparison(true)} className="btn-primary btn-compact">
+              Compare
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+          <button
+            type="button"
+            onClick={exitCompareMode}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
+            aria-label="Exit compare mode"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
-      {/* Empty State */}
       {isSearching && !hasResults && (
-        <EmptySearchState
-          query={searchQuery}
-          onClear={handleClearSearch}
-          reducedMotion={reducedMotion}
-        />
+        <EmptySearchState query={searchQuery} onClear={handleClearSearch} />
       )}
 
-      {/* Core Tools Section */}
       {coreTools.length > 0 && (
-        <section id="core-tools" className="scroll-mt-32">
-          <SectionHeader
-            title="Core Flywheel Tools"
-            description="The backbone of multi-agent development: session management, communication, task tracking, static analysis, memory, search, safety guards, multi-repo sync, and automated setup. These tools form a self-reinforcing loop where each makes the others more powerful."
-            icon={Layers}
-            count={coreTools.length}
-            reducedMotion={reducedMotion}
-          />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {coreTools.map((tool, index) => (
-                <motion.div
-                  key={tool.id}
-                  id={`tool-card-${tool.id}`}
-                  layout={!reducedMotion}
-                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? {} : { opacity: 0, scale: 0.95 }}
-                  viewport={{ once: true, margin: "120px" }}
-                  transition={{
-                    duration: reducedMotion ? 0 : 0.3,
-                    delay: reducedMotion ? 0 : index * 0.05,
-                  }}
-                  className="h-full scroll-mt-24"
-                >
-                  <TldrToolCard
-                    tool={tool}
-                    allTools={tools}
-                    onMobileTap={compareMode ? undefined : handleMobileTap}
-                    isFocused={focusedToolId === tool.id}
-                    isCompareMode={compareMode}
-                    isSelectedForCompare={compareIds.has(tool.id)}
-                    onToggleCompare={toggleCompareSelection}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </section>
+        <ToolSection
+          id="core-tools"
+          title="Core Flywheel Tools"
+          description="The backbone of multi-agent development: session management, communication, task tracking, static analysis, memory, search, safety guards, multi-repo sync, and automated setup. These tools form a self-reinforcing loop where each makes the others more powerful."
+          count={coreTools.length}
+        >
+          {coreTools.map(renderCard)}
+        </ToolSection>
       )}
 
-      {/* Supporting Tools Section */}
       {supportingTools.length > 0 && (
-        <section id="supporting-tools" className="scroll-mt-32">
-          <SectionHeader
-            title="Supporting Tools"
-            description="Extend the ecosystem with GitHub issue sync, archive search, and prompt crafting utilities. These tools enhance the core flywheel for specialized workflows."
-            icon={Wrench}
-            count={supportingTools.length}
-            reducedMotion={reducedMotion}
-          />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {supportingTools.map((tool, index) => (
-                <motion.div
-                  key={tool.id}
-                  id={`tool-card-${tool.id}`}
-                  layout={!reducedMotion}
-                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? {} : { opacity: 0, scale: 0.95 }}
-                  viewport={{ once: true, margin: "120px" }}
-                  transition={{
-                    duration: reducedMotion ? 0 : 0.3,
-                    delay: reducedMotion ? 0 : index * 0.05,
-                  }}
-                  className="h-full scroll-mt-24"
-                >
-                  <TldrToolCard
-                    tool={tool}
-                    allTools={tools}
-                    onMobileTap={compareMode ? undefined : handleMobileTap}
-                    isFocused={focusedToolId === tool.id}
-                    isCompareMode={compareMode}
-                    isSelectedForCompare={compareIds.has(tool.id)}
-                    onToggleCompare={toggleCompareSelection}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </section>
+        <ToolSection
+          id="supporting-tools"
+          title="Supporting Tools"
+          description="Extend the ecosystem with GitHub issue sync, archive search, and prompt crafting utilities. These tools enhance the core flywheel for specialized workflows."
+          count={supportingTools.length}
+        >
+          {supportingTools.map(renderCard)}
+        </ToolSection>
       )}
+
       {/* Comparison Bottom Sheet */}
       <BottomSheet
         isOpen={showComparison && compareTools.length >= 2}
@@ -592,85 +451,73 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
         title={`Comparing ${compareTools.length} Tools`}
         maxHeight={90}
       >
-        <div className="overflow-x-auto -mx-2">
-          <table className="w-full min-w-[500px] text-left text-sm">
+        {/* Focusable so keyboard users can scroll the table sideways. */}
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tool comparison">
+          <table className="w-full min-w-[560px] table-fixed text-left align-top text-sm leading-relaxed text-slate-400">
             <thead>
               <tr>
-                <th className="pb-3 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500" />
+                <td className="w-28" />
                 {compareTools.map((tool) => (
-                  <th key={tool.id} className="pb-3 px-3 text-center">
-                    <div className={cn("mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br", tool.color)}>
-                      <DynamicIcon name={tool.icon} className="h-5 w-5 text-white" aria-hidden="true" />
-                    </div>
-                    <span className="text-sm font-bold text-white">{tool.shortName}</span>
+                  <th
+                    key={tool.id}
+                    scope="col"
+                    className="px-3 pb-3 font-display text-xl font-semibold tracking-tight text-slate-100"
+                  >
+                    {tool.shortName}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-700 border-t border-slate-700 [&_td]:px-3 [&_td]:py-4 [&_td]:align-top [&_th]:align-top">
               <tr>
-                <td className="py-3 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500">What It Does</td>
+                <RowHeader>What It Does</RowHeader>
                 {compareTools.map((tool) => (
-                  <td key={tool.id} className="py-3 px-3 text-xs text-slate-300">{tool.whatItDoes}</td>
+                  <td key={tool.id} className="text-slate-300">{tool.whatItDoes}</td>
                 ))}
               </tr>
               <tr>
-                <td className="py-3 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500">Stars</td>
+                <RowHeader>Stars</RowHeader>
                 {compareTools.map((tool) => (
-                  <td key={tool.id} className="py-3 px-3 text-center">
-                    {tool.stars ? (
-                      <span className="inline-flex items-center gap-1 text-amber-300">
-                        <Star className="h-3 w-3 fill-amber-400" aria-hidden="true" />
-                        {formatStarCount(tool.stars)}
-                      </span>
-                    ) : "—"}
+                  <td key={tool.id} className="tabular-nums text-slate-300">
+                    {tool.stars ? formatStarCountFull(tool.stars) : "—"}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-3 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500">Tech Stack</td>
+                <RowHeader>Tech Stack</RowHeader>
                 {compareTools.map((tool) => (
-                  <td key={tool.id} className="py-3 px-3">
-                    <div className="flex flex-wrap gap-1">
-                      {tool.techStack.map((tech) => (
-                        <span key={tech} className="rounded bg-white/5 px-1.5 py-0.5 text-xs text-slate-400">{tech}</span>
-                      ))}
-                    </div>
-                  </td>
+                  <td key={tool.id}>{tool.techStack.join(", ")}</td>
                 ))}
               </tr>
               <tr>
-                <td className="py-3 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500">Key Features</td>
+                <RowHeader>Key Features</RowHeader>
                 {compareTools.map((tool) => (
-                  <td key={tool.id} className="py-3 px-3">
-                    <ul className="space-y-1">
+                  <td key={tool.id}>
+                    <ul className="list-disc space-y-1 pl-4 marker:text-slate-600">
                       {tool.keyFeatures.slice(0, 3).map((f) => (
-                        <li key={f} className="text-xs text-slate-300">• {f}</li>
+                        <li key={f}>{f}</li>
                       ))}
                     </ul>
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-3 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500">Synergies</td>
+                <RowHeader>Synergies</RowHeader>
                 {compareTools.map((tool) => (
-                  <td key={tool.id} className="py-3 px-3">
-                    <div className="flex flex-wrap gap-1">
+                  <td key={tool.id}>
+                    <ul className="flex flex-wrap gap-x-3">
                       {tool.synergies.map((s) => {
                         const linked = tools.find((t) => t.id === s.toolId);
                         if (!linked) return null;
                         const isInCompare = compareIds.has(s.toolId);
                         return (
-                          <span key={s.toolId} className={cn(
-                            "rounded-md px-1.5 py-0.5 text-xs font-medium",
-                            isInCompare ? "bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/30" : "bg-white/5 text-slate-400"
-                          )}>
+                          <li key={s.toolId} className={cn(isInCompare && "font-semibold text-brand")}>
                             {linked.shortName}{isInCompare ? " ✓" : ""}
-                          </span>
+                          </li>
                         );
                       })}
-                      {tool.synergies.length === 0 && <span className="text-xs text-slate-500">—</span>}
-                    </div>
+                      {tool.synergies.length === 0 && <li>—</li>}
+                    </ul>
                   </td>
                 ))}
               </tr>
@@ -687,118 +534,26 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
         maxHeight={85}
       >
         {selectedTool && (
-          <div className="space-y-5">
-            {/* Stars + GitHub link */}
-            <div className="flex items-center gap-3">
-              {selectedTool.stars && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-100 ring-1 ring-inset ring-amber-400/30">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="font-mono" title={formatStarCountFull(selectedTool.stars)}>
-                    {formatStarCount(selectedTool.stars)}
-                  </span>
-                </span>
-              )}
+          <>
+            <div className="flex items-center justify-between gap-4">
+              {selectedTool.stars ? <ToolStars stars={selectedTool.stars} /> : null}
               <a
                 href={selectedTool.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-sm font-medium text-violet-300 transition-colors hover:bg-white/10 hover:text-white"
+                className="link-brand inline-flex min-h-11 items-center gap-1 text-[0.9375rem] font-medium"
               >
                 View on GitHub
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
-            {/* What It Does */}
-            <div>
-              <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                What It Does
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-300">
-                {selectedTool.whatItDoes}
-              </p>
-            </div>
-
-            {/* Why It's Useful */}
-            <div>
-              <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                Why It&apos;s Useful
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-300">
-                {selectedTool.whyItsUseful}
-              </p>
-            </div>
-
-            {/* Key Features */}
-            <div>
-              <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                Key Features
-              </h3>
-              <ul className="space-y-1.5">
-                {selectedTool.keyFeatures.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-2 text-sm text-slate-300"
-                  >
-                    <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Tech Stack */}
-            <div>
-              <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                Tech Stack
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {selectedTool.techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-md bg-white/5 px-2 py-1 text-xs font-medium text-slate-400"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Synergies */}
-            {selectedTool.synergies.length > 0 && (
-              <div>
-                <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Synergies
-                </h3>
-                <div className="grid gap-2">
-                  {selectedTool.synergies.map((synergy) => {
-                    const linked = tools.find((t) => t.id === synergy.toolId);
-                    if (!linked) return null;
-                    return (
-                      <div
-                        key={synergy.toolId}
-                        className="flex items-center gap-3 rounded-xl bg-white/5 p-3 ring-1 ring-inset ring-white/5"
-                      >
-                        <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br", linked.color)}>
-                          <span className="text-xs font-bold text-white">
-                            {linked.shortName.charAt(0)}
-                          </span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-white">
-                            {linked.shortName}
-                          </p>
-                          <p className="text-xs text-slate-400">
-                            {synergy.description}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
+            <h3 className="mt-3 text-[0.9375rem] font-semibold text-slate-200">What It Does</h3>
+            <p className="text-pretty-pro mb-5 mt-1 text-[0.9375rem] leading-relaxed text-slate-300">
+              {selectedTool.whatItDoes}
+            </p>
+            <ToolDetails tool={selectedTool} allTools={tools} headingAs="h3" />
+          </>
         )}
       </BottomSheet>
     </div>

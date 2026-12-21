@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
@@ -14,23 +13,15 @@ interface ThemeToggleProps {
 }
 
 /*
-  Class names below are written in the site's dark vocabulary (`bg-white/5`,
-  `text-slate-300`, ...) and flip through the role tokens in globals.css; only
-  the accent colours carry explicit `light:` overrides.
-
-  Until hydration the toggle cannot know the real theme (the server assumes
-  dark), so it renders BOTH icons and lets the `light:` variant pick one. That
-  keeps the first paint correct for a light-mode visitor without a hydration
-  mismatch; the animated, state-driven icon takes over once hydrated.
+  Both icons are always rendered and the `light:` variant picks one. The server
+  can't know the visitor's theme (it assumes dark), so this keeps the first
+  paint correct for a light-mode visitor without a hydration mismatch.
 */
-
-const ICON_CLASS = "h-4 w-4";
-
-function StaticIcon({ className }: { className?: string }) {
+function ThemeIcon() {
   return (
     <>
-      <Moon aria-hidden="true" className={cn(ICON_CLASS, "light:hidden", className)} />
-      <Sun aria-hidden="true" className={cn(ICON_CLASS, "hidden light:block text-amber-600", className)} />
+      <Moon aria-hidden="true" className="h-[1.125rem] w-[1.125rem] light:hidden" />
+      <Sun aria-hidden="true" className="hidden h-[1.125rem] w-[1.125rem] light:block" />
     </>
   );
 }
@@ -38,7 +29,6 @@ function StaticIcon({ className }: { className?: string }) {
 export default function ThemeToggle({ variant = "compact", className }: ThemeToggleProps) {
   const { theme, hydrated, toggleTheme } = useTheme();
   const { lightTap } = useHapticFeedback();
-  const prefersReducedMotion = useReducedMotion();
   const isDark = theme === "dark";
 
   // `click` only fires for a real tap (never after a scroll gesture), so the
@@ -63,19 +53,15 @@ export default function ThemeToggle({ variant = "compact", className }: ThemeTog
         aria-label="Dark mode"
         onClick={handleClick}
         className={cn(
-          "flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium transition-colors hover:bg-white/10",
-          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-500",
+          "flex min-h-12 w-full items-center justify-between rounded-lg border border-slate-700 px-4 font-medium text-slate-200 transition-colors hover:bg-slate-900",
           className
         )}
       >
-        <div className="flex items-center gap-3">
-          {/* slate-900 is the surface token: white in light mode (never write `light:bg-white` — white is ink there). */}
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-sky-400 light:bg-slate-900 light:shadow-xs">
-            <StaticIcon />
-          </div>
-          <span className="font-medium text-slate-200">Appearance</span>
-        </div>
-        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-300">
+        <span className="flex items-center gap-3">
+          <ThemeIcon />
+          Appearance
+        </span>
+        <span className="text-[0.9375rem] text-slate-400">
           <span className="light:hidden">Dark</span>
           <span className="hidden light:inline">Light</span>
         </span>
@@ -90,48 +76,11 @@ export default function ThemeToggle({ variant = "compact", className }: ThemeTog
       title={`${actionLabel} (T)`}
       onClick={handleClick}
       className={cn(
-        // 44px on the phone/tablet bar (touch target), 40px in the desktop nav where it sits between 36px pills.
-        "group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,color,transform] duration-300 xl:h-10 xl:w-10",
-        "border-white/10 bg-white/5 text-slate-300 backdrop-blur-md hover:border-white/20 hover:bg-white/10 hover:text-white",
-        "active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-500",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-white",
         className
       )}
     >
-      {!hydrated ? (
-        <StaticIcon />
-      ) : (
-        <AnimatePresence mode="wait" initial={false}>
-          {isDark ? (
-            <motion.span
-              key="moon"
-              initial={prefersReducedMotion ? { opacity: 1 } : { rotate: -90, scale: 0, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { rotate: 90, scale: 0, opacity: 0 }}
-              transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
-              className="flex items-center justify-center"
-            >
-              <Moon
-                aria-hidden="true"
-                className={cn(ICON_CLASS, "transition-transform duration-300 group-hover:-rotate-12 group-hover:text-sky-400")}
-              />
-            </motion.span>
-          ) : (
-            <motion.span
-              key="sun"
-              initial={prefersReducedMotion ? { opacity: 1 } : { rotate: 90, scale: 0, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { rotate: -90, scale: 0, opacity: 0 }}
-              transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
-              className="flex items-center justify-center"
-            >
-              <Sun
-                aria-hidden="true"
-                className={cn(ICON_CLASS, "text-amber-600 transition-transform duration-300 group-hover:rotate-45 group-hover:text-amber-500")}
-              />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      )}
+      <ThemeIcon />
     </button>
   );
 }

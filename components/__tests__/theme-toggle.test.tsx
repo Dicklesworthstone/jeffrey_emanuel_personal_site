@@ -53,7 +53,7 @@ function ensureThemeColorMeta() {
     meta.setAttribute("name", "theme-color");
     document.head.appendChild(meta);
   }
-  meta.setAttribute("content", "#020617");
+  meta.setAttribute("content", "#0a0f0d");
   return meta;
 }
 
@@ -132,7 +132,7 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.classList.contains("light")).toBe(true);
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
-    expect(meta.getAttribute("content")).toBe("#f8fafc");
+    expect(meta.getAttribute("content")).toBe("#f4f8f6");
 
     fireEvent.click(screen.getByRole("button", { name: /switch to dark mode/i }));
 
@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.classList.contains("light")).toBe(false);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
-    expect(meta.getAttribute("content")).toBe("#020617");
+    expect(meta.getAttribute("content")).toBe("#0a0f0d");
   });
 
   it("follows a preference change made in another tab", () => {

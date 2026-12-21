@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { waitForHydration } from "./support/page-ready";
 
 /**
  * Light/dark theme regression coverage.
@@ -11,8 +12,8 @@ import { test, expect, type Page } from "@playwright/test";
  * rendered surface colours.
  */
 
-const DARK_CANVAS = "rgb(2, 6, 23)";
-const LIGHT_CANVAS = "rgb(248, 250, 252)";
+const DARK_CANVAS = "rgb(10, 15, 13)";
+const LIGHT_CANVAS = "rgb(244, 248, 246)";
 
 async function readTheme(page: Page) {
   return page.evaluate(() => ({
@@ -37,7 +38,7 @@ test.describe("theme", () => {
     expect(theme.html).toContain("dark");
     expect(theme.html).not.toContain("light");
     expect(theme.bodyBg).toBe(DARK_CANVAS);
-    expect(theme.themeColor).toBe("#020617");
+    expect(theme.themeColor).toBe("#0a0f0d");
     expect(theme.stored).toBeNull();
   });
 
@@ -49,27 +50,40 @@ test.describe("theme", () => {
     expect(theme.html).toContain("light");
     expect(theme.html).not.toContain("dark");
     expect(theme.bodyBg).toBe(LIGHT_CANVAS);
-    expect(theme.themeColor).toBe("#f8fafc");
+    expect(theme.themeColor).toBe("#f4f8f6");
   });
 
   test("the header toggle flips the theme, persists it, and survives reload", async ({ page }) => {
+    // An icon button in the desktop header, a "Dark mode" switch in the phone menu.
+    const headerToggle = (current: "dark" | "light") =>
+      page
+        .getByRole("button", { name: current === "dark" ? /switch to light mode/i : /switch to dark mode/i })
+        .or(page.getByRole("switch", { name: "Dark mode", checked: current === "dark" }))
+        .first();
+    const openMenuOnPhones = async () => {
+      await waitForHydration(page);
+      const menuButton = page.getByRole("button", { name: "Open navigation menu" });
+      if (await menuButton.isVisible()) await menuButton.click();
+    };
+
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: /switch to light mode/i }).first();
-    await expect(toggle).toBeVisible();
-    await toggle.click();
+    await openMenuOnPhones();
+    await expect(headerToggle("dark")).toBeVisible();
+    await headerToggle("dark").click();
 
     let theme = await readTheme(page);
     expect(theme.html).toContain("light");
     expect(theme.bodyBg).toBe(LIGHT_CANVAS);
     expect(theme.stored).toBe("light");
-    await expect(page.getByRole("button", { name: /switch to dark mode/i }).first()).toBeVisible();
+    await expect(headerToggle("light")).toBeVisible();
 
     await page.reload();
     theme = await readTheme(page);
     expect(theme.html).toContain("light");
     expect(theme.bodyBg).toBe(LIGHT_CANVAS);
 
-    await page.getByRole("button", { name: /switch to dark mode/i }).first().click();
+    await openMenuOnPhones();
+    await headerToggle("light").click();
     theme = await readTheme(page);
     expect(theme.html).toContain("dark");
     expect(theme.bodyBg).toBe(DARK_CANVAS);
@@ -78,9 +92,8 @@ test.describe("theme", () => {
 
   test("the T shortcut toggles the theme but not while typing", async ({ page }) => {
     await page.goto("/");
-    // The shortcut listener exists only after hydration, signalled by the
-    // toggle trading its SSR "Switch color theme" label for a specific one.
-    await expect(page.getByRole("button", { name: /switch to light mode/i }).first()).toBeAttached();
+    // The shortcut listener exists only after hydration.
+    await waitForHydration(page);
     await page.keyboard.press("t");
     await expect.poll(async () => (await readTheme(page)).html).toContain("light");
 

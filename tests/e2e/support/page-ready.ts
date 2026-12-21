@@ -12,10 +12,11 @@ export async function waitForStreamedContent(page: Page) {
 
 /**
  * React has hydrated once the header's theme toggle trades its server-rendered
- * "Switch color theme" label for "Switch to dark/light mode".
+ * "Switch color theme" label for "Switch to dark/light mode". Phones keep that
+ * toggle in the DOM but not on screen (theirs is in the menu), so hidden counts.
  */
 export async function waitForHydration(page: Page) {
   await expect(
-    page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
+    page.getByRole("button", { name: /switch to (dark|light) mode/i, includeHidden: true }).first()
   ).toBeAttached();
 }

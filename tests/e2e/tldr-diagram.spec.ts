@@ -141,7 +141,7 @@ test.describe("TLDR Page - Interactive Synergy Diagram", () => {
 
     test("should display connection lines between tools", async ({ page }) => {
       const diagram = page.locator('svg[aria-label*="synergy diagram"]');
-      const lines = diagram.locator("line");
+      const lines = diagram.locator("g.connections path");
       const lineCount = await lines.count();
       console.log(`[E2E:Diagram] Found ${lineCount} connection lines`);
       expect(lineCount).toBeGreaterThan(5);

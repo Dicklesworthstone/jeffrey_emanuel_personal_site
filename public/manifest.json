@@ -4,8 +4,8 @@
   "description": "Agentic coding tooling, AI infrastructure, and long-form technical writing by Jeffrey Emanuel.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#0a0f0d",
+  "theme_color": "#0a0f0d",
   "icons": [
     {
       "src": "/icon-192.png",

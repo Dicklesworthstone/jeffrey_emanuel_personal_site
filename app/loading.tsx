@@ -1,23 +1,12 @@
-import { Zap } from "lucide-react";
-
+/**
+ * Holds the page's height while a route streams in. Deliberately blank: most
+ * routes are static and swap in within a frame or two, and a spinner there
+ * reads as a flash of broken page.
+ */
 export default function Loading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950">
-      <div className="relative flex flex-col items-center gap-4">
-        {/* Animated logo */}
-        <div className="relative flex h-16 w-16 items-center justify-center">
-          <div className="absolute inset-0 animate-ping rounded-full bg-violet-500/20" />
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/30">
-            <Zap className="h-6 w-6 text-white animate-pulse" />
-          </div>
-        </div>
-        
-        <div className="flex flex-col items-center gap-1">
-          <p className="text-sm font-medium text-slate-400 animate-pulse">
-            Loading...
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-slate-950" role="status">
+      <span className="sr-only">Loading</span>
     </div>
   );
 }

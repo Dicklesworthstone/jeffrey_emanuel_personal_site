@@ -20,6 +20,7 @@ let originalStyle:
     }
   | null = null;
 let originalScrollY = 0;
+let originalHref = "";
 
 /**
  * Hook to lock body scroll when a component is mounted or active.
@@ -39,6 +40,7 @@ export function useBodyScrollLock(isLocked: boolean) {
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
       const bodyScrollY = window.scrollY;
       originalScrollY = bodyScrollY;
+      originalHref = window.location.href;
 
       // Store original styles
       originalStyle = {
@@ -103,7 +105,11 @@ export function useBodyScrollLock(isLocked: boolean) {
         originalStyle = null;
         document.documentElement.style.removeProperty("--scrollbar-width");
 
+        const lockedHref = originalHref;
         requestAnimationFrame(() => {
+          // The lock closed because a link inside it was followed: the new page
+          // or #section owns the scroll position now.
+          if (window.location.href !== lockedHref) return;
           // Restore instantly: `html { scroll-behavior: smooth }` would
           // otherwise animate from the top back to the previous offset.
           const root = document.documentElement;

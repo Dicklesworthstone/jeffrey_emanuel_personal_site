@@ -54,13 +54,9 @@ describe("TldrToolCard", () => {
     });
 
     it("renders the correct icon", () => {
-      // We can't easily check the SVG path, but we can check if a specific class or if the fallback/mock works.
-      // In the component, DynamicIcon uses `iconMap`.
-      // We can assume if it renders without crashing it's fine, or check for a specific class if passed.
-      // The DynamicIcon doesn't accept a testId, but the wrapper div does have the color class.
+      // lucide tags each svg with its icon name, so this checks the iconMap lookup itself.
       const { container } = render(<TldrToolCard tool={mockTool} allTools={allTools} />);
-      // Check for the icon wrapper with the color class
-      expect(container.querySelector(".bg-gradient-to-br.cyan")).toBeInTheDocument();
+      expect(container.querySelector("h3 svg.lucide-rocket")).toBeInTheDocument();
     });
 
     it("displays GitHub stars badge when stars > 0", () => {

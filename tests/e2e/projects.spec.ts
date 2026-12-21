@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { waitForHydration } from "./support/page-ready";
 
 /**
  * E2E Tests for the Projects Page
@@ -18,14 +19,10 @@ const categoryFilters = (page: Page) =>
 const categoryButton = (page: Page, name: RegExp) =>
   categoryFilters(page).getByRole("button", { name });
 
-// Filter clicks before hydration are lost (aria-pressed never flips). React has
-// hydrated once the header's theme toggle leaves its SSR "Switch color theme"
-// label for "Switch to dark/light mode".
+// Filter clicks before hydration are lost (aria-pressed never flips).
 async function gotoHydrated(page: Page, path: string) {
   await page.goto(path);
-  await expect(
-    page.getByRole("button", { name: /switch to (dark|light) mode/i }).first()
-  ).toBeAttached();
+  await waitForHydration(page);
 }
 
 test.describe("Projects Page - Core Functionality", () => {

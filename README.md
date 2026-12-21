@@ -23,8 +23,8 @@ The project has safeguards in place to prevent npm usage. If you accidentally tr
 - **Next.js 16** (App Router) with React 19
 - **TypeScript** with strict mode
 - **Tailwind CSS 4.1** (new v4 architecture)
-- **Framer Motion** for page transitions
-- **React Three Fiber + Drei** for 3D visualization
+- **Framer Motion** for the few places that animate
+- **React Three Fiber + Drei** for the 3D figures in interactive articles
 - **GSAP** for advanced animations
 - **Bun** as package manager
 
@@ -92,11 +92,12 @@ jeffreyemanuel-site/
 ├── components/            # React components
 │   ├── analytics.tsx      # Google Analytics wrapper
 │   ├── error-boundary.tsx # Error boundary for resilience
-│   ├── hero.tsx           # Hero section with 3D scene
-│   ├── three-scene.tsx    # WebGL visualization
+│   ├── hero.tsx           # Homepage hero
+│   ├── section-shell.tsx  # Heading and layout for every page section
 │   └── ...                # Other reusable components
 ├── lib/
-│   └── content.ts         # Centralized content management
+│   ├── content.ts         # Centralized content management
+│   └── site-config.ts     # Contact details, navigation, products (used by the site chrome)
 └── public/                # Static assets
 ```
 
@@ -118,9 +119,9 @@ To update content, edit `lib/content.ts` - no need to touch individual page file
 
 - **Error Boundaries**: Graceful error handling with user-friendly fallbacks
 - **Suspense & Loading States**: Smooth loading experience for async components
-- **Google Analytics**: Production-ready analytics integration
-- **3D Visualization**: Interactive Three.js scene with orbital rings
-- **Smooth Animations**: Page transitions and scroll-triggered effects
+- **Google Analytics**: Page views, plus events for calls to action, email links and consulting inquiries
+- **Light and dark themes**: Dark by default, light by choice
+- **Interactive articles**: Math and simulations built with Three.js, canvas and SVG
 - **Responsive Design**: Mobile-first with Tailwind CSS
 - **TypeScript**: Full type safety across the codebase
 - **SEO Optimized**: OpenGraph, Twitter cards, and semantic HTML
@@ -145,7 +146,8 @@ Once your domain transfer completes:
 
 ## Development Notes
 
-- The site uses dynamic imports for the Three.js scene to reduce initial bundle size
+- The search palette and shortcuts dialog load on first use to reduce initial bundle size
+- `docs/component-architecture.md` covers the layout, colour and button conventions
 - Error boundaries are implemented at both the app and component levels
 - GSAP animations are properly cleaned up to prevent memory leaks
 - All external links open in new tabs with `rel="noreferrer noopener"`

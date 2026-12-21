@@ -49,29 +49,11 @@ describe("TldrHero", () => {
       expect(screen.getByText((_content, element) => element?.textContent === "50%")).toBeInTheDocument();
       expect(screen.getByText("Stat Two")).toBeInTheDocument();
     });
-    
-    it("renders scroll indicator initially", () => {
-       render(<TldrHero />);
-       expect(screen.getByText("Scroll to explore")).toBeInTheDocument();
-    });
-  });
 
-  describe("responsiveness", () => {
-    // We can't easily test actual CSS media queries in JSDOM, 
-    // but we can check if the DOM structure matches what we expect.
-    // The component hides floating icons on mobile via CSS classes (hidden md:block).
-    // Testing specific class application is useful.
-    
-    it("has hidden class on floating icons container for mobile", () => {
-        render(<TldrHero />);
-        // The floating icons container has "hidden md:block"
-        // We can look for the container that contains the floating icons.
-        // It's the div with absolute inset-0 hidden md:block
-        // This is a bit brittle to query by class, but let's try finding the Cog icon that is floating.
-        // Note: There are two Cog icons. One in badge, one floating.
-        // The floating one is passed to FloatingIcon.
-        // Let's rely on the structure or just skip implementation detail testing if it's too brittle.
-        // Instead, let's just ensure the component renders without crashing.
+    it("links to the install command and the tool list further down the page", () => {
+      render(<TldrHero />);
+      expect(screen.getByRole("link", { name: "Install the flywheel" })).toHaveAttribute("href", "#get-started");
+      expect(screen.getByRole("link", { name: "Browse the tools" })).toHaveAttribute("href", "#core-tools");
     });
   });
   

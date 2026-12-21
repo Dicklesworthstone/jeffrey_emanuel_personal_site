@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Libre_Franklin, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/content";
 import ClientShell from "@/components/client-shell";
@@ -8,8 +8,11 @@ import { GoogleAnalytics } from "@/components/analytics";
 
 import { ThemeProvider } from "@/components/theme-provider";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif" });
+// Newspaper pairing: a text serif with a real display cut (the opsz axis) for
+// headings and prose, and a Franklin for everything set small. The variables go
+// on <html>, because the font stacks in globals.css resolve on :root.
+const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin" });
+const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"] });
 
 function getMetadataBaseUrl(): URL {
   const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -33,7 +36,7 @@ export const viewport = {
   viewportFit: "cover", // For iPhone X+ notch
   // A single (media-less) tag: the theme is chosen by the site's own toggle,
   // not the OS, and ThemeProvider rewrites this value when it changes.
-  themeColor: "#020617",
+  themeColor: "#0a0f0d",
 };
 
 export const metadata: Metadata = {
@@ -80,7 +83,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const gaId = process.env.NEXT_PUBLIC_GA_ID || "";
 
   return (
-    <html lang="en" className="scroll-smooth bg-slate-950 text-slate-100" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${franklin.variable} ${sourceSerif.variable} scroll-smooth bg-slate-950 text-slate-100`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Preconnect to external domains for faster resource loading */}
         {/* Google Analytics - only when a measurement ID is configured, so a
@@ -102,12 +109,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Must stay in lockstep with resolveStoredTheme() in theme-provider. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var t="dark";try{if(localStorage.getItem("theme")==="light")t="light"}catch(e){}document.documentElement.classList.add(t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f8fafc")}})();`,
+            __html: `(function(){var t="dark";try{if(localStorage.getItem("theme")==="light")t="light"}catch(e){}document.documentElement.classList.add(t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f4f8f6")}})();`,
           }}
         />
       </head>
       <body
-        className={`${inter.variable} ${sourceSerif.variable} flex min-h-screen flex-col bg-slate-950 text-slate-100 antialiased`}
+        className="flex min-h-screen flex-col bg-slate-950 text-slate-100 antialiased"
         suppressHydrationWarning
       >
         {/* Skip link for keyboard navigation accessibility */}

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 
@@ -83,6 +83,27 @@ describe("useBodyScrollLock", () => {
     // Unmount second hook - should unlock
     hook2.unmount();
     expect(document.body.style.overflow).toBe("");
+  });
+
+  it("restores the scroll offset on unlock, unless a link inside changed the URL", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const flush = () => frames.splice(0).forEach((cb) => cb(0));
+    const startHref = window.location.href;
+
+    renderHook(() => useBodyScrollLock(true)).unmount();
+    flush();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    const { unmount } = renderHook(() => useBodyScrollLock(true));
+    window.history.pushState(null, "", "/elsewhere#products");
+    unmount();
+    flush();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    window.history.replaceState(null, "", startHref);
+    vi.restoreAllMocks();
   });
 
   it("should update when isLocked changes", () => {

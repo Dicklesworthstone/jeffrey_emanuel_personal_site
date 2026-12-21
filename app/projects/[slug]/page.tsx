@@ -1,27 +1,15 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Star,
-  GitFork,
-  Box,
-  Beaker,
-  Check,
-  Terminal,
-  BookOpen,
-  Link as LinkIcon,
-  Users,
-  Repeat,
-} from "lucide-react";
-import { getProjectBySlug, getProjectSlugs, type Project } from "@/lib/content";
+import CopyButton from "@/components/copy-button";
 import { JsonLd } from "@/components/json-ld";
+import NotableStargazers from "@/components/notable-stargazers";
+import ProjectCard, { starsFromBadge } from "@/components/project-card";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
-import { cn, formatDate } from "@/lib/utils";
-import NotableStargazersWrapper from "@/components/notable-stargazers-wrapper";
-import type { StargazerIntelligence } from "@/lib/stargazer-types";
+import { getProjectBySlug, getProjectSlugs, type Project } from "@/lib/content";
 import stargazerIntelligenceJson from "@/lib/data/stargazer-intelligence.json";
+import type { StargazerIntelligence } from "@/lib/stargazer-types";
+import { formatDate } from "@/lib/utils";
 
 const stargazerIntelligence = stargazerIntelligenceJson as unknown as Partial<StargazerIntelligence>;
 
@@ -51,6 +39,13 @@ const SLUG_TO_REPO: Record<string, string> = {
   "destructive-command-guard": "destructive_command_guard",
 };
 
+const KIND_LABEL: Record<Project["kind"], string> = {
+  product: "Product",
+  oss: "Open source",
+  research: "Research",
+  "rust-port": "Rust port",
+};
+
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
@@ -74,25 +69,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-// Render icon node based on project kind
-function getKindIconNode(kind: Project["kind"], className = "h-5 w-5") {
-  switch (kind) {
-    case "product":
-      return <Box className={className} />;
-    case "oss":
-      return <GitFork className={className} />;
-    case "research":
-      return <Beaker className={className} />;
-    case "rust-port":
-      return <Repeat className={className} />;
-  }
-}
-
-// Extract star count from badge
-function extractStarCount(badge?: string): string | null {
-  if (!badge) return null;
-  const match = badge.match(/^([\d,]+\.?\d*[KkMm]?\+?)\s+stars?$/);
-  return match ? match[1] : null;
+/** A fenced snippet from lib/content.ts, without its fence, ready to copy. */
+function CodeBlock({ source }: { source: string }) {
+  const code = source.replace(/```(?:bash|json)?\n?/g, "").trim();
+  return (
+    <div className="relative mt-4 rounded-lg border border-slate-700 bg-slate-900">
+      <pre className="whitespace-pre-wrap p-4 pr-16 font-mono text-sm leading-relaxed text-slate-200 [overflow-wrap:anywhere] sm:p-5 sm:pr-16">
+        <code>{code}</code>
+      </pre>
+      <CopyButton text={code} className="absolute right-1.5 top-1.5 bg-slate-900" />
+    </div>
+  );
 }
 
 export default async function ProjectDetailPage({ params }: { params: Params }) {
@@ -103,35 +90,14 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     notFound();
   }
 
-  const starCount = extractStarCount(project.badge);
-  const displayBadge = starCount ? null : project.badge;
+  const stars = starsFromBadge(project.badge);
   const details = project.details;
   const stargazerRepoKey = SLUG_TO_REPO[slug];
   const stargazerInfo = getRepoStargazerInfo(stargazerRepoKey);
 
-  // Get related projects
   const relatedProjects = details?.relatedProjects
     ?.map((relSlug) => getProjectBySlug(relSlug))
     .filter((p): p is Project => p !== undefined) ?? [];
-
-  // Determine accent colors based on kind
-  let accentColor = "text-emerald-400";
-  let accentBg = "bg-emerald-500/10";
-  let accentRing = "ring-emerald-500/20";
-
-  if (project.kind === "product") {
-    accentColor = "text-sky-400";
-    accentBg = "bg-sky-500/10";
-    accentRing = "ring-sky-500/20";
-  } else if (project.kind === "research") {
-    accentColor = "text-purple-400";
-    accentBg = "bg-purple-500/10";
-    accentRing = "ring-purple-500/20";
-  } else if (project.kind === "rust-port") {
-    accentColor = "text-orange-400";
-    accentBg = "bg-orange-500/10";
-    accentRing = "ring-orange-500/20";
-  }
 
   // Schema.org structured data
   const schemaData = {
@@ -158,201 +124,108 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
       <JsonLd data={schemaData} />
       <SectionShell
         id="project-detail"
-        iconNode={getKindIconNode(project.kind)}
-        eyebrow={project.kind.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")}
+        eyebrow={KIND_LABEL[project.kind]}
         title={project.name}
         kicker={project.short}
         headingLevel={1}
-      >
-        {/* Back navigation */}
-        <div className="mb-8">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Projects
-          </Link>
-        </div>
-
-        {/* Header with badges */}
-        <div className="mb-8 flex flex-wrap items-center gap-3">
-          <span
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider ring-1 ring-inset",
-              accentBg,
-              accentRing,
-              accentColor
-            )}
-          >
-            {getKindIconNode(project.kind, "h-4 w-4")}
-            {project.kind.replace("-", " ")}
-          </span>
-          {Boolean(starCount) && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-200 ring-1 ring-inset ring-amber-500/20">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              {starCount} stars
-            </span>
-          )}
-          {displayBadge && (
-            <span className="inline-flex items-center rounded-full bg-slate-800/50 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-300 ring-1 ring-inset ring-slate-700/50">
-              {displayBadge}
-            </span>
-          )}
-        </div>
-
-        {/* Description */}
-        <div className="mb-12 rounded-2xl border border-white/10 bg-white/5 p-6 md:p-8">
-          <p className="text-lg leading-relaxed text-slate-300">{project.description}</p>
-        </div>
-
-        {/* Notable stargazers - only rendered when the CI data actually has entries for this repo */}
-        {stargazerRepoKey && stargazerInfo && (
-          <div className="mb-12">
-            <SectionSubhead className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Users className={cn("h-5 w-5", accentColor)} aria-hidden="true" />
-              Notable stargazers
-              {stargazerInfo.lastUpdated && (
-                <span className="text-sm font-medium tracking-normal text-slate-400">
-                  · as of{" "}
-                  <time dateTime={stargazerInfo.lastUpdated}>{formatDate(stargazerInfo.lastUpdated)}</time>
-                </span>
-              )}
-            </SectionSubhead>
-            <NotableStargazersWrapper
-              variant="project"
-              repoSlug={stargazerRepoKey}
-              maxItems={5}
-              showStats={false}
-            />
-          </div>
-        )}
-
-        {/* Features */}
-        {details?.features && details.features.length > 0 && (
-          <div className="mb-12">
-            <SectionSubhead className="mb-6 flex items-center gap-3">
-              <Check className={cn("h-5 w-5", accentColor)} />
-              Features
-            </SectionSubhead>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {details.features.map((feature) => (
-                <li
-                  key={feature}
-                  className="flex items-start gap-3 rounded-lg border border-white/5 bg-white/[0.02] p-4"
-                >
-                  <Check className={cn("mt-0.5 h-4 w-4 flex-shrink-0", accentColor)} aria-hidden="true" />
-                  <span className="text-sm text-slate-300">{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Installation */}
-        {details?.installation && (
-          <div className="mb-12">
-            <SectionSubhead className="mb-6 flex items-center gap-3">
-              <Terminal className={cn("h-5 w-5", accentColor)} />
-              Installation
-            </SectionSubhead>
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
-              <div className="border-b border-white/10 bg-white/5 px-4 py-2">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                  Terminal
-                </span>
-              </div>
-              <div className="p-4 md:p-6">
-                <pre className="overflow-x-auto text-sm text-slate-300">
-                  <code>{details.installation.replace(/```bash\n?|```\n?/g, "").trim()}</code>
-                </pre>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Usage */}
-        {details?.usage && (
-          <div className="mb-12">
-            <SectionSubhead className="mb-6 flex items-center gap-3">
-              <BookOpen className={cn("h-5 w-5", accentColor)} />
-              Usage
-            </SectionSubhead>
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
-              <div className="border-b border-white/10 bg-white/5 px-4 py-2">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                  Example
-                </span>
-              </div>
-              <div className="p-4 md:p-6">
-                <pre className="overflow-x-auto whitespace-pre-wrap text-sm text-slate-300">
-                  <code>{details.usage.replace(/```(?:bash|json)?\n?|```\n?/g, "").trim()}</code>
-                </pre>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tags */}
-        <div className="mb-12">
-          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-500">Tags</h2>
-          <div className="flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center rounded-md bg-white/5 px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-slate-400 ring-1 ring-inset ring-white/10"
-              >
-                {tag}
+        aside={
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+              View on GitHub
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            {project.badge && (
+              <span className="tabular-nums text-slate-300">
+                {stars ?? project.badge}
+                {stars && <span className="text-slate-500"> stars</span>}
               </span>
-            ))}
+            )}
+            <Link href="/projects" className="link-brand inline-flex min-h-11 items-center">
+              Back to Projects
+            </Link>
           </div>
-        </div>
+        }
+      >
+        <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
+          <div className="space-y-12">
+            <p className="text-pretty-pro max-w-2xl text-lg leading-relaxed text-slate-300">{project.description}</p>
 
-        {/* Related Projects */}
-        {relatedProjects.length > 0 && (
-          <div className="mb-12">
-            <SectionSubhead className="mb-6 flex items-center gap-3">
-              <LinkIcon className={cn("h-5 w-5", accentColor)} />
-              Related Projects
-            </SectionSubhead>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedProjects.map((related) => (
-                <Link
-                  key={related.slug}
-                  href={`/projects/${related.slug}`}
-                  className="group rounded-xl border border-white/10 bg-white/[0.02] p-4 transition-colors hover:border-white/20 hover:bg-white/5"
-                >
-                  <h3 className="font-semibold text-white transition-colors group-hover:text-violet-300">
-                    {related.name}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-400">{related.short}</p>
-                </Link>
-              ))}
+            {/* Only rendered when the CI data actually has entries for this repo */}
+            {stargazerInfo && (
+              <div>
+                <SectionSubhead>Notable stargazers</SectionSubhead>
+                {stargazerInfo.lastUpdated && (
+                  <p className="mb-4 mt-1 text-sm text-slate-500">
+                    As of <time dateTime={stargazerInfo.lastUpdated}>{formatDate(stargazerInfo.lastUpdated)}</time>
+                  </p>
+                )}
+                <NotableStargazers variant="project" repoSlug={stargazerRepoKey} />
+              </div>
+            )}
+
+            {details?.features && details.features.length > 0 && (
+              <div>
+                <SectionSubhead>Features</SectionSubhead>
+                <ul className="mt-4 border-b border-slate-700">
+                  {details.features.map((feature) => (
+                    <li key={feature} className="border-t border-slate-700 py-3 leading-relaxed text-slate-300">
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {details?.installation && (
+              <div>
+                <SectionSubhead>Installation</SectionSubhead>
+                <CodeBlock source={details.installation} />
+              </div>
+            )}
+
+            {details?.usage && (
+              <div>
+                <SectionSubhead>Usage</SectionSubhead>
+                <CodeBlock source={details.usage} />
+              </div>
+            )}
+          </div>
+
+          <div className="mt-12 space-y-10 lg:sticky lg:top-24 lg:mt-1.5 lg:self-start">
+            <div>
+              <SectionSubhead className="text-xl">Tags</SectionSubhead>
+              <p className="mt-2 leading-relaxed text-slate-400">{project.tags.join(", ")}</p>
+            </div>
+
+            {relatedProjects.length > 0 && (
+              <div>
+                <SectionSubhead className="mb-4 text-xl">Related Projects</SectionSubhead>
+                <ul className="border-b border-slate-700">
+                  {relatedProjects.map((related) => (
+                    <li key={related.slug}>
+                      <ProjectCard project={related} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <h3 className="font-semibold text-slate-100">View on GitHub</h3>
+              <p className="mt-1 text-[0.9375rem] leading-relaxed text-slate-400">
+                Explore the source code, documentation, and contribute to the project.
+              </p>
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-brand mt-1 inline-flex min-h-11 items-center"
+              >
+                View Repository
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </div>
           </div>
-        )}
-
-        {/* CTA to GitHub */}
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-8 text-center sm:flex-row sm:text-left">
-          <div className="flex-1">
-            <h3 className="text-lg font-bold text-white">View on GitHub</h3>
-            <p className="mt-1 text-sm text-slate-400">
-              Explore the source code, documentation, and contribute to the project.
-            </p>
-          </div>
-          <a
-            href={project.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-all",
-              "bg-white text-black hover:bg-slate-200",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            )}
-          >
-            View Repository
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
         </div>
       </SectionShell>
     </>

@@ -227,7 +227,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
       id: "action-toggle-theme",
       title: theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode",
       subtitle: `Currently in ${theme} mode (Shortcut: T)`,
-      icon: theme === "dark" ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-sky-400" />,
+      icon: theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />,
       category: "actions",
       action: () => {
         toggleTheme();
@@ -543,7 +543,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
             transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.15 }}
-            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-[#000]/60"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -561,11 +561,13 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
           >
             <div
               ref={paletteRef}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/95 shadow-2xl backdrop-blur-xl"
+              className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"
             >
               {/* Search Input */}
-              <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-                <Search className="h-5 w-5 text-slate-400" />
+              {/* The row, not the input, shows focus: a ring around the bare
+                  input boxes the text in mid-row. */}
+              <div className="flex items-center gap-3 border-b border-slate-700 px-4 py-3 has-[input:focus-visible]:border-brand has-[input:focus-visible]:shadow-[0_1px_0_0_var(--site-focus-ring)]">
+                <Search className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -576,7 +578,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder="Search pages, projects, writing..."
-                  className="flex-1 bg-transparent text-white placeholder-slate-500 outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-base text-white shadow-none! placeholder-slate-500 outline-none"
                   aria-label="Search commands"
                   aria-activedescendant={activeId}
                   aria-controls="command-results"
@@ -635,7 +637,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                       role="group"
                       aria-label={categoryLabels[category as CommandCategory]}
                     >
-                      <div className="px-3 py-2 text-xs font-bold uppercase tracking-widest text-slate-500" aria-hidden="true">
+                      <div className="px-3 py-2 text-sm font-medium text-slate-500" aria-hidden="true">
                         {categoryLabels[category as CommandCategory]}
                       </div>
                       {cmds?.map((cmd) => {
@@ -649,12 +651,16 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                             data-index={index}
                             type="button"
                             onClick={cmd.action}
-                            onMouseEnter={() => setSelectedIndex(index)}
+                            // Move, not enter: a list that opens under a resting
+                            // pointer (or a tap) must not steal the first selection.
+                            onPointerMove={(e) => {
+                              if (e.pointerType === "mouse") setSelectedIndex(index);
+                            }}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors",
                               isSelected
-                                ? "bg-violet-500/20 text-white"
-                                : "text-slate-300 hover:bg-white/5"
+                                ? "bg-slate-800 text-white"
+                                : "text-slate-300 hover:bg-slate-800"
                             )}
                             role="option"
                             aria-selected={isSelected}
@@ -662,9 +668,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                             <span
                               className={cn(
                                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                                isSelected
-                                  ? "bg-violet-500 text-white light:text-slate-950"
-                                  : "bg-slate-800 text-slate-400"
+                                isSelected ? "text-brand" : "text-slate-400"
                               )}
                             >
                               {cmd.icon}
@@ -686,7 +690,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                                 className={cn(
                                   "h-4 w-4 transition-transform",
                                   isSelected
-                                    ? "translate-x-1 text-violet-400 light:text-violet-600"
+                                    ? "translate-x-1 text-brand"
                                     : "text-slate-500"
                                 )}
                               />
@@ -700,7 +704,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-xs text-slate-500">
+              <div className="hidden items-center justify-between border-t border-slate-700 px-4 py-2 text-xs text-slate-500 pointer-fine:flex">
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1">
                     <kbd className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-slate-300">
