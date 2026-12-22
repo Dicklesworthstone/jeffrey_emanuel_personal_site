@@ -416,14 +416,14 @@ test.describe("Projects Page - Accessibility", () => {
     console.log("[E2E] ARIA attributes verified");
   });
 
-  test("should have keyboard-navigable filters", async ({ page }) => {
+  test("should have keyboard-navigable filters", async ({ page, browserName }) => {
     console.log("[E2E] Testing keyboard navigation");
 
     // Focus the first filter button
     await categoryButton(page, /all work/i).focus();
 
-    // Tab to next filter
-    await page.keyboard.press("Tab");
+    // Tab to next filter (Safari's plain Tab skips buttons unless the user opts in)
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
 
     // Should move focus
     const focusedElement = page.locator(":focus");

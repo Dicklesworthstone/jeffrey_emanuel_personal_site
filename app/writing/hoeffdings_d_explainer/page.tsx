@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import { HoeffdingArticle } from "@/components/hoeffding-article";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function HoeffdingPage() {
     <>
       <JsonLd data={articleSchema} />
       <HoeffdingArticle />
+      <ArticleOffer slug="hoeffdings_d_explainer" />
     </>
   );
 }

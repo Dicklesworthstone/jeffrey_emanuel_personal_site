@@ -1,12 +1,8 @@
 import { MetadataRoute } from 'next';
-import { getPublishedPostsMeta } from '@/lib/mdx';
+import { canonicalWritingSlug, getPublishedPostsMeta } from '@/lib/mdx';
 import { navItems, getProjectSlugs, writingHighlights } from '@/lib/content';
 
 const DEFAULT_SITE_ORIGIN = "https://jeffreyemanuel.com";
-
-const WRITING_SLUG_ALIASES: Record<string, string> = {
-  barra_factor_model_article: "barra-factor-model",
-};
 
 function getSiteOrigin(): string {
   const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -21,17 +17,6 @@ function getSiteOrigin(): string {
 
 function toAbsoluteUrl(pathname: string, origin: string): string {
   return new URL(pathname, `${origin}/`).toString();
-}
-
-function normalizeWritingSlug(slug: string): string {
-  const normalizedSlug = slug.trim().replace(/\.md$/i, "");
-  return WRITING_SLUG_ALIASES[normalizedSlug] ?? normalizedSlug;
-}
-
-function normalizeWritingPath(pathname: string): string {
-  if (!pathname.startsWith("/writing/")) return pathname;
-  const slug = pathname.slice("/writing/".length);
-  return `/writing/${normalizeWritingSlug(slug)}`;
 }
 
 /** Parse a frontmatter/content date; unknown or invalid dates yield undefined (no lastmod claimed). */
@@ -58,20 +43,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const writingPageMap = new Map<string, Date | undefined>();
   const upsertWritingPage = (pathname: string, dateValue: unknown) => {
-    const normalizedPath = normalizeWritingPath(pathname);
     const nextDate = parseKnownDate(dateValue);
-    const existingDate = writingPageMap.get(normalizedPath);
-    if (!writingPageMap.has(normalizedPath)) {
-      writingPageMap.set(normalizedPath, nextDate);
+    const existingDate = writingPageMap.get(pathname);
+    if (!writingPageMap.has(pathname)) {
+      writingPageMap.set(pathname, nextDate);
       return;
     }
     if (nextDate && (!existingDate || nextDate.getTime() > existingDate.getTime())) {
-      writingPageMap.set(normalizedPath, nextDate);
+      writingPageMap.set(pathname, nextDate);
     }
   };
 
   getPublishedPostsMeta().forEach((post) => {
-    upsertWritingPage(`/writing/${String(post.slug)}`, post.date);
+    upsertWritingPage(`/writing/${canonicalWritingSlug(String(post.slug))}`, post.date);
   });
 
   for (const item of writingHighlights) {

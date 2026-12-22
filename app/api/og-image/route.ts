@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { featuredSites } from "@/lib/content";
 
 // Allowed domains for security (including www subdomains)
-const STATIC_ALLOWED_DOMAINS = [
+const ALLOWED_DOMAINS = new Set<string>([
   "jeffreysprompts.com",
   "www.jeffreysprompts.com",
   "agent-flywheel.com",
@@ -19,21 +18,7 @@ const STATIC_ALLOWED_DOMAINS = [
   "www.frankensqlite.com",
   "asupersync.com",
   "www.asupersync.com",
-];
-
-// Every featuredSites ogImage host is allowed too (plus its www/bare twin, matching
-// the literal list above), so adding a site in lib/content.ts can't 403 its preview.
-const ALLOWED_DOMAINS = new Set<string>(STATIC_ALLOWED_DOMAINS);
-for (const site of featuredSites) {
-  if (!site.ogImage) continue;
-  try {
-    const { hostname } = new URL(site.ogImage);
-    ALLOWED_DOMAINS.add(hostname);
-    ALLOWED_DOMAINS.add(hostname.startsWith("www.") ? hostname.slice(4) : `www.${hostname}`);
-  } catch {
-    // Malformed ogImage URLs are caught by the content validation tests.
-  }
-}
+]);
 
 /** Exact-hostname allowlist check shared by the initial URL and every redirect hop. */
 export function isAllowedOgHost(hostname: string): boolean {
@@ -44,7 +29,8 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MiB max per image
 const UPSTREAM_TIMEOUT_MS = 8000; // Don't let a slow upstream hold the lambda open
 
 const FETCH_HEADERS: HeadersInit = {
-  "User-Agent": "OpenAI File Downloader, XaiImageApiFetch/1.0",
+  "User-Agent":
+    "jeffrey_emanuel_personal_site-og-image (+https://github.com/Dicklesworthstone/jeffrey_emanuel_personal_site)",
   "Accept": "image/*",
 };
 

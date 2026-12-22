@@ -1,19 +1,19 @@
 import { notFound } from "next/navigation";
-import { createArticleSocialImage, getWritingSocialData, hasWritingSocialData } from "@/lib/article-social-image";
-
-export const runtime = "edge";
+import {
+  markdownArticleCard,
+  markdownArticleCardSlugs,
+  renderShareCard,
+  shareCardSize,
+} from "@/lib/article-social-image";
 
 export const alt = "Writing article by Jeffrey Emanuel";
-export const size = {
-  width: 1200,
-  height: 630,
-};
+export const size = shareCardSize;
 export const contentType = "image/png";
 
+export const generateStaticParams = () => markdownArticleCardSlugs.map((slug) => ({ slug }));
+
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  if (!hasWritingSocialData(slug)) {
-    notFound();
-  }
-  return createArticleSocialImage(getWritingSocialData(slug), "opengraph");
+  const card = markdownArticleCard((await params).slug);
+  if (!card) notFound();
+  return renderShareCard(card);
 }

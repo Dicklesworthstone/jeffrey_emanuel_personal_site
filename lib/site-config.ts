@@ -54,6 +54,8 @@ export type Product = {
   cta: string;
   secondary: { label: string; href: string };
   image: { src: string; width: number; height: number; alt: string };
+  /** The product's own site colours, used in both themes so the jump there feels like one step. */
+  look: { panel: string; button: string; buttonText: string };
 };
 
 export const products: Product[] = [
@@ -76,6 +78,7 @@ export const products: Product[] = [
       height: 800,
       alt: "The Jeffrey's Skills.md catalog, showing skill cards for AI coding agents",
     },
+    look: { panel: "#1b3fd6", button: "#ffffff", buttonText: "#10247d" },
   },
   {
     id: "midas-edge",
@@ -96,6 +99,7 @@ export const products: Product[] = [
       height: 800,
       alt: "A Midas Edge demo account's return, split into market, sector and stock-picking parts",
     },
+    look: { panel: "#0b4a43", button: "#f0c35a", buttonText: "#2a1d00" },
   },
   {
     id: "quartertone",
@@ -105,17 +109,18 @@ export const products: Product[] = [
     audience: "For ensembles, arrangers and teachers",
     headline: "From faded print to every part on the stand",
     description:
-      "Say what you need and who is playing, in plain English. QuarterTone sends back an engraved score with numbered bars, fitted to the players you have, and a part for each of them.",
+      "Say what you need and who is playing, in plain English. QuarterTone sends back an engraved score, fitted to the players you have, and a part for each of them.",
     points: ["Engraved scores and parts", "Arrangements for the players you have", "Your uploads are never used for training"],
     price: "From $20 a month",
     cta: "Start a score",
-    secondary: { label: "See worked examples", href: "https://quartertone.ai/examples" },
+    secondary: { label: "See examples", href: "https://quartertone.ai/examples" },
     image: {
       src: "/products/quartertone.webp",
       width: 1280,
       height: 800,
       alt: "QuarterTone's home page, with an old printed score beside the newly engraved score and an oboe part",
     },
+    look: { panel: "#a8391f", button: "#fff1dc", buttonText: "#5c1c0d" },
   },
 ];
 

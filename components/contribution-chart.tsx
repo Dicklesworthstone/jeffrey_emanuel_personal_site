@@ -49,10 +49,10 @@ export default function ContributionChart({ start, total, daily }: ContributionC
     <figure>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[0.9375rem]">
         <span className="text-slate-300">
-          <strong className="font-semibold tabular-nums text-slate-100">{total.toLocaleString("en-US")}</strong>{" "}
+          <strong className="font-semibold text-slate-100">{total.toLocaleString("en-US")}</strong>{" "}
           GitHub contributions in the past year
         </span>
-        <span className="tabular-nums text-slate-400">
+        <span className="text-slate-400">
           {day === null && "Busiest day: "}
           {shownDate}, <span className="font-semibold text-slate-200">{shownValue}</span>
         </span>
@@ -60,7 +60,7 @@ export default function ContributionChart({ start, total, daily }: ContributionC
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
         <div
-          className="relative h-32 border-b border-slate-700 sm:h-40 lg:h-44"
+          className="relative h-40 border-b border-slate-700 sm:h-56 lg:h-72"
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse") return;
             const box = event.currentTarget.getBoundingClientRect();
@@ -88,7 +88,13 @@ export default function ContributionChart({ start, total, daily }: ContributionC
             aria-hidden="true"
             focusable="false"
           >
-            <path d={bars} className="fill-brand" />
+            {/* The year in the site's spectrum, oldest day to newest. */}
+            <linearGradient id="contribution-year" gradientUnits="userSpaceOnUse" x1={0} x2={count} y1={0} y2={0}>
+              {[1, 2, 3, 4, 5, 6].map((stop) => (
+                <stop key={stop} offset={(stop - 1) / 5} style={{ stopColor: `var(--spectrum-${stop})` }} />
+              ))}
+            </linearGradient>
+            <path d={bars} fill="url(#contribution-year)" />
           </svg>
 
           <span

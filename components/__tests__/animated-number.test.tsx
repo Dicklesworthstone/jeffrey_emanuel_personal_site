@@ -103,12 +103,6 @@ describe("AnimatedNumber", () => {
       });
       expect(screen.getByText("3.14", { selector: '[aria-hidden="true"]' })).toBeInTheDocument();
     });
-
-    it("uses tabular-nums for consistent digit width", () => {
-      render(<AnimatedNumber value={42} />);
-      const display = screen.getByText("42", { selector: '[aria-hidden="true"]' }).closest(".tabular-nums");
-      expect(display).not.toBeNull();
-    });
   });
 
   describe("visibility", () => {

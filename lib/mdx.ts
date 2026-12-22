@@ -95,6 +95,17 @@ export function isDraftPost(post: { draft?: unknown } | null | undefined): boole
   return isDraftPostValue(post?.draft);
 }
 
+/** Markdown files whose essay is now served under a different slug. */
+const MOVED_WRITING_SLUGS: Record<string, string> = {
+  barra_factor_model_article: "barra-factor-model",
+};
+
+/** The slug an essay is served at, given its file name or an old URL's slug. */
+export function canonicalWritingSlug(slug: string): string {
+  const normalized = slug.trim().replace(/\.md$/i, "");
+  return MOVED_WRITING_SLUGS[normalized] ?? normalized;
+}
+
 export function getPostSlugs() {
   if (!postsDirectory || !fs.existsSync(postsDirectory)) {
     return [];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import TableOfContents from "@/components/table-of-contents";
 import { WillsEstateArticle } from "@/components/wills-estate-article";
 import { writingHighlights } from "@/lib/content";
@@ -53,12 +54,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: ARTICLE_CANONICAL,
   },
-  // Override the file-convention opengraph-image / twitter-image routes
-  // with pre-rendered static JPEGs under /public/og. The dynamic routes
-  // are ~700KB PNGs rendered in ~4-5s; X's Twitterbot times out on those
-  // and silently drops the card. Static ~100KB JPEGs served from the CDN
-  // are fetched in milliseconds. Regenerate with `bun run prerender:og`
-  // after editing the dynamic route's JSX.
+  // Point at the ~100KB JPEGs under /public/og instead of the ~700KB PNGs that
+  // opengraph-image / twitter-image produce for a card with an illustration.
+  // Regenerate with `bun run prerender:og` after changing the card.
   openGraph: {
     title: `${ARTICLE_TITLE} | Jeffrey Emanuel`,
     description: ARTICLE_DESCRIPTION,
@@ -82,7 +80,7 @@ export const metadata: Metadata = {
       {
         url: "/og/wills-and-estate-planning-twitter.jpg",
         width: 1200,
-        height: 600,
+        height: 630,
         alt: OG_IMAGE_ALT,
       },
     ],
@@ -136,6 +134,7 @@ export default function WillsEstatePlanningPage() {
       </div>
       <TableOfContents headings={ARTICLE_TOC_HEADINGS} />
       <WillsEstateArticle />
+      <ArticleOffer slug="wills-and-estate-planning" />
     </>
   );
 }

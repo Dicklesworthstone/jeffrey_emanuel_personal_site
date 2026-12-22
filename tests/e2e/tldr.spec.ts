@@ -50,11 +50,11 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
     const toolsStat = page
       .getByText("Ecosystem Tools", { exact: true })
       .locator("xpath=..");
-    await expect(toolsStat.locator(".tabular-nums")).toHaveText("14"); // Tools count
+    await expect(toolsStat.locator("dd")).toHaveText("14"); // Tools count
     console.log("[E2E] Tools count (14) visible");
 
     // Stars count - check that the stats section has numeric values
-    const statsContainer = page.locator("#tldr-hero dd.tabular-nums").filter({
+    const statsContainer = page.locator("#tldr-hero dd").filter({
       hasText: /^\d/  // Starts with a digit (stat values like "13", "3,600+", "5")
     });
     const statsCount = await statsContainer.count();
@@ -109,7 +109,8 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
     console.log("[E2E] Supporting tools section test passed");
   });
 
-  test("should display full tool card content by default", async ({ page }) => {
+  test("should display full tool card content by default", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Phones open the details in a sheet, which tldr-bottom-sheet.spec.ts covers");
     console.log("[E2E] Testing that all tool content is visible by default");
 
     // All cards should show "Why It's Useful" section without needing to expand
@@ -265,10 +266,10 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
 
     // All cards should display full content by default (no expand/collapse)
     // Check that multiple "Why It's Useful" sections are visible
+    // (count() does not wait, and the page streams in behind its loading state)
     const whyUsefulSections = page.getByText(/why it's useful/i);
-    const count = await whyUsefulSections.count();
-    console.log(`[E2E] Found ${count} fully visible tool sections`);
-    expect(count).toBeGreaterThan(1);
+    await expect(whyUsefulSections.nth(1)).toBeAttached();
+    console.log(`[E2E] Found ${await whyUsefulSections.count()} fully visible tool sections`);
 
     // Check that synergies sections are visible (these were in expanded content)
     console.log("[E2E] Checking for Synergies sections");
@@ -331,10 +332,9 @@ test.describe("TLDR Page - Navigation", () => {
     // boundingBox() is relative to the viewport, so compare document positions
     // (viewport y + scrollY). Comparing raw viewport y measured the scroll
     // offset itself, which is why this once needed a 1000px "tolerance".
+    // Both numbers come from one evaluate: Safari may still be gliding.
     const documentY = async () => {
-      const box = await firstCard.boundingBox();
-      const scrollY = await page.evaluate(() => window.scrollY);
-      return box ? box.y + scrollY : null;
+      return firstCard.evaluate((card) => card.getBoundingClientRect().top + window.scrollY);
     };
 
     const yBefore = await documentY();

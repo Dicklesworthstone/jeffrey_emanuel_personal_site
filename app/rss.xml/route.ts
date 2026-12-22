@@ -1,12 +1,8 @@
 import { Feed } from "feed";
 import { writingHighlights, siteConfig } from "@/lib/content";
-import { getPublishedPosts } from "@/lib/mdx";
+import { canonicalWritingSlug, getPublishedPosts } from "@/lib/mdx";
 
 const DEFAULT_SITE_ORIGIN = "https://jeffreyemanuel.com";
-
-const WRITING_SLUG_ALIASES: Record<string, string> = {
-  barra_factor_model_article: "barra-factor-model",
-};
 
 function getSiteOrigin(): string {
   const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -21,17 +17,6 @@ function getSiteOrigin(): string {
 
 function toAbsoluteUrl(pathname: string, origin: string): string {
   return new URL(pathname, `${origin}/`).toString();
-}
-
-function normalizeWritingSlug(slug: string): string {
-  const normalizedSlug = slug.trim().replace(/\.md$/i, "");
-  return WRITING_SLUG_ALIASES[normalizedSlug] ?? normalizedSlug;
-}
-
-function normalizeWritingPath(pathname: string): string {
-  if (!pathname.startsWith("/writing/")) return pathname;
-  const slug = pathname.slice("/writing/".length);
-  return `/writing/${normalizeWritingSlug(slug)}`;
 }
 
 /** Parse a date; returns null (item is skipped) instead of inventing an epoch date. */
@@ -174,8 +159,7 @@ export async function GET() {
       console.warn(`[rss] skipping ${post.slug}: missing or invalid date`);
       return;
     }
-    const path = normalizeWritingPath(`/writing/${String(post.slug)}`);
-    const link = toAbsoluteUrl(path, origin);
+    const link = toAbsoluteUrl(`/writing/${canonicalWritingSlug(post.slug)}`, origin);
     const excerpt = String(post.excerpt || "");
     const body = markdownToFeedHtml(post.content || "");
     upsertItem({
@@ -216,8 +200,7 @@ export async function GET() {
     }
 
     if (item.href.startsWith("/writing/")) {
-      const path = normalizeWritingPath(item.href);
-      const link = toAbsoluteUrl(path, origin);
+      const link = toAbsoluteUrl(item.href, origin);
       upsertItem({
         title: item.title,
         id: link,

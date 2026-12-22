@@ -5,9 +5,10 @@ import { defineConfig, devices } from "@playwright/test";
  * @see https://playwright.dev/docs/test-configuration
  */
 
-// Check if WebKit dependencies are available
-// WebKit requires system libraries that may not be installed
-const SKIP_WEBKIT = process.env.SKIP_WEBKIT === "true" || process.env.CI !== "true";
+// Safari's engine, on by default: it is what iPhone visitors get. Install it
+// with `bunx playwright install webkit`, or set SKIP_WEBKIT=true on a machine
+// that lacks its system libraries.
+const SKIP_WEBKIT = process.env.SKIP_WEBKIT === "true";
 
 // The browser projects below (the pre-push gate runs --project=chromium) skip
 // two kinds of spec that do not test the local change:

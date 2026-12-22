@@ -12,7 +12,7 @@
     "dev": "next dev",
     "build": "rm -rf .next && next build",
     "build:with-stats": "bun run update-stats && rm -rf .next && next build",
-    "update-stats": "bun run scripts/update-stats.ts",
+    "update-stats": "bun run scripts/update-stats.ts && bun run fetch-tldr-stars",
     "fetch-tldr-stars": "bun run scripts/fetch-tldr-stars.ts",
     "prerender:og": "bun run scripts/prerender-og.ts",
     "start": "next start",

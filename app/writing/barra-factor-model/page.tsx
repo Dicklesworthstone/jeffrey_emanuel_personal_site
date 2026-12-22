@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import { BarraArticle } from "@/components/barra-article";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function BarraFactorModelPage() {
     <>
       <JsonLd data={articleSchema} />
       <BarraArticle />
+      <ArticleOffer slug="barra-factor-model" />
     </>
   );
 }

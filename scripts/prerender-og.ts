@@ -1,17 +1,12 @@
 /**
- * Pre-render the bespoke illustration-based OG/Twitter share images to
- * static JPEG files under public/og/.
+ * Convert three share cards to JPEG files under public/og/.
  *
- * Why: the three illustration-heavy cards (wills-and-estate-planning,
- * overprompting, slack-mattermost-migration) produce ~700KB PNGs with
- * ~4-5s cold render times via next/og. X's Twitterbot times out on
- * fetches that size/slow and silently drops the card (iMessage and
- * Telegram wait longer, so they still render). Serving the same cards
- * as pre-built ~150KB JPEGs from /public eliminates both the size and
- * the cold-start entirely. The dynamic routes stay in place for easy
- * iteration.
+ * Why: next/og only writes PNG, and a PNG of a card with an illustration
+ * (wills-and-estate-planning, slack-mattermost-migration) is ~700KB, which
+ * some chat apps won't show. As JPEG it is ~100KB. overprompting is here
+ * because links shared before the redesign point at its JPEG.
  *
- * Run: bun run prerender:og
+ * Run: bun run build && bun run prerender:og
  *
  * What it does:
  *   1. Starts `bun run start` on PORT (default 3458).
@@ -21,7 +16,7 @@
  *      writes public/og/<slug>-<variant>.jpg.
  *   4. Kills the server.
  *
- * Commit the resulting public/og/*.jpg along with any dynamic-route edits.
+ * Commit the resulting public/og/*.jpg along with any change to the cards.
  * Article page.tsx metadata points openGraph.images / twitter.images at
  * these static files, overriding the file-convention auto-wiring.
  */
@@ -46,10 +41,8 @@ const HOST = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = join(process.cwd(), "public", "og");
 const JPEG_QUALITY = Number(process.env.PRERENDER_JPEG_QUALITY ?? 85);
 const READY_TIMEOUT_MS = 60_000;
-// Cold Satori renders for the illustration-heavy cards can take 30s+ on
-// the very first hit (route compile + asset fetch + rasterize). Keep the
-// budget generous; this script only runs on demand.
-const FETCH_TIMEOUT_MS = 120_000;
+// The build already rendered these, so the server only reads a file.
+const FETCH_TIMEOUT_MS = 30_000;
 const FETCH_RETRIES = 2;
 
 function fatal(msg: string): never {

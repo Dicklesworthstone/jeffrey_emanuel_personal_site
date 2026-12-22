@@ -12,8 +12,8 @@ import { waitForHydration } from "./support/page-ready";
  * rendered surface colours.
  */
 
-const DARK_CANVAS = "rgb(10, 15, 13)";
-const LIGHT_CANVAS = "rgb(244, 248, 246)";
+const DARK_CANVAS = "rgb(10, 10, 13)";
+const LIGHT_CANVAS = "rgb(247, 247, 249)";
 
 async function readTheme(page: Page) {
   return page.evaluate(() => ({
@@ -38,7 +38,7 @@ test.describe("theme", () => {
     expect(theme.html).toContain("dark");
     expect(theme.html).not.toContain("light");
     expect(theme.bodyBg).toBe(DARK_CANVAS);
-    expect(theme.themeColor).toBe("#0a0f0d");
+    expect(theme.themeColor).toBe("#0a0a0d");
     expect(theme.stored).toBeNull();
   });
 
@@ -50,7 +50,7 @@ test.describe("theme", () => {
     expect(theme.html).toContain("light");
     expect(theme.html).not.toContain("dark");
     expect(theme.bodyBg).toBe(LIGHT_CANVAS);
-    expect(theme.themeColor).toBe("#f4f8f6");
+    expect(theme.themeColor).toBe("#f7f7f9");
   });
 
   test("the header toggle flips the theme, persists it, and survives reload", async ({ page }) => {

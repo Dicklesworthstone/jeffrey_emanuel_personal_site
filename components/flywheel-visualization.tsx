@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { flywheelDescription, flywheelTools, type FlywheelTool } from "@/lib/content";
 import { formatStarCountFull } from "@/lib/format-stars";
 import tldrToolStars from "@/lib/data/tldr-tool-stars.json";
-import { cn } from "@/lib/utils";
+import { cn, spectrumHue } from "@/lib/utils";
 
 // Star total from the same snapshot /tldr uses, so the two pages cannot drift.
 // Only numeric entries are tool stars; the file also carries a `fetchedAt` string.
@@ -31,6 +31,8 @@ const positions = new Map(
     return [tool.id, { x: at(Math.cos(angle)), y: at(Math.sin(angle)) }];
   })
 );
+
+const hues = new Map(flywheelTools.map((tool, index) => [tool.id, spectrumHue(index, flywheelTools.length)]));
 
 /** Each pair of connected tools once, whichever side declares the connection. */
 const connections = [
@@ -154,12 +156,9 @@ export default function FlywheelVisualization() {
                   d={path}
                   fill="none"
                   vectorEffect="non-scaling-stroke"
-                  strokeWidth={lit ? 2 : 1}
-                  className={cn(
-                    "transition-[stroke,opacity] duration-150",
-                    lit ? "stroke-brand" : "stroke-slate-600",
-                    activeId && !lit && "opacity-40"
-                  )}
+                  strokeWidth={lit ? 2.5 : 1.5}
+                  style={{ stroke: hues.get(lit && activeId ? activeId : from) }}
+                  className={cn("transition-opacity duration-150", lit || (activeId ? "opacity-15" : "opacity-60"))}
                 />
               );
             })}
@@ -178,16 +177,22 @@ export default function FlywheelVisualization() {
                 onClick={() => setSelectedId((current) => (current === tool.id ? null : tool.id))}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setHoveredId(tool.id)}
                 onPointerLeave={() => setHoveredId(null)}
-                style={{ left: `${positions.get(tool.id)?.x}%`, top: `${positions.get(tool.id)?.y}%` }}
+                style={
+                  {
+                    left: `${positions.get(tool.id)?.x}%`,
+                    top: `${positions.get(tool.id)?.y}%`,
+                    "--hue": hues.get(tool.id),
+                  } as CSSProperties
+                }
                 className={cn(
-                  "absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-slate-950 text-xs font-semibold transition-colors duration-150 sm:h-12 sm:w-16 sm:text-sm",
+                  "absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 text-xs font-bold transition-colors duration-150 sm:h-12 sm:w-16 sm:text-sm",
+                  activeId && !isActive && !isLinked
+                    ? "border-slate-700 bg-slate-950 text-slate-500"
+                    : "border-(--hue) text-white",
+                  // The hue tints the canvas rather than filling the node, so the label keeps its contrast in both themes.
                   isActive
-                    ? "border-brand text-brand"
-                    : isLinked
-                      ? "border-slate-400 text-white"
-                      : activeId
-                        ? "border-slate-700 text-slate-500"
-                        : "border-slate-600 text-slate-200"
+                    ? "bg-[color-mix(in_oklab,var(--hue)_30%,var(--site-bg-canvas))]"
+                    : "bg-slate-950"
                 )}
               >
                 {tool.shortName}
@@ -204,8 +209,7 @@ export default function FlywheelVisualization() {
           <>
             <p className="text-pretty-pro leading-relaxed text-slate-300">{flywheelDescription.description}</p>
             <p className="mt-4 font-semibold text-slate-100">
-              {flywheelTools.length} tools, <span className="tabular-nums">{formatStarCountFull(TOTAL_STARS)}</span>{" "}
-              stars across the tools
+              {flywheelTools.length} tools, {formatStarCountFull(TOTAL_STARS)} stars across the tools
             </p>
             <p className="mt-1 text-slate-400">Click a tool to explore its connections</p>
           </>

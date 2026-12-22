@@ -114,7 +114,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
   });
 
   const openExternal = useCallback((url: string) => {
-    const newWindow = window.open(url, "_blank", "noopener,noreferrer");
+    const newWindow = window.open(url, "_blank", "noopener");
     if (newWindow) {
       newWindow.opener = null;
     }

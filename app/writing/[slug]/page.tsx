@@ -8,9 +8,10 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
-import { getAllPostsMeta, getPostBySlug, isDraftPost } from "@/lib/mdx";
+import { canonicalWritingSlug, getAllPostsMeta, getPostBySlug, isDraftPost } from "@/lib/mdx";
 import { MarkdownCodeBlock } from "@/components/markdown-renderer";
 import ErrorBoundary from "@/components/error-boundary";
+import ArticleOffer from "@/components/article-offer";
 import ArticleProgress from "@/components/article-progress";
 import TableOfContents from "@/components/table-of-contents";
 import { calculateReadingTime } from "@/lib/reading-time";
@@ -20,10 +21,6 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
-
-const WRITING_ROUTE_REDIRECTS: Record<string, string> = {
-  barra_factor_model_article: "barra-factor-model",
-};
 
 const STATIC_WRITING_ROUTE_SLUGS = new Set([
   "bakery_algorithm",
@@ -39,11 +36,6 @@ const SITE_HOSTNAMES = new Set(["jeffreyemanuel.com", "www.jeffreyemanuel.com"])
 
 function normalizeIncomingSlug(slug: string): string {
   return slug.trim().replace(/\.md$/i, "");
-}
-
-function getCanonicalWritingSlug(slug: string): string {
-  const normalized = normalizeIncomingSlug(slug);
-  return WRITING_ROUTE_REDIRECTS[normalized] ?? normalized;
 }
 
 /** Flatten a React node tree (as produced by react-markdown) to its text. */
@@ -188,7 +180,7 @@ export async function generateStaticParams() {
   const posts = getAllPostsMeta();
   return posts.flatMap((post) => {
     const slug = String(post.slug);
-    if (STATIC_WRITING_ROUTE_SLUGS.has(getCanonicalWritingSlug(slug))) {
+    if (STATIC_WRITING_ROUTE_SLUGS.has(canonicalWritingSlug(slug))) {
       return [];
     }
     return [{ slug }];
@@ -197,7 +189,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const canonicalSlug = getCanonicalWritingSlug(slug);
+  const canonicalSlug = canonicalWritingSlug(slug);
   const contentSlug = normalizeIncomingSlug(slug);
   try {
     const post = getPostBySlug(contentSlug);
@@ -221,7 +213,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
   const { slug: requestedSlug } = await params;
-  const canonicalSlug = getCanonicalWritingSlug(requestedSlug);
+  const canonicalSlug = canonicalWritingSlug(requestedSlug);
   const contentSlug = normalizeIncomingSlug(requestedSlug);
 
   if (canonicalSlug !== requestedSlug) {
@@ -291,8 +283,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             <header className="mb-12 border-b border-slate-700 pb-8">
               <h1
-                className="text-balance-pro font-display font-semibold leading-[1.08] tracking-tight text-slate-100"
-                style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
+                className="text-balance-pro font-display font-extrabold leading-[1.03] tracking-[-0.035em] text-slate-100"
+                style={{ fontSize: "clamp(2.5rem, 5.6vw, 4.25rem)" }}
               >
                 {post.title}
               </h1>
@@ -303,7 +295,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 </p>
               )}
 
-              <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] tabular-nums text-slate-400">
+              <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-slate-400">
                 <span className="font-semibold text-slate-200">Jeffrey Emanuel</span>
                 {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
                 {post.category && <span>{post.category}</span>}
@@ -312,15 +304,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             </header>
 
             <ArticleBody content={post.content} />
-
-            <div className="mt-12 border-t border-slate-700 pt-8">
-              <Link href="/writing" className="btn-secondary">
-                Read more articles
-              </Link>
-            </div>
           </div>
         </div>
       </article>
+      <ArticleOffer slug={canonicalSlug} />
     </>
   );
 }

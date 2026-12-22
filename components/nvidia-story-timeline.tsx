@@ -23,7 +23,7 @@ export function NvidiaStoryTimeline() {
             key={event.id}
             className="grid gap-x-8 gap-y-1 border-t border-slate-700 py-5 sm:grid-cols-[11rem_minmax(0,1fr)]"
           >
-            <p className="text-[0.9375rem] tabular-nums text-slate-400 sm:pt-0.5">
+            <p className="text-[0.9375rem] text-slate-400 sm:pt-0.5">
               <time dateTime={event.date}>{event.displayDate}</time>
             </p>
             <div>

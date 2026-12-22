@@ -680,7 +680,7 @@ export function WillsEstateArticle() {
             <a
               href="https://jeffreys-skills.md/"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="text-cyan-400 underline underline-offset-2"
             >
               jeffreys-skills.md
@@ -704,6 +704,19 @@ export function WillsEstateArticle() {
             custom-tailored to their specific situation, along with the
             polished package an estate-planning attorney actually wants to
             receive if they choose to engage one.
+          </p>
+
+          <p className="mt-6 text-[13px] md:text-sm text-slate-400">
+            <strong>Not legal advice.</strong> The skill is software, not a
+            law firm, and neither it nor this article creates an
+            attorney-client relationship.{" "}
+            <a
+              href="#faq"
+              onClick={(event) => handleTocJump(event, "faq")}
+              className="text-cyan-400 underline underline-offset-2"
+            >
+              What that means in practice
+            </a>
           </p>
         </EC>
       </section>
@@ -1041,7 +1054,7 @@ export function WillsEstateArticle() {
                   href={JSM_HOME_HREF}
                   className="text-cyan-400 underline underline-offset-2"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                 >
                   jeffreys-skills.md
                 </a>{" "}
@@ -1060,7 +1073,7 @@ export function WillsEstateArticle() {
                   href={SKILL_PAGE_HREF}
                   className="text-cyan-400 underline underline-offset-2"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                 >
                   wills-and-estate-planning skill
                 </a>{" "}
@@ -1093,6 +1106,29 @@ export function WillsEstateArticle() {
               not give them a reusable installer.
             </p>
           </div>
+
+          <p className="mt-6">
+            <strong>If the install stalls</strong>, it is almost always one
+            of these:
+          </p>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
+            <li>
+              The code expired before you pasted it. Go back to the skill
+              page and click <strong>Regenerate install prompt</strong>.
+            </li>
+            <li>
+              The agent is waiting on you. Look for a request to approve the
+              download, and approve it.
+            </li>
+            <li>
+              The skill does not show up afterward. Quit the desktop app
+              completely and open it again.
+            </li>
+            <li>
+              Still stuck? The same install card has an{" "}
+              <strong>Advanced: download ZIP manually</strong> option.
+            </li>
+          </ul>
 
           <p className="mt-6 text-[13px] md:text-sm text-slate-400">
             <strong>Comfortable in a terminal?</strong> You can install via

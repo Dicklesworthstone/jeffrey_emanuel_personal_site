@@ -177,7 +177,7 @@ The interactive articles use Three.js + React Three Fiber (the homepage no longe
 
 ### Visual System
 
-`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: serif headings, hairline rules instead of cards, one `brand` accent, no glows or gradients, and one filled `btn-primary` per section for the action that earns money.
+`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: the homepage shows the full range of the work, never one niche; the colour comes from real pictures of it on near-black or near-white; heavy Mona Sans headings; one orange `brand` for anything you can act on; and one filled `btn-primary` per section for the action that earns money.
 
 ### Content Management
 
@@ -549,9 +549,9 @@ The flywheel tools are defined in `lib/content.ts` under `flywheelTools`. Edit t
 
 ## Environment Variables
 
-This project has minimal env vars. If any are needed, they go in `.env.local` (never committed).
+This project has minimal env vars, all optional and all described in `.env.example`. Local values go in `.env.local` (never committed).
 
-Currently the site is mostly static with no external API dependencies for core functionality.
+The site is mostly static. `RESEND_API_KEY` and `INQUIRY_FROM_EMAIL` let the consulting form send email (`app/api/consulting/route.ts`); without them it falls back to the visitor's mail app.
 
 ---
 

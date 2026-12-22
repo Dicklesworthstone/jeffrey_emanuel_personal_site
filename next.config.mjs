@@ -15,9 +15,14 @@ const nextConfig = {
   images: {
     // The OG-preview proxy is same-origin but carries a `?url=` query, which
     // next/image refuses unless the local path is explicitly allowed.
-    // Listing any pattern closes every other local path, so the product
-    // screenshots (string `src`s in lib/site-config.ts) need one too.
-    localPatterns: [{ pathname: "/api/og-image" }, { pathname: "/products/**", search: "" }],
+    // Listing any pattern closes every other local path, so the pictures with
+    // string `src`s (products in lib/site-config.ts, sites and films in
+    // lib/content.ts) need one too.
+    localPatterns: [
+      { pathname: "/api/og-image" },
+      { pathname: "/products/**", search: "" },
+      { pathname: "/sites/**", search: "" },
+    ],
     remotePatterns: [
       {
         protocol: "https",

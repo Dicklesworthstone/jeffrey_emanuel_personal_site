@@ -121,7 +121,7 @@ function FooterCTA({ id }: { id?: string }) {
       </p>
       <p className="mt-2 text-slate-400">
         Or visit{" "}
-        <a href="https://agent-flywheel.com" target="_blank" rel="noopener noreferrer" className="link-brand">
+        <a href="https://agent-flywheel.com" target="_blank" rel="noopener" className="link-brand">
           agent-flywheel.com
         </a>{" "}
         for the step-by-step wizard.

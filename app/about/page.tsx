@@ -15,14 +15,14 @@ export default function AboutPage() {
         kicker="A decade underwriting businesses, now building the tools that let AI coding agents work together at scale."
         headingLevel={1}
       >
-        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_28rem]">
           <figure className="lg:order-2 lg:sticky lg:top-28 lg:self-start">
             <Image
               src={headshot}
               alt={`Portrait of ${siteConfig.name}`}
               preload
-              sizes="(min-width: 1024px) 320px, (min-width: 640px) 288px, 100vw"
-              className="aspect-[5/4] w-full rounded-lg object-cover object-[50%_18%] sm:aspect-[4/5] sm:max-w-72 lg:max-w-none"
+              sizes="(min-width: 1024px) 448px, (min-width: 640px) 384px, 100vw"
+              className="aspect-[5/4] w-full rounded-3xl object-cover object-[50%_18%] sm:aspect-[4/5] sm:max-w-96 lg:max-w-none"
             />
           </figure>
 

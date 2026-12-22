@@ -93,7 +93,8 @@ export function AnimatedNumber({
   return (
     <span className={className}>
       <span className="sr-only">{prefix}{srValue}{suffix}</span>
-      <span className="tabular-nums" aria-hidden="true">
+      {/* Not tabular-nums: Mona Sans slashes its tabular zeros. The caller reserves the settled width. */}
+      <span aria-hidden="true">
         {prefix}{displayNumber}{suffix}
       </span>
     </span>

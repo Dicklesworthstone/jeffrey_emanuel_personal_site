@@ -32,10 +32,13 @@ export function TldrHero({ className, id }: TldrHeroProps) {
         <Eyebrow>{hero.eyebrow ?? "Open Source Ecosystem"}</Eyebrow>
       </p>
       <h1
-        className="text-balance-pro font-display font-semibold leading-[1.06] tracking-tight text-slate-100"
-        style={{ fontSize: "clamp(2.5rem, 5.5vw, 4.25rem)" }}
+        className="text-balance-pro font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-100"
+        style={{ fontSize: "clamp(2.75rem, 6.2vw, 5.25rem)" }}
       >
-        {hero.title} <span className="block text-slate-500">{hero.subtitle}</span>
+        {hero.title}{" "}
+        <span className="block">
+          <span className="text-spectrum">{hero.subtitle}</span>
+        </span>
       </h1>
       <p className="text-pretty-pro mt-6 max-w-2xl text-lg leading-relaxed text-slate-400 md:text-xl">
         {hero.description}
@@ -50,7 +53,7 @@ export function TldrHero({ className, id }: TldrHeroProps) {
       </div>
 
       <StatsGrid
-        className="mt-12 md:mt-16"
+        className="mt-12 grid-cols-2 sm:grid-cols-3 md:mt-16"
         stats={hero.stats.map((stat) => ({
           ...stat,
           asOf: stat.label === "GitHub Stars" && STARS_AS_OF ? `as of ${STARS_AS_OF}` : undefined,

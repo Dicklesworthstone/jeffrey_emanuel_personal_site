@@ -14,7 +14,8 @@
 import { endorsements, featuredSites, liveDemos } from "../lib/content";
 
 const TIMEOUT_MS = Number(process.env.LINK_CHECK_TIMEOUT_MS) || 10_000;
-const USER_AGENT = "OpenAI File Downloader, XaiImageApiFetch/1.0";
+const USER_AGENT =
+  "jeffrey_emanuel_personal_site-link-check (+https://github.com/Dicklesworthstone/jeffrey_emanuel_personal_site)";
 
 /**
  * Hosts that answer automated requests with 403 regardless of whether the

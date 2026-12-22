@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import { RaptorQArticle } from "@/components/raptorq-article";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function RaptorQPage() {
     <>
       <JsonLd data={articleSchema} />
       <RaptorQArticle />
+      <ArticleOffer slug="raptorq" />
     </>
   );
 }

@@ -3,11 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
-import { Libre_Franklin, Source_Serif_4 } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 
-const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin" });
-const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"] });
+const monaSans = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", axes: ["wdth"] });
 
 export default function GlobalError({
   error,
@@ -22,7 +21,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en" className={`${franklin.variable} ${sourceSerif.variable} h-full bg-slate-950 text-slate-100`}>
+    <html lang="en" className={`${monaSans.variable} h-full bg-slate-950 text-slate-100`}>
       <body className="flex h-full flex-col items-center justify-center font-sans antialiased">
         <div className="mx-auto w-full max-w-md px-4">
           <h1 className="font-display text-4xl font-semibold tracking-tight text-slate-100">

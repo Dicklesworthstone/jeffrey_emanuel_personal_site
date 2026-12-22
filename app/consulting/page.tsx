@@ -1,8 +1,10 @@
+import Image from "next/image";
 import ConsultingIntakeForm from "@/components/consulting-intake-form";
 import CopyButton from "@/components/copy-button";
 import SectionShell from "@/components/section-shell";
 import { consultingOfferings, endorsements } from "@/lib/content";
 import { siteConfig } from "@/lib/site-config";
+import headshot from "@/public/jeff_emanuel_headshot.webp";
 
 const PROCESS = [
   {
@@ -48,45 +50,55 @@ export default function ConsultingPage() {
           </div>
         }
       >
-        <div className="border-t border-slate-700 py-5">
-          <h2 className="text-[0.9375rem] text-slate-400">A decade on the buy side</h2>
-          <p className="text-balance-pro mt-1.5 text-lg font-semibold leading-snug text-slate-100">
-            {FUNDS.join(", ")} and three other funds
-          </p>
+        <div className="light band-hot rounded-3xl p-6 sm:p-8">
+          {quote && (
+            <figure>
+              <blockquote className="text-pretty-pro font-display text-2xl font-bold leading-[1.2] tracking-[-0.02em]">
+                <p>&ldquo;{quote.quote}&rdquo;</p>
+              </blockquote>
+              <figcaption className="mt-4 text-[0.9375rem] font-semibold">
+                <a
+                  href={quote.source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-current/40 underline-offset-4 hover:decoration-current"
+                >
+                  {quote.author.name}, on my Nvidia essay
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </figcaption>
+            </figure>
+          )}
+          <div className="mt-8 border-t-2 border-brand pt-5">
+            <h2 className="text-[0.9375rem]">A decade on the buy side</h2>
+            <p className="text-balance-pro mt-1 text-lg font-bold leading-snug">
+              {FUNDS.join(", ")} and three other funds
+            </p>
+          </div>
         </div>
-        {quote && (
-          <figure className="border-y border-slate-700 py-5">
-            <blockquote className="text-pretty-pro font-display text-xl leading-snug text-slate-100">
-              <p>&ldquo;{quote.quote}&rdquo;</p>
-            </blockquote>
-            <figcaption className="mt-3 text-[0.9375rem] text-slate-400">
-              <a
-                href={quote.source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline decoration-slate-600 underline-offset-4 hover:text-white hover:decoration-current"
-              >
-                {quote.author.name}, on my Nvidia essay
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </figcaption>
-          </figure>
-        )}
       </SectionShell>
 
-      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-5 px-4 text-lg leading-relaxed text-slate-300 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <p className="text-pretty-pro">
-          Most AI conversations aimed at investors are either thinly disguised
-          vendor pitches or abstract futurism. Useful work lives in the space
-          between: understanding what models can do today, what is plausible in
-          the next few years, and how that maps to positions, risk, and
-          portfolio company strategy.
-        </p>
-        <p className="text-pretty-pro">
-          I have sat on your side of the table. I know what it feels like when
-          there are too many names, not enough time, and an IC that needs crisp
-          answers by Friday. My consulting work is built around that reality.
-        </p>
+      <div className="mx-auto grid max-w-7xl items-center gap-x-16 gap-y-8 px-4 py-8 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
+        <Image
+          src={headshot}
+          alt={`${siteConfig.name} in a grey jacket`}
+          sizes="(min-width: 1280px) 500px, (min-width: 768px) 40vw, 100vw"
+          className="aspect-[5/4] w-full rounded-3xl object-cover object-[50%_18%] md:aspect-square"
+        />
+        <div className="space-y-5 text-lg leading-relaxed text-slate-300 lg:text-xl lg:leading-relaxed">
+          <p className="text-pretty-pro">
+            Most AI conversations aimed at investors are either thinly disguised
+            vendor pitches or abstract futurism. Useful work lives in the space
+            between: understanding what models can do today, what is plausible in
+            the next few years, and how that maps to positions, risk, and
+            portfolio company strategy.
+          </p>
+          <p className="text-pretty-pro">
+            I have sat on your side of the table. I know what it feels like when
+            there are too many names, not enough time, and an IC that needs crisp
+            answers by Friday. My consulting work is built around that reality.
+          </p>
+        </div>
       </div>
 
       <SectionShell id="consulting-modules" title="How I typically help funds">
@@ -97,7 +109,7 @@ export default function ConsultingPage() {
               className="grid gap-x-16 gap-y-4 border-t border-slate-700 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
             >
               <div>
-                <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100">
+                <h3 className="font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-slate-100">
                   {offering.title}
                 </h3>
                 <p className="text-pretty-pro mt-2 leading-relaxed text-slate-400">{offering.summary}</p>
@@ -116,16 +128,17 @@ export default function ConsultingPage() {
       </SectionShell>
 
       <SectionShell id="consulting-process" title="What an engagement looks like">
-        <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
           {PROCESS.map((step, index) => (
-            <li
-              key={step.title}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)] border-t border-slate-700 py-5 sm:block"
-            >
-              <span className="font-display text-lg font-semibold tabular-nums text-brand" aria-hidden="true">
+            <li key={step.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] sm:block">
+              <span
+                className="row-span-2 font-display text-6xl font-extrabold leading-[0.85] tracking-[-0.04em] sm:text-8xl"
+                style={{ color: `var(--spectrum-${index + 1})` }}
+                aria-hidden="true"
+              >
                 {index + 1}
               </span>
-              <h3 className="text-lg font-semibold text-slate-100 sm:mt-2">{step.title}</h3>
+              <h3 className="text-xl font-bold leading-tight text-slate-100 sm:mt-5">{step.title}</h3>
               <p className="text-pretty-pro col-start-2 mt-1.5 leading-relaxed text-slate-400">{step.desc}</p>
             </li>
           ))}
@@ -156,7 +169,8 @@ export default function ConsultingPage() {
           </div>
         }
       >
-        <ConsultingIntakeForm />
+        {/* Decided at build time: adding the keys in Vercel takes effect on the next deploy. */}
+        <ConsultingIntakeForm sendsDirectly={Boolean(process.env.RESEND_API_KEY && process.env.INQUIRY_FROM_EMAIL)} />
       </SectionShell>
     </>
   );

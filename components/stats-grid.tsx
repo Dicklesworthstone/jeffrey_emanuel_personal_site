@@ -28,23 +28,21 @@ export function parseStatValue(value: string): {
   return { number: num, prefix: prefix || "", suffix, isAnimatable: true };
 }
 
-/** A ruled row of figures. Server-rendered: the real numbers are in the HTML. */
+/** Figures over their labels; the caller sets the columns. Server-rendered: the real numbers are in the HTML. */
 export default function StatsGrid({ stats, className }: { stats: Stat[]; className?: string }) {
   return (
-    <dl className={cn("grid gap-x-10 sm:grid-cols-3", className)}>
+    <dl className={cn("grid gap-x-8 gap-y-5", className)}>
       {stats.map((stat) => {
         const parsed = parseStatValue(stat.value);
 
         return (
-          <div
-            key={stat.label}
-            className="flex flex-row-reverse items-baseline justify-between gap-4 border-t border-slate-700 py-4 sm:flex-col sm:justify-start sm:gap-1"
-          >
-            <dt className="text-right text-[0.9375rem] text-slate-400 sm:order-2 sm:text-left">
+          <div key={stat.label} className="flex flex-col gap-1">
+            <dt className="order-2 text-[0.9375rem] leading-snug text-slate-400">
               {stat.label}
-              {stat.asOf && <span className="text-slate-500"> ({stat.asOf})</span>}
+              {/* Kept whole, so a narrow column drops the date to its own line instead of splitting it. */}
+              {stat.asOf && <span className="whitespace-nowrap text-slate-500"> ({stat.asOf})</span>}
             </dt>
-            <dd className="font-display text-3xl font-semibold tabular-nums tracking-tight text-slate-100 sm:order-1 sm:text-4xl">
+            <dd className="order-1 font-display text-3xl font-extrabold leading-none tracking-[-0.03em] text-slate-100 sm:text-4xl">
               {parsed.isAnimatable ? (
                 <>
                   {parsed.prefix}
@@ -56,7 +54,7 @@ export default function StatsGrid({ stats, className }: { stats: Stat[]; classNa
               )}
             </dd>
             {stat.helper && (
-              <dd className="hidden text-sm leading-relaxed text-slate-500 lg:order-3 lg:block">{stat.helper}</dd>
+              <dd className="order-3 hidden text-sm leading-relaxed text-slate-500 lg:block">{stat.helper}</dd>
             )}
           </div>
         );

@@ -15,9 +15,12 @@ const COPY_BUTTON = 'button[aria-label="Copy install command"]';
 const COPIED_BUTTON = 'button[aria-label="Copied install command"]';
 
 test.describe("TLDR Page - Copy-to-Clipboard", () => {
-  test.beforeEach(async ({ page, context }) => {
+  test.beforeEach(async ({ page, context, browserName }) => {
     console.log("[E2E:Copy] Granting clipboard permissions");
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    // Safari has no separate write permission: a click is enough.
+    await context.grantPermissions(
+      browserName === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"]
+    );
 
     console.log("[E2E:Copy] Navigating to /tldr");
     await page.goto("/tldr");

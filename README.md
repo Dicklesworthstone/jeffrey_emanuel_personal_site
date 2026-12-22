@@ -58,7 +58,15 @@ cp .env.example .env.local
 
 **Note:** You don't need to wait for your domain transfer to complete. GA will track whatever domain your site runs on (localhost, Vercel preview URLs, or your custom domain once configured).
 
-**Live stats:** `bun run build:with-stats` refreshes the GitHub star/repo counts before building and needs `GITHUB_TOKEN` set. Vercel's build command is plain `bun run build`, which uses the frozen numbers in `lib/content.ts` (labelled "as of" on the homepage). To get live stats at build time, add `GITHUB_TOKEN` in Vercel Project Settings > Environment Variables and switch the Vercel build command to `bun run build:with-stats`.
+**Consulting inquiries:** with `RESEND_API_KEY` and `INQUIRY_FROM_EMAIL` set (see `.env.example`), the form on `/consulting` sends the inquiry by email itself. Without them it opens a filled-in draft in the visitor's mail app. The page decides at build time, so redeploy after adding them.
+
+**GitHub numbers:** the star counts, the homepage contribution chart and the list of what is being built now are committed snapshots, labelled with their date. The list comes from the table in the public GitHub profile README. Refresh them all, then commit the result:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) bun run update-stats
+```
+
+`bun run build:with-stats` does the same before building. With `GITHUB_TOKEN` set in Vercel, the homepage star total is fetched live instead.
 
 ## Available Scripts
 
@@ -134,6 +142,7 @@ To update content, edit `lib/content.ts` - no need to touch individual page file
 2. Import the project in [Vercel](https://vercel.com)
 3. Add environment variables:
    - `NEXT_PUBLIC_GA_ID` - Your Google Analytics measurement ID
+   - `RESEND_API_KEY` and `INQUIRY_FROM_EMAIL` - Optional; lets the consulting form send email itself
 4. Deploy
 
 ### Custom Domain Setup

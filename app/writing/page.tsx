@@ -4,19 +4,10 @@ import SectionShell from "@/components/section-shell";
 import ThreadCard from "@/components/thread-card";
 import WritingGrid from "@/components/writing-grid";
 import { siteConfig, threads, writingHighlights, type WritingItem } from "@/lib/content";
-import { getPublishedPostsMeta, isDraftPost } from "@/lib/mdx";
-
-const WRITING_HREF_ALIASES: Record<string, string> = {
-  "/writing/barra_factor_model_article": "/writing/barra-factor-model",
-};
+import { canonicalWritingSlug, getPublishedPostsMeta, isDraftPost } from "@/lib/mdx";
 
 // The essay people come for, and the best argument for the consulting work.
 const LEAD_ESSAY_HREF = "/writing/the_short_case_for_nvda";
-
-function canonicalizeWritingHref(href: string): string {
-  const normalizedHref = href.trim().replace(/\/+$/, "") || "/";
-  return WRITING_HREF_ALIASES[normalizedHref] ?? normalizedHref;
-}
 
 export const metadata: Metadata = {
   title: "Writing | Jeffrey Emanuel",
@@ -37,7 +28,7 @@ export default function WritingPage() {
   // Convert MDX posts to WritingItem format
   const mdxItems: WritingItem[] = allPosts.map((post) => ({
     title: post.title as string,
-    href: canonicalizeWritingHref(`/writing/${post.slug}`),
+    href: `/writing/${canonicalWritingSlug(String(post.slug))}`,
     source: (post.source as "YTO" | "FMD" | "GitHub") || "Blog",
     category: (post.category as string) || "Essay",
     blurb: post.excerpt as string,
@@ -55,22 +46,9 @@ export default function WritingPage() {
     itemsByHref.set(item.href, item);
   });
 
-  // Then merge/override with writingHighlights
+  // Then merge/override with writingHighlights (manual highlights win)
   writingHighlights.forEach((item) => {
-    const canonicalHref = canonicalizeWritingHref(item.href);
-    const normalizedItem: WritingItem = {
-      ...item,
-      href: canonicalHref,
-      draft: item.draft || false,
-    };
-
-    // If we already have this href, merge it (manual highlights win)
-    const existing = itemsByHref.get(canonicalHref);
-    if (existing) {
-      itemsByHref.set(canonicalHref, { ...existing, ...normalizedItem });
-    } else {
-      itemsByHref.set(canonicalHref, normalizedItem);
-    }
+    itemsByHref.set(item.href, { ...itemsByHref.get(item.href), ...item, draft: item.draft || false });
   });
 
   const mergedItems = Array.from(itemsByHref.values()).filter((item) => !item.draft);

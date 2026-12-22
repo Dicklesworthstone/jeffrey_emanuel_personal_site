@@ -28,7 +28,12 @@ import {
   tldrFlywheelTools,
   siteConfig,
   featuredSites,
+  projectSites,
+  siteFields,
+  articleOffers,
 } from "@/lib/content";
+import { WALL_PREVIEW, WALL_PREVIEW_PHONE } from "@/components/featured-sites";
+import { articleCardSlugs } from "@/lib/article-social-image";
 import { GET as getSearchIndex } from "@/app/api/search/route";
 import { isAllowedOgHost } from "@/app/api/og-image/route";
 import { testLog } from "@/tests/utils/tldr-test-helpers";
@@ -628,13 +633,34 @@ describe("Featured Sites Validation", () => {
       expect(site.tagline.length).toBeGreaterThan(0);
       expect(site.url).toBeDefined();
       expect(isValidUrl(site.url)).toBe(true);
-      expect(site.ogImage).toBeDefined();
-      expect(isValidUrl(site.ogImage)).toBe(true);
-      expect(site.gradient).toBeDefined();
-      expect(site.icon).toBeDefined();
+      expect(siteFields.map((field) => field.id)).toContain(site.field);
+      const picture = join(process.cwd(), "public", "sites", `${site.id}.webp`);
+      expect(existsSync(picture), `missing ${picture}`).toBe(true);
     });
 
-    testLog.testEnd("Featured sites validation", featuredSites.length * 7);
+    testLog.testEnd("Featured sites validation", featuredSites.length * 5);
+  });
+
+  test("the wall's rows come out even, collapsed and expanded", () => {
+    // A large tile takes four cells. Ragged ends would show as holes in the wall.
+    const cells = (sites: typeof featuredSites) => sites.reduce((sum, site) => sum + (site.large ? 4 : 1), 0);
+    for (const columns of [2, 3, 5, 6]) {
+      expect(cells(featuredSites.slice(0, WALL_PREVIEW)) % columns, `collapsed at ${columns}`).toBe(0);
+      expect(cells(featuredSites) % columns, `expanded at ${columns}`).toBe(0);
+    }
+    // Phones show fewer, always in two columns.
+    expect(cells(featuredSites.slice(0, WALL_PREVIEW_PHONE)) % 2).toBe(0);
+    // The preview has to show the range: every field, before anyone clicks.
+    expect(new Set(featuredSites.slice(0, WALL_PREVIEW).map((site) => site.field)).size).toBe(siteFields.length);
+  });
+
+  test("the project index's pictures point at real projects and real sites", () => {
+    const projectNames = projects.map((project) => project.name);
+    const siteIds = featuredSites.map((site) => site.id);
+    Object.entries(projectSites).forEach(([name, siteId]) => {
+      expect(projectNames, `no project called ${name}`).toContain(name);
+      expect(siteIds, `no featured site ${siteId}`).toContain(siteId);
+    });
   });
 
   test("no duplicate featured site IDs", () => {
@@ -886,6 +912,18 @@ describe("Search API Route Validation", () => {
 
     testLog.testEnd("Search API index validation", data.length);
   });
+
+  // Both lists are keyed by slug and fail quietly for a new essay: the offer
+  // falls back to consulting, and the share image answers 404.
+  test("every essay has an end-of-article offer and a share card", async () => {
+    const essays: { slug: string }[] = await (await getSearchIndex()).json();
+    const slugs = essays.map(({ slug }) => slug).toSorted();
+    const offerIds = new Set(["consulting", ...products.map(({ id }) => id)]);
+
+    expect(Object.keys(articleOffers).toSorted()).toEqual(slugs);
+    expect(articleCardSlugs.toSorted()).toEqual(slugs);
+    for (const offer of Object.values(articleOffers)) expect(offerIds).toContain(offer);
+  });
 });
 
 // =============================================================================
@@ -893,21 +931,8 @@ describe("Search API Route Validation", () => {
 // =============================================================================
 
 describe("OG Image Proxy Allowlist", () => {
-  test("every featuredSites ogImage hostname is accepted by /api/og-image", () => {
-    testLog.testStart("OG image proxy allowlist");
-
-    let checked = 0;
-    featuredSites.forEach((site) => {
-      if (!site.ogImage) return;
-      const { hostname } = new URL(site.ogImage);
-      expect(isAllowedOgHost(hostname), `${site.id}: ${hostname} should be allowed by /api/og-image`).toBe(true);
-      checked++;
-    });
-    expect(checked).toBeGreaterThan(0);
-
-    // Unrelated hosts must still be rejected.
+  test("/api/og-image accepts listed hosts and rejects everything else", () => {
+    expect(isAllowedOgHost("agent-flywheel.com")).toBe(true);
     expect(isAllowedOgHost("example.com")).toBe(false);
-
-    testLog.testEnd("OG image proxy allowlist", checked);
   });
 });

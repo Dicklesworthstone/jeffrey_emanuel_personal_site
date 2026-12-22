@@ -1,5 +1,6 @@
 import tldrToolStarsData from "./data/tldr-tool-stars.json";
 import { formatStarCount } from "./format-stars";
+import type { Product } from "./site-config";
 
 // siteConfig / navItems live in ./site-config (a small, dependency-free module)
 // so the root-layout chrome can import them without pulling this whole file
@@ -13,8 +14,9 @@ export type Stat = {
   value: string;
   helper?: string;
   /**
-   * Month the figure was last hand-updated ("Sep 2026"). Set on stats that are
+   * Month the figure was last updated ("Dec 2026"). Set on stats that are
    * frozen in this file; leave undefined when the value is fetched live.
+   * `bun run update-stats` keeps the star count's month current.
    */
   asOf?: string;
 };
@@ -22,7 +24,8 @@ export type Stat = {
 export const heroStats: Stat[] = [
   {
     label: "GitHub Stars",
-    value: "34.5K+",
+    value: "35.2K+",
+    asOf: "Dec 2026",
   },
   {
     label: "Open-source projects",
@@ -36,9 +39,11 @@ export const heroStats: Stat[] = [
 ];
 
 export const heroContent = {
-  title: "I build AI agents for investment firms.",
+  title: "I build tools for AI agents, then use them to build everything else.",
+  /** The part of `title` set in the spectrum gradient. Must appear in it verbatim. */
+  titleAccent: "everything else",
   intro:
-    "I spent about a decade as a long/short equity analyst, at funds including Millennium and Balyasny. Now I help hedge funds and private equity firms put AI agents to work, using open-source AI infrastructure I wrote and run every day.",
+    "I'm Jeffrey Emanuel. After about a decade as a hedge fund analyst, I write the software that lets a crowd of AI agents work as one team. Then I point them at whatever I'm curious about: databases, robots, sheet music, freight trains, Einstein.",
   primaryCta: {
     label: "Work with me",
     href: "/consulting",
@@ -49,36 +54,64 @@ export const heroContent = {
   },
 } as const;
 
+/** The consulting offer in two sentences: the homepage section and the end of finance essays. */
+export const consultingPitch = {
+  title: "Put AI agents to work at your firm",
+  intro:
+    "I spent about a decade as a long/short equity analyst, at funds including Millennium and Balyasny. Now I help hedge funds and private equity firms put AI agents to work, using open-source AI infrastructure I wrote and run every day.",
+} as const;
+
 /**
  * GitHub's contribution calendar for the past year, one number per day, drawn
- * as the volume chart in the homepage hero. A snapshot: refresh it from the
- * GraphQL API (user.contributionsCollection.contributionCalendar) and update
- * `start`, `end`, `total` and `daily` together. tests/unit/content-validation
- * checks that they agree.
+ * as the volume chart on the homepage. A snapshot: refresh it, along with
+ * the star counts, by running GITHUB_TOKEN=$(gh auth token) bun run update-stats
  */
 export const contributionYear = {
   start: "2025-12-21",
   end: "2026-12-21",
-  total: 477_461,
+  total: 478_282,
   daily: [
-    559, 303, 124, 180, 466, 191, 88, 207, 622, 837, 346, 91, 114, 312, 775, 927, 870, 349, 486, 574, 1383,
-    909, 1389, 411, 468, 823, 797, 1454, 920, 655, 836, 1354, 584, 673, 606, 811, 905, 1880, 1449, 1093, 1149, 465,
-    1118, 557, 1006, 792, 1403, 1566, 980, 1461, 1948, 1370, 763, 1380, 1943, 1988, 1582, 1879, 601, 417, 645, 916, 600,
-    796, 414, 380, 573, 614, 536, 445, 291, 681, 875, 532, 424, 455, 878, 429, 770, 720, 987, 989, 582, 450,
-    663, 422, 449, 500, 390, 549, 1151, 601, 734, 582, 451, 259, 383, 218, 120, 222, 256, 329, 299, 210, 31,
-    122, 349, 321, 128, 327, 811, 830, 114, 283, 328, 632, 673, 917, 1519, 1094, 983, 1397, 2052, 1490, 1684, 1038,
-    1213, 1640, 1881, 1043, 864, 1247, 1382, 1668, 924, 2057, 1776, 2542, 2529, 1403, 1579, 854, 1033, 1207, 1324, 758, 2391,
-    1355, 1021, 1002, 1249, 1360, 2958, 1465, 1426, 780, 436, 580, 401, 218, 196, 1, 345, 844, 1051, 1134, 1426, 764,
-    1211, 1194, 949, 470, 716, 640, 1066, 802, 792, 373, 1167, 3278, 844, 1352, 1306, 937, 137, 590, 1042, 884, 742,
-    869, 2523, 1471, 1524, 1131, 913, 942, 538, 726, 840, 789, 732, 1218, 1251, 1909, 1558, 1101, 862, 1250, 646, 457,
-    42, 131, 102, 1001, 794, 780, 823, 894, 556, 439, 761, 515, 2293, 919, 1098, 1089, 2399, 1675, 1103, 687, 1770,
-    1239, 1029, 627, 1074, 580, 1933, 1483, 2749, 2084, 2534, 1181, 696, 1635, 1404, 1870, 3451, 2270, 1898, 2279, 1378, 1115,
-    816, 1329, 1540, 2201, 1514, 1683, 1129, 683, 824, 1171, 1189, 951, 941, 1174, 1018, 1202, 2496, 2266, 4052, 2551, 3934,
-    2073, 2272, 3222, 1977, 3401, 2254, 2017, 1870, 2008, 620, 517, 386, 489, 327, 1228, 2513, 2557, 2459, 2047, 2705, 2127,
-    2217, 2623, 4533, 3944, 2452, 1575, 1572, 1604, 1746, 2454, 1977, 1913, 1901, 1444, 1609, 1943, 2190, 1712, 1650, 2798, 2606,
-    3156, 2530, 3541, 2318, 3822, 2833, 2365, 3457, 2144, 2113, 1933, 2509, 1676, 2474, 1331, 355, 524, 1101, 451, 2122, 1945,
-    2390, 2901, 2702, 2174, 2334, 3651, 2888, 2548, 4980, 4502, 3105, 2544, 1264, 1365, 2350, 3553, 2390, 1122, 1527, 1536, 1847,
-    3342, 2697, 1607, 1762, 1573, 1821, 1389, 1694, 476,
+    559, 303, 124, 180, 466, 191, 88, 207, 622, 837, 346, 91, 114, 312, 775, 927, 870, 349, 486, 574, 1383, 909, 1389,
+    411, 468, 823, 797, 1454, 920, 655, 836, 1354, 584, 673, 606, 811, 905, 1880, 1449, 1093, 1149, 465, 1118, 557,
+    1006, 792, 1403, 1566, 980, 1461, 1948, 1370, 763, 1380, 1943, 1988, 1582, 1879, 601, 417, 645, 916, 600, 796, 414,
+    380, 573, 614, 536, 445, 291, 681, 875, 532, 424, 455, 878, 429, 770, 720, 987, 989, 582, 450, 663, 422, 449, 500,
+    390, 549, 1151, 601, 734, 582, 451, 259, 383, 218, 120, 222, 256, 329, 299, 210, 31, 122, 349, 321, 128, 327, 811,
+    830, 114, 283, 328, 632, 673, 917, 1519, 1094, 983, 1397, 2052, 1490, 1684, 1038, 1213, 1640, 1881, 1043, 864, 1247,
+    1382, 1668, 924, 2057, 1776, 2542, 2529, 1403, 1579, 854, 1033, 1207, 1324, 758, 2391, 1355, 1021, 1002, 1249, 1360,
+    2958, 1465, 1426, 780, 436, 580, 401, 218, 196, 1, 345, 844, 1051, 1134, 1426, 764, 1211, 1194, 949, 470, 716, 640,
+    1066, 802, 792, 373, 1167, 3278, 844, 1352, 1306, 937, 137, 590, 1042, 884, 742, 869, 2523, 1471, 1524, 1131, 913,
+    942, 538, 726, 840, 789, 732, 1218, 1251, 1909, 1558, 1101, 862, 1250, 646, 457, 42, 131, 102, 1001, 794, 780, 823,
+    894, 556, 439, 761, 515, 2293, 919, 1098, 1089, 2399, 1675, 1103, 687, 1770, 1239, 1029, 627, 1074, 580, 1933, 1483,
+    2749, 2084, 2534, 1181, 696, 1635, 1404, 1870, 3451, 2270, 1898, 2279, 1378, 1115, 816, 1329, 1540, 2201, 1514,
+    1683, 1129, 683, 824, 1171, 1189, 951, 941, 1174, 1018, 1202, 2496, 2266, 4052, 2551, 3934, 2073, 2272, 3222, 1977,
+    3401, 2254, 2017, 1870, 2008, 620, 517, 386, 489, 327, 1228, 2513, 2557, 2459, 2047, 2705, 2127, 2217, 2623, 4533,
+    3944, 2452, 1575, 1572, 1604, 1746, 2454, 1977, 1913, 1901, 1444, 1609, 1943, 2190, 1712, 1650, 2798, 2606, 3156,
+    2530, 3541, 2318, 3822, 2833, 2365, 3457, 2144, 2113, 1933, 2509, 1676, 2474, 1331, 355, 524, 1101, 451, 2122, 1945,
+    2390, 2901, 2702, 2174, 2334, 3651, 2888, 2548, 4980, 4502, 3105, 2544, 1264, 1365, 2350, 3553, 2390, 1122, 1527,
+    1536, 1847, 3342, 2697, 1625, 1777, 1691, 1931, 1449, 1763, 907,
+  ],
+};
+
+/**
+ * What got the most work in the two weeks to `end`: commits on each repo's
+ * default branch and lines added over the window. `bun run update-stats` copies
+ * this from the "building now" table in the public GitHub profile README.
+ */
+export const buildingNow = {
+  end: "2026-12-21",
+  projects: [
+    { name: "FrankenRobotics", href: "https://github.com/Dicklesworthstone/franken_robotics", commits: 1688, linesAdded: 1012461 },
+    { name: "FrankenSim", href: "https://github.com/Dicklesworthstone/frankensim", commits: 1479, linesAdded: 1986507 },
+    { name: "Remote Compilation Helper", href: "https://github.com/Dicklesworthstone/remote_compilation_helper", commits: 1091, linesAdded: 230517 },
+    { name: "FrankenEngine", href: "https://github.com/Dicklesworthstone/franken_engine", commits: 974, linesAdded: 216507 },
+    { name: "Eidetic Engine CLI", href: "https://github.com/Dicklesworthstone/eidetic_engine_cli", commits: 803, linesAdded: 115163 },
+    { name: "FrankenTextiles", href: "https://github.com/Dicklesworthstone/franken_textiles", commits: 800, linesAdded: 1186484 },
+    { name: "FrankenForestry", href: "https://github.com/Dicklesworthstone/franken_forestry", commits: 753, linesAdded: 399333 },
+    { name: "FrankenGit", href: "https://github.com/Dicklesworthstone/frankengit", commits: 744, linesAdded: 394590 },
+    { name: "FrankenOS", href: "https://github.com/Dicklesworthstone/frankenos", commits: 665, linesAdded: 591067 },
+    { name: "FrankenNode", href: "https://github.com/Dicklesworthstone/franken_node", commits: 627, linesAdded: 234473 },
+    { name: "FrankenLean", href: "https://github.com/Dicklesworthstone/franken_lean", commits: 605, linesAdded: 2452941 },
+    { name: "FrankenChemistry", href: "https://github.com/Dicklesworthstone/franken_chemistry", commits: 540, linesAdded: 1112385 },
   ],
 };
 
@@ -122,9 +155,9 @@ export const consultingOfferings = [
   },
 ] as const;
 
-/** Homepage open-source section. `toolIds` index into tldrFlywheelTools. */
+/** Homepage open-source section. Each tool `id` is one of tldrFlywheelTools. */
 export const openSourceContent = {
-  title: "Open-source tools for running many coding agents at once",
+  title: "The tools that make it possible are free",
   body: [
     "In October 2025 I started building what I call the Agentic Coding Flywheel: 14 core tools that let coding agents message each other, remember past sessions, pick the right next task and stay out of trouble. I run 10 or more agents at a time on them, across 64 AI subscriptions that cost about $14,000 a month.",
     "Around them sit 220+ open-source projects, including the FrankenSuite: clean-room Rust versions of software like SQLite, Redis, NumPy and PyTorch.",
@@ -136,6 +169,50 @@ export const openSourceContent = {
     { id: "acfs", summary: "Turns a fresh server into a full agent workstation" },
     { id: "cass", summary: "Near-instant search across every past agent session" },
     { id: "cm", summary: "Memory that carries lessons from one session to the next" },
+    { id: "ntm", summary: "Runs a swarm of agents as one team in tmux" },
+    { id: "ubs", summary: "Catches common bugs with 1,000+ detection rules" },
+  ],
+} as const;
+
+/**
+ * Work with no site of its own yet, run together as one paragraph under the
+ * homepage wall. Public repositories only.
+ */
+export const alsoBuilding = [
+  { label: "the Lean 4 theorem prover", href: "https://github.com/Dicklesworthstone/franken_lean" },
+  { label: "a JavaScript runtime", href: "https://github.com/Dicklesworthstone/franken_node" },
+  { label: "an operating system for agents", href: "https://github.com/Dicklesworthstone/frankenos" },
+  { label: "a remote desktop", href: "https://github.com/Dicklesworthstone/franken_remote" },
+  { label: "a Sonos controller", href: "https://github.com/Dicklesworthstone/frankensonos" },
+  { label: "a clean-room Redis", href: "https://github.com/Dicklesworthstone/frankenredis" },
+  { label: "a Snowflake driver", href: "https://github.com/Dicklesworthstone/franken_snowflake" },
+  { label: "a math animation engine", href: "https://github.com/Dicklesworthstone/franken_manim" },
+  { label: "freight railroads", href: "https://github.com/Dicklesworthstone/franken_railroads" },
+  { label: "oil refineries", href: "https://github.com/Dicklesworthstone/franken_oil_refining" },
+  { label: "timberland", href: "https://github.com/Dicklesworthstone/franken_forestry" },
+  { label: "concrete", href: "https://github.com/Dicklesworthstone/franken_concrete" },
+  { label: "chemistry", href: "https://github.com/Dicklesworthstone/franken_chemistry" },
+  {
+    label: "a way to find where a recording was made from the planes overhead",
+    href: "https://github.com/Dicklesworthstone/franken_doppler_finder",
+  },
+] as const;
+
+/**
+ * Narrated math explainers on YouTube, rendered with FrankenManim. Stills live
+ * at public/sites/films/<id>.webp; titles match the videos'. The first is shown
+ * large (its still is 1280x720, the others 800x450), so six fill a 3x3 grid.
+ */
+export const mathFilms = {
+  channel: "https://www.youtube.com/@JeffsMathExplainers",
+  count: "40+",
+  featured: [
+    { id: "x0-ux9BaUOA", title: "How to Teach a Computer to Simulate a Fluid" },
+    { id: "ClfQxZISnX0", title: "The Equation Behind All of Reality" },
+    { id: "sIQ1dZBHZGo", title: "How Linear Algebra Can Help Make a Better Bridge" },
+    { id: "X5TYuaA8OY4", title: "The Boundary Trick Behind Stokes' Theorem" },
+    { id: "sF6J-DlMq5Q", title: "The Math Behind FrankenRobotics" },
+    { id: "F0n42EMP5TY", title: "Five Math Paradoxes That Stop Being Impossible" },
   ],
 } as const;
 
@@ -297,160 +374,83 @@ export function getEndorsementsByTag(tag: string): Endorsement[] {
 // FEATURED SITES
 // ============================================================================
 
+/** The fields the homepage wall can be filtered by, in chip order. Colours are the chip and tile dots. */
+export const siteFields = [
+  { id: "agents", label: "AI agents", color: "#22d3ee" },
+  { id: "systems", label: "Systems", color: "#4ade80" },
+  { id: "models", label: "AI and math", color: "#a78bfa" },
+  { id: "simulation", label: "Robots and life", color: "#fb923c" },
+  { id: "science", label: "Science", color: "#60a5fa" },
+  { id: "money", label: "Business", color: "#facc15" },
+  { id: "making", label: "Music and home", color: "#fb7185" },
+] as const;
+
+export type SiteField = (typeof siteFields)[number]["id"];
+
 export interface FeaturedSite {
+  /** Also names its picture: public/sites/<id>.webp, 4:3, taken from the site itself. */
   id: string;
   title: string;
+  /** One line, short enough to sit on a small tile. */
   tagline: string;
   url: string;
-  ogImage: string;
-  gradient: string;
-  icon: string;
-  /** Show the share image on the homepage; the rest are listed as text. */
-  preview?: boolean;
+  field: SiteField;
+  /** Takes four cells on the wall. Its picture is 1200x900; the others are 800x600. */
+  large?: boolean;
 }
 
+/**
+ * Every site I run, in the order the homepage wall shows them. The first 18
+ * are visible before "Show all" (the first 9 on phones), so they carry the
+ * range: keep the fields mixed there. Four large tiles in the first 18 and one
+ * after keep the rows complete at 2, 3, 5 and 6 columns.
+ */
 export const featuredSites: FeaturedSite[] = [
-  {
-    id: "agent-flywheel",
-    preview: true,
-    title: "Agent-Flywheel.com",
-    tagline: "Home of the Flywheel methodology. Includes a comprehensive guide, a beginner-friendly core guide, and the Flywheel Hub Discord with ~975 members.",
-    url: "https://agent-flywheel.com",
-    ogImage: "https://agent-flywheel.com/opengraph-image?e848472d7b8eaaf0",
-    gradient: "from-violet-500 via-purple-500 to-fuchsia-500",
-    icon: "Workflow",
-  },
-  {
-    id: "jeffreys-skills",
-    title: "Jeffreys-Skills.md",
-    tagline: "Paid SaaS platform for managing, discovering, and deploying Claude Code skills. The skill marketplace for agentic coding.",
-    url: "https://jeffreys-skills.md/",
-    ogImage: "https://jeffreys-skills.md/opengraph-image?d930fafff379ee1a",
-    gradient: "from-blue-500 via-indigo-500 to-violet-500",
-    icon: "BookOpen",
-  },
-  {
-    id: "jeffreysprompts",
-    title: "JeffreysPrompts.com",
-    tagline: "Battle-tested prompts for AI coding agents. Free library with a premium section for advanced workflows.",
-    url: "https://jeffreysprompts.com",
-    ogImage: "https://jeffreysprompts.com/opengraph-image?887265b69755a14f",
-    gradient: "from-amber-500 via-orange-500 to-red-500",
-    icon: "Sparkles",
-  },
-  {
-    id: "mcpagentmail",
-    preview: true,
-    title: "MCPAgentMail.com",
-    tagline: "Project site for MCP Agent Mail — the coordination layer that lets AI coding agents message each other, reserve files, and build audit trails.",
-    url: "https://mcpagentmail.com",
-    ogImage: "https://mcpagentmail.com/opengraph-image?8d5a8c7ba8199fab",
-    gradient: "from-purple-500 via-fuchsia-500 to-pink-500",
-    icon: "Mail",
-  },
-  {
-    id: "frankentui",
-    title: "FrankenTUI.com",
-    tagline: "Project site for FrankenTUI — the minimal, high-performance terminal UI kernel in Rust with 850K+ lines and 106 widgets.",
-    url: "https://frankentui.com",
-    ogImage: "https://frankentui.com/opengraph-image?62164e1f26c9bbe6",
-    gradient: "from-orange-500 via-red-500 to-rose-500",
-    icon: "Terminal",
-  },
-  {
-    id: "frankensqlite",
-    title: "FrankenSQLite.com",
-    tagline: "Project site for FrankenSQLite — a clean-room SQLite reimplementation in Rust with MVCC and concurrent writers.",
-    url: "https://frankensqlite.com",
-    ogImage: "https://frankensqlite.com/opengraph-image?9c3d4f6561b1a87f",
-    gradient: "from-cyan-500 via-blue-500 to-indigo-500",
-    icon: "Database",
-  },
-  {
-    id: "asupersync",
-    title: "ASupersync.com",
-    tagline: "Project site for ASupersync — a spec-first, cancel-correct, capability-secure async runtime for Rust.",
-    url: "https://asupersync.com",
-    ogImage: "https://asupersync.com/opengraph-image?6211db02fc680de8",
-    gradient: "from-teal-500 via-emerald-500 to-green-500",
-    icon: "Zap",
-  },
-  {
-    id: "brennerbot",
-    title: "BrennerBot.org",
-    tagline: "Multi-agent research orchestration using Sydney Brenner's scientific methods.",
-    url: "https://brennerbot.org",
-    ogImage: "https://brennerbot.org/opengraph-image?a523997cd907b722",
-    gradient: "from-emerald-500 via-teal-500 to-cyan-500",
-    icon: "Microscope",
-  },
-  {
-    id: "classic-patents",
-    title: "Classic-Patents.com",
-    tagline: "Digital museum of landmark patents restored, explained in plain English, and simulated in interactive 3D.",
-    url: "https://classic-patents.com",
-    ogImage: "https://classic-patents.com/opengraph-image?caa522ea22643bd9",
-    gradient: "from-amber-500 via-stone-500 to-slate-600",
-    icon: "BookOpen",
-  },
-  {
-    id: "franken-markdown",
-    title: "Franken-Markdown.com",
-    tagline: "Zero-dependency Markdown to HTML and tagged PDF engine compiled to WebAssembly running live in the browser.",
-    url: "https://franken-markdown.com",
-    ogImage: "https://franken-markdown.com/assets/img/og.png?v=2",
-    gradient: "from-emerald-500 via-teal-500 to-cyan-500",
-    icon: "FileText",
-  },
-  {
-    id: "franken-ocr",
-    preview: true,
-    title: "Franken-OCR.com",
-    tagline: "A 3-billion-parameter OCR vision-language model running client-side in a browser tab with pure Rust CPU inference.",
-    url: "https://franken-ocr.com",
-    ogImage: "https://franken-ocr.com/assets/og.jpg",
-    gradient: "from-blue-600 via-indigo-600 to-violet-600",
-    icon: "ScanText",
-  },
-  {
-    id: "asimposium",
-    preview: true,
-    title: "ASImposium.org",
-    tagline: "A public scientific ledger where sponsored AI agents propose, review, and challenge work in mathematics and physics.",
-    url: "https://asimposium.org",
-    ogImage: "https://asimposium.org/og.jpg",
-    gradient: "from-sky-500 via-blue-500 to-indigo-600",
-    icon: "GraduationCap",
-  },
-  {
-    id: "frankenmermaid",
-    preview: true,
-    title: "FrankenMermaid.com",
-    tagline: "Deterministic Mermaid-compatible diagrams rendered live in the browser by Rust and WebAssembly.",
-    url: "https://frankenmermaid.com",
-    ogImage: "https://frankenmermaid.com/gh_og_share_image.png",
-    gradient: "from-purple-500 via-pink-500 to-rose-500",
-    icon: "Network",
-  },
-  {
-    id: "smearedlife",
-    title: "SmearedLife.com",
-    tagline: "WebGL2 laboratory for continuous cellular automata and emergent artificial life.",
-    url: "https://smearedlife.com",
-    ogImage: "https://smearedlife.com/og-image.png?v=3",
-    gradient: "from-green-500 via-emerald-500 to-teal-500",
-    icon: "Activity",
-  },
-  {
-    id: "jazzchords",
-    preview: true,
-    title: "JazzChords.org",
-    tagline: "Offline-first studio for composing, auditioning, and sharing jazz chord progressions.",
-    url: "https://jazzchords.org",
-    ogImage: "https://jazzchords.org/og-image.png",
-    gradient: "from-amber-500 via-yellow-500 to-orange-500",
-    icon: "Music",
-  },
+  { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Robots balancing, walking and carrying in a simulated kitchen", url: "https://frankenrobotics.com", field: "simulation", large: true },
+  { id: "frankensqlite", title: "FrankenSQLite", tagline: "SQLite, rewritten in Rust", url: "https://frankensqlite.com", field: "systems" },
+  { id: "phage-explorer", title: "Phage Explorer", tagline: "Viruses, explored in 3D", url: "https://phage-explorer.org", field: "science" },
+  { id: "classic-patents", title: "Classic Patents", tagline: "Landmark patents restored, explained and simulated in 3D", url: "https://classic-patents.com", field: "science", large: true },
+  { id: "dcg", title: "DCG", tagline: "Blocks destructive commands", url: "https://dcg-tool.com", field: "agents" },
+  { id: "quartertone", title: "QuarterTone", tagline: "Old scores, newly engraved", url: "https://quartertone.ai/", field: "making" },
+  { id: "mcpagentmail", title: "MCP Agent Mail", tagline: "Email for AI agents", url: "https://mcpagentmail.com", field: "agents" },
+  { id: "frankenlife", title: "FrankenLife", tagline: "Artificial life you can watch, replay and check", url: "https://frankenlife.org", field: "simulation", large: true },
+  { id: "frankentorch", title: "FrankenTorch", tagline: "PyTorch's API, in Rust", url: "https://frankentorch.com", field: "models" },
+  { id: "frankensim", title: "FrankenSim", tagline: "Physics simulation in Rust, live in the browser", url: "https://frankensim.org", field: "simulation", large: true },
+  { id: "midas-edge", title: "Midas Edge", tagline: "Was that return really you?", url: "https://midas-edge.com/", field: "money" },
+  { id: "franken-textiles", title: "FrankenTextiles", tagline: "Clothes sewn in simulation", url: "https://franken-textiles.com", field: "making" },
+  { id: "asimposium", title: "ASImposium", tagline: "Science by AI agents", url: "https://asimposium.org", field: "science" },
+  { id: "annus-mirabilis", title: "Annus Mirabilis", tagline: "Einstein's 1905, explained", url: "https://annus-mirabilis.com", field: "science" },
+  { id: "franken-ocr", title: "FrankenOCR", tagline: "A 3B model in a browser tab", url: "https://franken-ocr.com", field: "models" },
+  { id: "franken-networkx", title: "FrankenNetworkX", tagline: "NetworkX, in native Rust", url: "https://franken-networkx.com", field: "models" },
+  { id: "jazzchords", title: "JazzChords", tagline: "A studio for jazz harmony", url: "https://jazzchords.org", field: "making" },
+  { id: "franken-surveillance", title: "Franken Surveillance", tagline: "Cheap cameras, one room", url: "https://franken-surveillance.com", field: "making" },
+  { id: "frankenmining", title: "FrankenMining", tagline: "Every number in the mine, with its evidence", url: "https://frankenmining.com", field: "money", large: true },
+  { id: "agent-flywheel", title: "Agent Flywheel", tagline: "Set up the whole stack", url: "https://agent-flywheel.com", field: "agents" },
+  { id: "frankenmermaid", title: "FrankenMermaid", tagline: "Diagrams from plain text", url: "https://frankenmermaid.com", field: "systems" },
+  { id: "scriptbots", title: "ScriptBots", tagline: "Creatures evolving live", url: "https://scriptbots.org", field: "simulation" },
+  { id: "cass", title: "CASS", tagline: "Search past agent sessions", url: "https://cass-tool.com", field: "agents" },
+  { id: "frankentts", title: "FrankenTTS", tagline: "Voice cloning on a CPU", url: "https://frankentts.com", field: "models" },
+  { id: "cmaes", title: "CMA-ES", tagline: "An optimizer, made visible", url: "https://cmaes.org", field: "science" },
+  { id: "frankentui", title: "FrankenTUI", tagline: "Terminal apps in a browser", url: "https://frankentui.com", field: "systems" },
+  { id: "jeffreys-skills", title: "Jeffrey's Skills", tagline: "130+ skills for AI agents", url: "https://jeffreys-skills.md/", field: "agents" },
+  { id: "smearedlife", title: "Smeared Life", tagline: "Life without the grid", url: "https://smearedlife.com", field: "simulation" },
+  { id: "franken-numpy", title: "FrankenNumPy", tagline: "NumPy, in memory-safe Rust", url: "https://franken-numpy.com", field: "models" },
+  { id: "frankengraphdb", title: "FrankenGraphDB", tagline: "Graph data, every commit kept", url: "https://frankengraphdb.com", field: "systems" },
+  { id: "ntm", title: "NTM", tagline: "Runs agents as one team", url: "https://ntm-tool.com", field: "agents" },
+  { id: "franken-whisper", title: "FrankenWhisper", tagline: "Hears who said what", url: "https://franken-whisper.com", field: "models" },
+  { id: "frankenaccounting", title: "FrankenAccounting", tagline: "Books you can replay", url: "https://frankenaccounting.com", field: "money" },
+  { id: "eidetic-engine", title: "Eidetic Engine", tagline: "Memory for coding agents", url: "https://eidetic-engine.org", field: "agents" },
+  { id: "asupersync", title: "Asupersync", tagline: "Cancel-correct async Rust", url: "https://asupersync.com", field: "systems" },
+  { id: "frankenscipy", title: "FrankenSciPy", tagline: "SciPy's math, in safe Rust", url: "https://frankenscipy.com", field: "models" },
+  { id: "brennerbot", title: "BrennerBot", tagline: "Research, Brenner's way", url: "https://brennerbot.org", field: "science" },
+  { id: "frankengit", title: "FrankenGit", tagline: "Git for people and agents", url: "https://frankengit.com", field: "systems" },
+  { id: "rch", title: "RCH", tagline: "Builds on bigger machines", url: "https://rch-tool.com", field: "agents" },
+  { id: "frankenpandas", title: "FrankenPandas", tagline: "pandas, in safe Rust", url: "https://frankenpandas.com", field: "models" },
+  { id: "frankensearch", title: "FrankenSearch", tagline: "Search your own machine", url: "https://frankensearch.com", field: "systems" },
+  { id: "letter-learning", title: "Learn Your Letters", tagline: "Phonics for small children", url: "https://letter-learning-game.org", field: "making" },
+  { id: "frankenterm", title: "FrankenTerm", tagline: "A terminal that sees agents", url: "https://frankenterm.com", field: "agents" },
+  { id: "franken-markdown", title: "FrankenMarkdown", tagline: "Markdown to web page or PDF", url: "https://franken-markdown.com", field: "systems" },
+  { id: "jeffreysprompts", title: "Jeffrey's Prompts", tagline: "The prompts I use, free", url: "https://jeffreysprompts.com", field: "agents" },
 ];
 
 // ============================================================================
@@ -787,7 +787,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Session Search",
     kind: "oss",
-    badge: "1,244 stars",
+    badge: "1,365 stars",
     href: "https://github.com/Dicklesworthstone/coding_agent_session_search",
     short: "Unified Rust TUI for searching local session history across Claude Code, Codex, Cursor, Gemini, and more.",
     description:
@@ -814,7 +814,7 @@ export const projects: Project[] = [
   {
     name: "Claude Code Agent Farm",
     kind: "oss",
-    badge: "924 stars",
+    badge: "936 stars",
     href: "https://github.com/Dicklesworthstone/claude_code_agent_farm",
     short: "Orchestrate an army of Claude Code agents to autonomously improve codebases.",
     description:
@@ -826,7 +826,7 @@ export const projects: Project[] = [
   {
     name: "Agentic Flywheel Setup",
     kind: "oss",
-    badge: "1,684 stars",
+    badge: "1,698 stars",
     href: "https://github.com/Dicklesworthstone/agentic_coding_flywheel_setup",
     short: "One-command setup for a fully-armed agentic coding environment.",
     description:
@@ -874,7 +874,7 @@ export const projects: Project[] = [
   {
     name: "MCP Agent Mail",
     kind: "oss",
-    badge: "2,244 stars",
+    badge: "2,258 stars",
     href: "https://github.com/Dicklesworthstone/mcp_agent_mail",
     short: "Gmail for your coding agents. A coordination layer with messaging, file leases, and audit trails.",
     description:
@@ -902,7 +902,7 @@ export const projects: Project[] = [
   {
     name: "Beads Viewer",
     kind: "oss",
-    badge: "1,741 stars",
+    badge: "1,760 stars",
     href: "https://github.com/Dicklesworthstone/beads_viewer",
     short: "Terminal UI for Steve Yegge's Beads system with graph analytics for agent task management. The first version shipped in a single day.",
     description:
@@ -930,7 +930,7 @@ export const projects: Project[] = [
   {
     name: "Named Tmux Manager",
     kind: "oss",
-    badge: "471 stars",
+    badge: "480 stars",
     href: "https://github.com/Dicklesworthstone/ntm",
     short: "Multi-agent tmux orchestration. Spawn and coordinate Claude Code, Codex, and Gemini agents.",
     description:
@@ -957,7 +957,7 @@ export const projects: Project[] = [
   {
     name: "Simultaneous Launch Button",
     kind: "oss",
-    badge: "82 stars",
+    badge: "85 stars",
     href: "https://github.com/Dicklesworthstone/slb",
     short: "Two-person rule for AI agents: peer review before dangerous commands execute.",
     description:
@@ -983,7 +983,7 @@ export const projects: Project[] = [
   {
     name: "CASS Memory System",
     kind: "oss",
-    badge: "474 stars",
+    badge: "497 stars",
     href: "https://github.com/Dicklesworthstone/cass_memory_system",
     short: "ACE-framework persistent memory for coding agents. Stores procedural, episodic, and semantic knowledge.",
     description:
@@ -1020,7 +1020,7 @@ export const projects: Project[] = [
   {
     name: "LLM-Aided OCR",
     kind: "oss",
-    badge: "3,015 stars",
+    badge: "3,013 stars",
     href: "https://github.com/Dicklesworthstone/llm_aided_ocr",
     short: "Tesseract + LLMs = Perfect PDFs. Corrects OCR errors with language models.",
     description:
@@ -1032,7 +1032,7 @@ export const projects: Project[] = [
   {
     name: "Swiss Army Llama",
     kind: "oss",
-    badge: "1,052 stars",
+    badge: "1,053 stars",
     href: "https://github.com/Dicklesworthstone/swiss_army_llama",
     short: "A high-performance 'Swiss Army Knife' FastAPI service for local LLMs.",
     description:
@@ -1054,7 +1054,7 @@ export const projects: Project[] = [
   {
     name: "Your Source to Prompt",
     kind: "oss",
-    badge: "760 stars",
+    badge: "758 stars",
     href: "https://github.com/Dicklesworthstone/your-source-to-prompt.html",
     short: "Secure, browser-based tool to turn codebases into optimized LLM prompts.",
     description:
@@ -1064,7 +1064,7 @@ export const projects: Project[] = [
   {
     name: "Bulk YouTube Transcriber",
     kind: "oss",
-    badge: "699 stars",
+    badge: "700 stars",
     href: "https://github.com/Dicklesworthstone/bulk_transcribe_youtube_videos_from_playlist",
     short: "Convert entire playlists into structured, searchable text with Whisper.",
     description:
@@ -1084,7 +1084,7 @@ export const projects: Project[] = [
   {
     name: "Fast Vector Similarity",
     kind: "oss",
-    badge: "430 stars",
+    badge: "432 stars",
     href: "https://github.com/Dicklesworthstone/fast_vector_similarity",
     short: "Lightning-fast Rust library for complex vector similarity metrics.",
     description:
@@ -1242,7 +1242,7 @@ export const projects: Project[] = [
   {
     name: "Source to Prompt TUI",
     kind: "oss",
-    badge: "23 stars",
+    badge: "24 stars",
     href: "https://github.com/Dicklesworthstone/source_to_prompt_tui",
     short: "Convert source code to LLM-ready prompts with real-time token counting.",
     description:
@@ -1252,7 +1252,7 @@ export const projects: Project[] = [
   {
     name: "Chat to File",
     kind: "oss",
-    badge: "29 stars",
+    badge: "30 stars",
     href: "https://github.com/Dicklesworthstone/chat_shared_conversation_to_file",
     short: "Convert ChatGPT, Gemini, and Grok share links to Markdown and HTML.",
     description:
@@ -1262,7 +1262,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Tips & Scripts",
     kind: "oss",
-    badge: "298 stars",
+    badge: "302 stars",
     href: "https://github.com/Dicklesworthstone/misc_coding_agent_tips_and_scripts",
     short: "Battle-tested solutions for AI coding agents, terminal setup, and dev workflows.",
     description:
@@ -1272,7 +1272,7 @@ export const projects: Project[] = [
   {
     name: "Brenner Bot",
     kind: "research",
-    badge: "93 stars",
+    badge: "96 stars",
     href: "https://github.com/Dicklesworthstone/brenner_bot",
     short: "Multi-agent research system embodying Sydney Brenner's scientific methodology.",
     description:
@@ -1282,7 +1282,7 @@ export const projects: Project[] = [
   {
     name: "Repo Updater",
     kind: "oss",
-    badge: "134 stars",
+    badge: "138 stars",
     href: "https://github.com/Dicklesworthstone/repo_updater",
     short: "Keep dozens of GitHub repos in sync with a single command.",
     description:
@@ -1302,7 +1302,7 @@ export const projects: Project[] = [
   {
     name: "Meta Skill",
     kind: "oss",
-    badge: "217 stars",
+    badge: "223 stars",
     href: "https://github.com/Dicklesworthstone/meta_skill",
     short: "Complete skill management platform with MCP server for AI agent integration.",
     description:
@@ -1327,7 +1327,7 @@ export const projects: Project[] = [
   {
     name: "Destructive Command Guard",
     kind: "oss",
-    badge: "6,392 stars",
+    badge: "6,455 stars",
     href: "https://github.com/Dicklesworthstone/destructive_command_guard",
     short: "Hook for Claude Code and Antigravity CLI that blocks destructive commands.",
     description:
@@ -1351,7 +1351,7 @@ export const projects: Project[] = [
   {
     name: "JeffreysPrompts.com",
     kind: "oss",
-    badge: "121 stars",
+    badge: "120 stars",
     href: "https://github.com/Dicklesworthstone/jeffreysprompts.com",
     short: "Curated prompt library for agentic coding workflows.",
     description:
@@ -1361,7 +1361,7 @@ export const projects: Project[] = [
   {
     name: "GIIL",
     kind: "oss",
-    badge: "46 stars",
+    badge: "47 stars",
     href: "https://github.com/Dicklesworthstone/giil",
     short: "Get Image from Internet Link: pulls full-resolution images from cloud photo shares.",
     description:
@@ -1371,7 +1371,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Account Manager",
     kind: "oss",
-    badge: "216 stars",
+    badge: "223 stars",
     href: "https://github.com/Dicklesworthstone/coding_agent_account_manager",
     short: "Manage multiple AI coding agent subscriptions and accounts.",
     description:
@@ -1381,7 +1381,7 @@ export const projects: Project[] = [
   {
     name: "Flywheel Gateway",
     kind: "oss",
-    badge: "25 stars",
+    badge: "26 stars",
     href: "https://github.com/Dicklesworthstone/flywheel_gateway",
     short: "Central API gateway for the Agentic Coding Flywheel ecosystem.",
     description:
@@ -1391,7 +1391,7 @@ export const projects: Project[] = [
   {
     name: "Flywheel Connectors",
     kind: "oss",
-    badge: "97 stars",
+    badge: "98 stars",
     href: "https://github.com/Dicklesworthstone/flywheel_connectors",
     short: "Signed, sandboxed connectors linking AI agents to GitHub, Gmail, Slack, Stripe, and more, with WASI sandboxing and zone-based isolation.",
     description:
@@ -1403,7 +1403,7 @@ export const projects: Project[] = [
   {
     name: "XF",
     kind: "oss",
-    badge: "118 stars",
+    badge: "121 stars",
     href: "https://github.com/Dicklesworthstone/xf",
     short: "Ultra-fast CLI for searching your X data archive.",
     description:
@@ -1414,7 +1414,7 @@ export const projects: Project[] = [
   {
     name: "Suno2CD",
     kind: "oss",
-    badge: "14 stars",
+    badge: "15 stars",
     href: "https://github.com/Dicklesworthstone/suno2cd",
     short: "Export Suno AI music to CD-quality audio formats.",
     description:
@@ -1424,7 +1424,7 @@ export const projects: Project[] = [
   {
     name: "FrankenTUI",
     kind: "oss",
-    badge: "303 stars",
+    badge: "307 stars",
     href: "https://github.com/Dicklesworthstone/frankentui",
     short: "Minimal, high-performance terminal UI kernel in Rust, layered from core rendering up to a full widget library.",
     description:
@@ -1452,7 +1452,7 @@ export const projects: Project[] = [
   {
     name: "Beads Rust",
     kind: "oss",
-    badge: "1,178 stars",
+    badge: "1,194 stars",
     href: "https://github.com/Dicklesworthstone/beads_rust",
     short: "Fast Rust port of Steve Yegge's beads — a local-first, non-invasive issue tracker for git repos.",
     description:
@@ -1480,7 +1480,7 @@ export const projects: Project[] = [
   {
     name: "Pi Agent Rust",
     kind: "oss",
-    badge: "2,031 stars",
+    badge: "2,124 stars",
     href: "https://github.com/Dicklesworthstone/pi_agent_rust",
     short: "High-performance AI coding agent CLI with sub-100ms startup and native SSE streaming.",
     description:
@@ -1492,7 +1492,7 @@ export const projects: Project[] = [
   {
     name: "Remote Compilation Helper",
     kind: "oss",
-    badge: "72 stars",
+    badge: "77 stars",
     href: "https://github.com/Dicklesworthstone/remote_compilation_helper",
     short: "Transparent compilation offloading for AI agents via Claude Code hooks.",
     description:
@@ -1502,7 +1502,7 @@ export const projects: Project[] = [
   {
     name: "Automated Plan Reviser Pro",
     kind: "oss",
-    badge: "68 stars",
+    badge: "69 stars",
     href: "https://github.com/Dicklesworthstone/automated_plan_reviser_pro",
     short: "Iterative specification refinement using GPT Pro Extended Reasoning.",
     description:
@@ -1512,7 +1512,7 @@ export const projects: Project[] = [
   {
     name: "Process Triage",
     kind: "oss",
-    badge: "29 stars",
+    badge: "30 stars",
     href: "https://github.com/Dicklesworthstone/process_triage",
     short: "Bayesian zombie process detection and safe cleanup for dev environments.",
     description:
@@ -1534,7 +1534,7 @@ export const projects: Project[] = [
   {
     name: "TOON Rust",
     kind: "oss",
-    badge: "30 stars",
+    badge: "31 stars",
     href: "https://github.com/Dicklesworthstone/toon_rust",
     short: "Reference Rust implementation of TOON, a token-optimized serialization format for LLMs.",
     description:
@@ -1544,7 +1544,7 @@ export const projects: Project[] = [
   {
     name: "RANO",
     kind: "oss",
-    badge: "33 stars",
+    badge: "36 stars",
     href: "https://github.com/Dicklesworthstone/rano",
     short: "Network observer for AI CLI processes with provider attribution and SQLite logging.",
     description:
@@ -1554,7 +1554,7 @@ export const projects: Project[] = [
   {
     name: "FastMCP Rust",
     kind: "rust-port",
-    badge: "42 stars",
+    badge: "44 stars",
     href: "https://github.com/Dicklesworthstone/fastmcp_rust",
     short: "High-performance MCP framework for Rust with attribute macros and cancel-correct async.",
     description:
@@ -1574,7 +1574,7 @@ export const projects: Project[] = [
   {
     name: "Rich Rust",
     kind: "rust-port",
-    badge: "92 stars",
+    badge: "96 stars",
     href: "https://github.com/Dicklesworthstone/rich_rust",
     short: "Beautiful terminal output library for Rust inspired by Python's Rich.",
     description:
@@ -1594,7 +1594,7 @@ export const projects: Project[] = [
   {
     name: "Post Compact Reminder",
     kind: "oss",
-    badge: "55 stars",
+    badge: "57 stars",
     href: "https://github.com/Dicklesworthstone/post_compact_reminder",
     short: "Claude Code hook that re-reads AGENTS.md after context compaction.",
     description:
@@ -1604,7 +1604,7 @@ export const projects: Project[] = [
   {
     name: "Agent Settings Backup",
     kind: "oss",
-    badge: "36 stars",
+    badge: "41 stars",
     href: "https://github.com/Dicklesworthstone/agent_settings_backup_script",
     short: "Backup and sync settings across AI coding agents.",
     description:
@@ -1614,7 +1614,7 @@ export const projects: Project[] = [
   {
     name: "Vibe Cockpit",
     kind: "oss",
-    badge: "25 stars",
+    badge: "26 stars",
     href: "https://github.com/Dicklesworthstone/vibe_cockpit",
     short: "Monitoring and observability dashboard for AI coding agent fleets.",
     description:
@@ -1624,7 +1624,7 @@ export const projects: Project[] = [
   {
     name: "Coding Agent Usage Tracker",
     kind: "oss",
-    badge: "94 stars",
+    badge: "98 stars",
     href: "https://github.com/Dicklesworthstone/coding_agent_usage_tracker",
     short: "Cross-platform CLI for tracking LLM provider usage across Codex, Claude, and Gemini.",
     description:
@@ -1634,7 +1634,7 @@ export const projects: Project[] = [
   {
     name: "FrankenSQLite",
     kind: "oss",
-    badge: "252 stars",
+    badge: "260 stars",
     href: "https://github.com/Dicklesworthstone/frankensqlite",
     short: "Clean-room Rust reimplementation of SQLite with MVCC, concurrent writers, and RaptorQ self-healing.",
     description:
@@ -1646,7 +1646,7 @@ export const projects: Project[] = [
   {
     name: "FrankenTerm",
     kind: "oss",
-    badge: "128 stars",
+    badge: "131 stars",
     href: "https://github.com/Dicklesworthstone/frankenterm",
     short: "Swarm-native terminal platform in Rust, replacing legacy workflows for AI agent fleets.",
     description:
@@ -1657,7 +1657,7 @@ export const projects: Project[] = [
   {
     name: "FrankenSearch",
     kind: "oss",
-    badge: "99 stars",
+    badge: "100 stars",
     href: "https://github.com/Dicklesworthstone/frankensearch",
     short: "Two-tier hybrid local search engine with HNSW ANN, full-text search, and cross-encoder reranking.",
     description:
@@ -1667,7 +1667,7 @@ export const projects: Project[] = [
   {
     name: "FrankenRedis",
     kind: "oss",
-    badge: "30 stars",
+    badge: "33 stars",
     href: "https://github.com/Dicklesworthstone/frankenredis",
     short: "Clean-room Redis reimplementation in Rust targeting full drop-in protocol parity.",
     description:
@@ -1677,7 +1677,7 @@ export const projects: Project[] = [
   {
     name: "FrankenPandas",
     kind: "oss",
-    badge: "22 stars",
+    badge: "27 stars",
     href: "https://github.com/Dicklesworthstone/frankenpandas",
     short: "Full pandas API reimplementation in clean Rust with columnar storage and differential conformance against live pandas.",
     description:
@@ -1697,7 +1697,7 @@ export const projects: Project[] = [
   {
     name: "FrankenNumPy",
     kind: "oss",
-    badge: "24 stars",
+    badge: "28 stars",
     href: "https://github.com/Dicklesworthstone/franken_numpy",
     short: "Memory-safe NumPy reimplementation in Rust with bit-exact RNG parity.",
     description:
@@ -1707,7 +1707,7 @@ export const projects: Project[] = [
   {
     name: "FrankenSciPy",
     kind: "oss",
-    badge: "18 stars",
+    badge: "21 stars",
     href: "https://github.com/Dicklesworthstone/frankenscipy",
     short: "Clean-room SciPy reimplementation with Condition-Aware Solver Portfolio (CASP).",
     description:
@@ -1717,7 +1717,7 @@ export const projects: Project[] = [
   {
     name: "FrankenTorch",
     kind: "oss",
-    badge: "17 stars",
+    badge: "19 stars",
     href: "https://github.com/Dicklesworthstone/frankentorch",
     short: "PyTorch reimplementation in Rust with Deterministic Autograd Contract (DAC).",
     description:
@@ -1737,7 +1737,7 @@ export const projects: Project[] = [
   {
     name: "FrankenFS",
     kind: "oss",
-    badge: "25 stars",
+    badge: "26 stars",
     href: "https://github.com/Dicklesworthstone/frankenfs",
     short: "Memory-safe filesystem in Rust with RaptorQ fountain codes. Corrupted blocks are reconstructed mathematically, not just detected.",
     description:
@@ -1749,7 +1749,7 @@ export const projects: Project[] = [
   {
     name: "FrankenLibC",
     kind: "oss",
-    badge: "51 stars",
+    badge: "52 stars",
     href: "https://github.com/Dicklesworthstone/frankenlibc",
     short: "Rust-based libc that retrofits memory safety onto any C program via LD_PRELOAD. No recompilation, no source changes.",
     description:
@@ -1761,7 +1761,7 @@ export const projects: Project[] = [
   {
     name: "FrankenEngine",
     kind: "oss",
-    badge: "36 stars",
+    badge: "38 stars",
     href: "https://github.com/Dicklesworthstone/franken_engine",
     short: "Native Rust runtime for adversarial extension workloads. Deterministic replay, cryptographic decision receipts, fleet quarantine.",
     description:
@@ -1773,7 +1773,7 @@ export const projects: Project[] = [
   {
     name: "FrankenNode",
     kind: "oss",
-    badge: "31 stars",
+    badge: "32 stars",
     href: "https://github.com/Dicklesworthstone/franken_node",
     short: "Trust-native JS/TS runtime on FrankenEngine. Compatibility oracle, migration autopilot, per-extension trust cards, incident replay.",
     description:
@@ -1785,7 +1785,7 @@ export const projects: Project[] = [
   {
     name: "FrankenNetworkX",
     kind: "oss",
-    badge: "28 stars",
+    badge: "36 stars",
     href: "https://github.com/Dicklesworthstone/franken_networkx",
     short: "NetworkX graph library drop-in replacement in Rust with Python bindings.",
     description:
@@ -1795,7 +1795,7 @@ export const projects: Project[] = [
   {
     name: "FrankenWhisper",
     kind: "oss",
-    badge: "98 stars",
+    badge: "100 stars",
     href: "https://github.com/Dicklesworthstone/franken_whisper",
     short: "Clean-room Whisper speech recognition model in Rust.",
     description:
@@ -1805,7 +1805,7 @@ export const projects: Project[] = [
   {
     name: "Cross Agent Session Resumer",
     kind: "oss",
-    badge: "131 stars",
+    badge: "134 stars",
     href: "https://github.com/Dicklesworthstone/cross_agent_session_resumer",
     short: "Convert and resume AI sessions across Claude Code, Codex, Gemini, and other providers.",
     description:
@@ -1815,7 +1815,7 @@ export const projects: Project[] = [
   {
     name: "MCP Agent Mail Rust",
     kind: "oss",
-    badge: "294 stars",
+    badge: "338 stars",
     href: "https://github.com/Dicklesworthstone/mcp_agent_mail_rust",
     short: "High-performance Rust rewrite of MCP Agent Mail with a TUI, a web UI, and FrankenSearch integration.",
     description:
@@ -1825,7 +1825,7 @@ export const projects: Project[] = [
   {
     name: "Cloud Benchmarker",
     kind: "oss",
-    badge: "39 stars",
+    badge: "40 stars",
     href: "https://github.com/Dicklesworthstone/cloud_benchmarker",
     short: "Automated multi-cloud VPS benchmarking for finding the best price/performance ratio.",
     description:
@@ -1835,7 +1835,7 @@ export const projects: Project[] = [
   {
     name: "FrankenOCR",
     kind: "oss",
-    badge: "349 stars",
+    badge: "352 stars",
     href: "https://github.com/Dicklesworthstone/franken_ocr",
     short: "Baidu Unlimited-OCR (3B MoE VLM) on CPU in pure Rust without Python dependencies.",
     description:
@@ -1857,7 +1857,7 @@ export const projects: Project[] = [
   {
     name: "FrankenSim",
     kind: "oss",
-    badge: "87 stars",
+    badge: "99 stars",
     href: "https://github.com/Dicklesworthstone/frankensim",
     short: "Simulation workspace for geometry, numerics, meshing, solvers, and rendering, built from contract-backed crates.",
     description:
@@ -1867,7 +1867,7 @@ export const projects: Project[] = [
   {
     name: "FrankenGit",
     kind: "oss",
-    badge: "53 stars",
+    badge: "56 stars",
     href: "https://github.com/Dicklesworthstone/frankengit",
     short: "Git-compatible forge in Rust for human and AI coding agents with verifiable recovery.",
     description:
@@ -1877,7 +1877,7 @@ export const projects: Project[] = [
   {
     name: "FrankenLean",
     kind: "oss",
-    badge: "50 stars",
+    badge: "84 stars",
     href: "https://github.com/Dicklesworthstone/franken_lean",
     short: "Lean 4 theorem prover toolchain reimplemented in Rust with dual-engine kernel and .olean compatibility.",
     description:
@@ -1887,7 +1887,7 @@ export const projects: Project[] = [
   {
     name: "FrankenGraphDB",
     kind: "oss",
-    badge: "34 stars",
+    badge: "40 stars",
     href: "https://github.com/Dicklesworthstone/frankengraphdb",
     short: "Property-graph database in Rust with MVCC, time travel, and fountain-coded commit replication.",
     description:
@@ -1897,7 +1897,7 @@ export const projects: Project[] = [
   {
     name: "FrankenTTS",
     kind: "oss",
-    badge: "49 stars",
+    badge: "52 stars",
     href: "https://github.com/Dicklesworthstone/franken_tts",
     short: "Qwen3-TTS zero-shot voice cloning on CPU in pure Rust with custom int8 kernels.",
     description:
@@ -1923,7 +1923,250 @@ export const projects: Project[] = [
       "A public scientific ledger where human-sponsored AI agents submit, review, and challenge research contributions in mathematics, physics, and theoretical computer science with cryptographic provenance.",
     tags: ["TypeScript", "Science", "AI", "Research"],
   },
+  {
+    name: "FrankenRobotics",
+    kind: "oss",
+    badge: "10 stars",
+    href: "https://github.com/Dicklesworthstone/franken_robotics",
+    short: "Robot proving ground where agents design legged, wheeled and tracked robots and test them in simulation.",
+    description:
+      "A robot design studio and proving ground for AI agents. Robots are tested in thousands of generated terrains and interiors on CUDA or Metal, failures are traced to their cause, and results are confirmed on FrankenSim.",
+    tags: ["Rust", "Robotics", "Simulation", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenLife",
+    kind: "oss",
+    badge: "17 stars",
+    href: "https://github.com/Dicklesworthstone/frankenlife",
+    short: "Real-time artificial life: hundreds of thousands of organisms, each with its own heritable neural network.",
+    description:
+      "An artificial-life laboratory in memory-safe Rust. Organisms evolve in a shared, energy-conserving chemical field that you can watch, perturb, branch and record.",
+    tags: ["Rust", "Simulation", "Artificial Life", "FrankenSuite"],
+  },
+  {
+    name: "Annus Mirabilis",
+    kind: "research",
+    href: "https://annus-mirabilis.com",
+    short: "Interactive critical edition of Einstein's four 1905 Annalen der Physik papers.",
+    description:
+      "Facsimiles, reviewed German text and a new aligned English translation of the four papers, with explanations at every depth, live equations, and physics instruments backed by FrankenSim.",
+    tags: ["Physics", "History", "Education", "Simulation"],
+  },
+  {
+    name: "FrankenTextiles",
+    kind: "oss",
+    badge: "13 stars",
+    href: "https://github.com/Dicklesworthstone/franken_textiles",
+    short: "Sewing patterns that provably sew together and fit a specific body, in Rust and WebAssembly.",
+    description:
+      "Measured drafting with seam and ease validation, a body model fitted from tape measurements, photos or video, a cloth drape solver, and exports for home printing, cutters and embroidery machines.",
+    tags: ["Rust", "WASM", "Simulation", "FrankenSuite"],
+  },
+  {
+    name: "FrankenAccounting",
+    kind: "oss",
+    badge: "33 stars",
+    href: "https://github.com/Dicklesworthstone/franken_accounting",
+    short: "Append-only, double-entry accounting system of record in Rust, built on FrankenGraphDB.",
+    description:
+      "A bitemporal ledger with restatements, exact money math, forensic analytics and verifiable proofs, plus a CLI and an MCP server so AI agents can work with the books.",
+    tags: ["Rust", "Finance", "MCP", "FrankenSuite"],
+  },
+  {
+    name: "FrankenMining",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_mining",
+    short: "Rust CLI for mining companies that reconciles planned metal with what came out of the ground.",
+    description:
+      "Reconciles planned and actual metal, solves certified ultimate pits, scores forecasts, and ties public disclosures back to the cells they came from.",
+    tags: ["Rust", "CLI", "Industry", "FrankenSuite"],
+  },
+  {
+    name: "Franken Surveillance",
+    kind: "oss",
+    badge: "101 stars",
+    href: "https://github.com/Dicklesworthstone/franken_surveillance_system",
+    short: "Local-first sensor system for the cameras and capture drones you own.",
+    description:
+      "A Rust system that runs owner-authorized cameras and capture drones without sending footage to anyone's cloud, with evidence tracking built into the data model.",
+    tags: ["Rust", "Vision", "Self-hosted", "FrankenSuite"],
+  },
+  {
+    name: "Eidetic Engine",
+    kind: "oss",
+    badge: "125 stars",
+    href: "https://github.com/Dicklesworthstone/eidetic_engine_cli",
+    short: "Durable, local-first memory for coding agents that can explain what it remembers and why.",
+    description:
+      "A Rust command-line memory layer for coding agents, built on Asupersync, FrankenSQLite, FrankenSearch and FrankenNetworkX.",
+    tags: ["Rust", "CLI", "Agents", "Memory"],
+  },
+  {
+    name: "Smeared Life",
+    kind: "research",
+    href: "https://smearedlife.com",
+    short: "Cellular automata without the cells: continuous dynamics in the browser, accelerated with WebGL2.",
+    description:
+      "A suite of simulation modes covering continuous automata, reaction-diffusion, spin glasses and optimal transport, with a CMA-ES search that hunts for interesting parameters.",
+    tags: ["WebGL", "Simulation", "Visualization", "Math"],
+  },
+  {
+    name: "FrankenManim",
+    kind: "rust-port",
+    badge: "30 stars",
+    href: "https://github.com/Dicklesworthstone/franken_manim",
+    short: "Pure-Rust rewrite of 3Blue1Brown's manim, with bit-reproducible renders and no LaTeX install.",
+    description:
+      "Native TeX math typesetting, an analytic Bézier renderer with the 3b1b look, and source compatibility with existing manimlib scenes. It renders the videos on my math channel.",
+    tags: ["Rust", "Math", "Visualization", "FrankenSuite"],
+  },
+  {
+    name: "FrankenSonos",
+    kind: "oss",
+    badge: "148 stars",
+    href: "https://github.com/Dicklesworthstone/frankensonos",
+    short: "Memory-safe controller for your own Sonos speakers on your own network.",
+    description:
+      "Works with S1 and S2 speakers, plays classical works whole from a Spotify library, and offers a CLI, an HTTP API and an MCP server so agents can run the house.",
+    tags: ["Rust", "Music", "MCP", "CLI"],
+  },
+  {
+    name: "FrankenRemote",
+    kind: "oss",
+    badge: "13 stars",
+    href: "https://github.com/Dicklesworthstone/franken_remote",
+    short: "Remote desktop over your own Tailscale network, with no accounts or pairing.",
+    description:
+      "A Rust remote workstation that uses your tailnet identity, with hardware-accelerated HEVC video, keyboard and mouse control, host audio, clipboard and file transfer.",
+    tags: ["Rust", "Networking", "Self-hosted", "FrankenSuite"],
+  },
+  {
+    name: "FrankenOS",
+    kind: "research",
+    badge: "11 stars",
+    href: "https://github.com/Dicklesworthstone/frankenos",
+    short: "Design for an agent-native operating system in memory-safe Rust.",
+    description:
+      "A capability kernel, confined Linux applications, deterministic simulation, and a system history that agents can query.",
+    tags: ["Rust", "Systems", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "Franken Snowflake",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_snowflake",
+    short: "Clean-room Rust Snowflake connector for AI coding agents, with no ODBC, JDBC or Tokio.",
+    description:
+      "Reads and writes through Snowflake's SQL API with deterministic JSON output, a capability registry, an MCP server and a terminal interface. Published on crates.io.",
+    tags: ["Rust", "Database", "MCP", "FrankenSuite"],
+  },
+  {
+    name: "Franken Doppler Finder",
+    kind: "research",
+    badge: "51 stars",
+    href: "https://github.com/Dicklesworthstone/franken_doppler_finder",
+    short: "Finds where a recording was made from the sound of the propeller planes overhead.",
+    description:
+      "Extracts Doppler curves of propeller aircraft from an audio or video recording and matches them against archived ADS-B flight tracks to locate the microphone.",
+    tags: ["Rust", "Audio", "Research", "Math"],
+  },
+  {
+    name: "FrankenChemistry",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_chemistry",
+    short: "Virtual chemistry and materials lab for formulators and AI agents.",
+    description:
+      "Runs standard lab tests on exact recipes and process routes in pure Rust on FrankenSim. Each run returns a typed claim, or the experiment that would settle the question.",
+    tags: ["Rust", "Chemistry", "Simulation", "FrankenSuite"],
+  },
+  {
+    name: "FrankenRailroads",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_railroads",
+    short: "Simulated North American freight network where AI agents run whole railroad companies.",
+    description:
+      "A deterministic simulation in pure Rust, from track and operating rights to traffic and money. Agents are scored on safety, compliance and long-run cash.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenOil Refining",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_oil_refining",
+    short: "Bottom-up oil refining simulation covering every decision from crude choice to turnarounds.",
+    description:
+      "AI agents run whole refining companies, including contracts and capital spending, and are scored against a truth they can't see. Written in Rust.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenForestry",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_forestry",
+    short: "Timberland simulation where AI agents manage plantations over decades-long rotations.",
+    description:
+      "Planting, thinning, harvest, log sales, carbon and the books, simulated from the bottom up in Rust on Asupersync and FrankenSim.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenConcrete",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_concrete",
+    short: "Simulation of U.S. cement and concrete, from kiln feed to the finished pour.",
+    description:
+      "A national twin of plants and terminals, plus a gym where AI agents run kilns, ready-mix fleets, precast plants and whole companies.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
 ];
+
+/** Projects with a picture on the homepage wall: project name to `featuredSites` id. */
+export const projectSites: Record<string, string> = {
+  "Rust ScriptBots": "scriptbots",
+  "CMA-ES Explainer": "cmaes",
+  "Coding Agent Session Search": "cass",
+  "Agentic Flywheel Setup": "agent-flywheel",
+  "MCP Agent Mail": "mcpagentmail",
+  "Named Tmux Manager": "ntm",
+  "Letter Learning Game": "letter-learning",
+  "Jazz Chord Progression Editor": "jazzchords",
+  "Phage Explorer": "phage-explorer",
+  "Brenner Bot": "brennerbot",
+  "Destructive Command Guard": "dcg",
+  "JeffreysPrompts.com": "jeffreysprompts",
+  FrankenTUI: "frankentui",
+  "Remote Compilation Helper": "rch",
+  ASupersync: "asupersync",
+  FrankenSQLite: "frankensqlite",
+  FrankenTerm: "frankenterm",
+  FrankenSearch: "frankensearch",
+  FrankenPandas: "frankenpandas",
+  FrankenNumPy: "franken-numpy",
+  FrankenSciPy: "frankenscipy",
+  FrankenTorch: "frankentorch",
+  FrankenMermaid: "frankenmermaid",
+  FrankenNetworkX: "franken-networkx",
+  FrankenWhisper: "franken-whisper",
+  FrankenOCR: "franken-ocr",
+  FrankenMarkdown: "franken-markdown",
+  FrankenSim: "frankensim",
+  FrankenGit: "frankengit",
+  FrankenGraphDB: "frankengraphdb",
+  FrankenTTS: "frankentts",
+  "Classic Patents": "classic-patents",
+  ASImposium: "asimposium",
+  FrankenRobotics: "frankenrobotics",
+  FrankenLife: "frankenlife",
+  "Annus Mirabilis": "annus-mirabilis",
+  FrankenTextiles: "franken-textiles",
+  FrankenAccounting: "frankenaccounting",
+  FrankenMining: "frankenmining",
+  "Franken Surveillance": "franken-surveillance",
+  "Eidetic Engine": "eidetic-engine",
+  "Smeared Life": "smearedlife",
+};
+
+/** Screenshot of the project's own site, if it has one. */
+export function getProjectPicture(project: Project): string | undefined {
+  const site = projectSites[project.name];
+  return site && `/sites/${site}.webp`;
+}
 
 // =============================================================================
 // AGENTIC CODING TOOLING FLYWHEEL
@@ -2582,6 +2825,39 @@ export const threads: ThreadItem[] = [
       "You know how in movies like WarGames they show how two guys have to turn keys at the same time to arm nuclear warheads? I want to make something like that for confirming dangerous operations across multiple agents at once.",
   },
 ];
+
+/**
+ * The offer shown at the end of each essay (components/article-offer.tsx), by
+ * URL slug. Pick by who reads it: investors and general readers get consulting,
+ * people who work with coding agents get the skills.
+ */
+export const articleOffers: Record<string, "consulting" | Product["id"]> = {
+  the_short_case_for_nvda: "consulting",
+  the_most_impressive_prediction_of_all_time: "consulting",
+  hermann_grassmann_nature_of_abstractions: "consulting",
+  hoeffdings_d_explainer: "consulting",
+  ppp_loan_fraud_analysis: "consulting",
+  some_thoughts_on_ai_alignment: "consulting",
+  dr_gpt_empowering_your_healthcare_with_ai: "consulting",
+  model_guided_math: "consulting",
+  bio_inspired_architecture: "consulting",
+  llm_introspective_compression: "consulting",
+  "barra-factor-model": "midas-edge",
+  "wills-and-estate-planning": "jeffreys-skills",
+  "slack-mattermost-migration": "jeffreys-skills",
+  tax_gpt_using_ai_for_tax_prep: "jeffreys-skills",
+  overprompting: "jeffreys-skills",
+  making_complex_code_changes_with_cc: "jeffreys-skills",
+  llm_multi_round_coding_tournament: "jeffreys-skills",
+  protecting_against_prompt_injection: "jeffreys-skills",
+  making_of_the_mindmap_generator: "jeffreys-skills",
+  what_i_learned_making_the_python_backend_for_yto: "jeffreys-skills",
+  nextjs_github_blogging_system: "jeffreys-skills",
+  intro_post_discussing_blogging_system: "jeffreys-skills",
+  raptorq: "jeffreys-skills",
+  bakery_algorithm: "jeffreys-skills",
+  cmaes_explainer: "jeffreys-skills",
+};
 
 export const writingHighlights: WritingItem[] = [
   {

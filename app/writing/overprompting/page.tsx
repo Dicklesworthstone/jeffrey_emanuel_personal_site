@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import { OverpromptingArticle } from "@/components/overprompting-article";
 
 const OG_TITLE = "The Overprompting Trap | Jeffrey Emanuel";
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
       {
         url: "/og/overprompting-twitter.jpg",
         width: 1200,
-        height: 600,
+        height: 630,
         alt: OG_TITLE,
       },
     ],
@@ -83,6 +84,7 @@ export default function OverpromptingPage() {
     <>
       <JsonLd data={articleSchema} />
       <OverpromptingArticle />
+      <ArticleOffer slug="overprompting" />
     </>
   );
 }

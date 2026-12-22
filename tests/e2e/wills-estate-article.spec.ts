@@ -81,6 +81,19 @@ async function visitArticle(page: Page, scenario: string) {
   await page.waitForLoadState("networkidle");
 }
 
+// Safari glides to the link (scroll-behavior: smooth), and a click sent
+// mid-glide lands between two entries, so wait until it holds still.
+async function clickTocLink(page: Page, anchor: string) {
+  const link = page.locator(`.sm-toc a[href="#${anchor}"]`);
+  await link.scrollIntoViewIfNeeded();
+  await expect(async () => {
+    const before = await link.boundingBox();
+    await page.waitForTimeout(150);
+    expect(await link.boundingBox()).toEqual(before);
+  }).toPass({ timeout: 5000 });
+  await link.click();
+}
+
 async function expectInViewport(page: Page, selector: string) {
   await expect(async () => {
     const visible = await page.locator(selector).first().evaluate((element) => {
@@ -200,7 +213,7 @@ test.describe("Wills & Estate Planning Article", () => {
 
     for (const anchor of SECTION_ANCHORS) {
       logStep(scenario, `click #${anchor}`);
-      await page.locator(`.sm-toc a[href="#${anchor}"]`).click();
+      await clickTocLink(page, anchor);
       await expect(page).toHaveURL(new RegExp(`#${anchor}$`));
       await expectInViewport(page, `#${anchor}`);
     }
@@ -208,7 +221,8 @@ test.describe("Wills & Estate Planning Article", () => {
     runtime.assertClean();
   });
 
-  test("showcase section and anti-pattern first row are revealed after wheel scrolling", async ({ page }) => {
+  test("showcase section and anti-pattern first row are revealed after wheel scrolling", async ({ page, browserName, isMobile }) => {
+    test.skip(isMobile && browserName === "webkit", "Playwright's phone Safari has no mouse wheel");
     const scenario = "section-reveal-desktop";
     const runtime = captureRuntimeErrors(page);
 
@@ -235,12 +249,12 @@ test.describe("Wills & Estate Planning Article", () => {
     runtime.assertClean();
   });
 
-  test("TOC jump lands below the fixed header and does not fight a user scroll", async ({ page }) => {
+  test("TOC jump lands below the fixed header and does not fight a user scroll", async ({ page, browserName, isMobile }) => {
     const scenario = "toc-jump-no-hijack";
     const runtime = captureRuntimeErrors(page);
 
     await visitArticle(page, scenario);
-    await page.locator('.sm-toc a[href="#faq"]').click();
+    await clickTocLink(page, "faq");
     await expect(page).toHaveURL(/#faq$/);
 
     logStep(scenario, "assert header offset");
@@ -259,13 +273,16 @@ test.describe("Wills & Estate Planning Article", () => {
       .toBeGreaterThanOrEqual(4);
     expect(await headerOffset()).toBeLessThanOrEqual(64);
 
-    logStep(scenario, "scroll away immediately and assert the jump does not snap back");
-    await page.mouse.wheel(0, 1400);
-    await page.waitForTimeout(150);
-    const afterUserScroll = await page.evaluate(() => window.scrollY);
-    await page.waitForTimeout(900);
-    const settled = await page.evaluate(() => window.scrollY);
-    expect(Math.abs(settled - afterUserScroll)).toBeLessThanOrEqual(2);
+    // Playwright's phone Safari has no mouse wheel to scroll away with.
+    if (!(isMobile && browserName === "webkit")) {
+      logStep(scenario, "scroll away immediately and assert the jump does not snap back");
+      await page.mouse.wheel(0, 1400);
+      await page.waitForTimeout(150);
+      const afterUserScroll = await page.evaluate(() => window.scrollY);
+      await page.waitForTimeout(900);
+      const settled = await page.evaluate(() => window.scrollY);
+      expect(Math.abs(settled - afterUserScroll)).toBeLessThanOrEqual(2);
+    }
 
     runtime.assertClean();
   });
@@ -336,7 +353,7 @@ test.describe("Wills & Estate Planning Article", () => {
     runtime.assertClean();
   });
 
-  test("anti-pattern cards flip on hover and keyboard", async ({ page }) => {
+  test("anti-pattern cards flip on hover, tap and keyboard", async ({ page, isMobile }) => {
     const scenario = "anti-pattern-cards";
     const runtime = captureRuntimeErrors(page);
 
@@ -350,16 +367,21 @@ test.describe("Wills & Estate Planning Article", () => {
     });
     await firstCard.scrollIntoViewIfNeeded();
     await expect(firstCard).toBeVisible();
-    await firstCard.hover();
     const firstCardBack = viz.getByText(
       /Retirement accounts pay whoever is on the beneficiary form/i,
     );
-    await expect(firstCardBack).toBeVisible();
+    if (isMobile) {
+      await firstCard.tap();
+      await expect(firstCardBack).toBeVisible();
+    } else {
+      await firstCard.hover();
+      await expect(firstCardBack).toBeVisible();
 
-    await firstCard.click();
+      await firstCard.click();
 
-    await page.mouse.move(0, 0);
-    await expect(firstCardBack).toBeVisible();
+      await page.mouse.move(0, 0);
+      await expect(firstCardBack).toBeVisible();
+    }
 
     const secondCard = viz.getByRole("button", {
       name: /anti-pattern card: the revocable trust that owns nothing/i,
@@ -526,7 +548,8 @@ test.describe("Wills & Estate Planning Article", () => {
       runtime.assertClean();
     });
 
-    test("reveals the showcase section and anti-pattern cards after wheel scrolling", async ({ page }) => {
+    test("reveals the showcase section and anti-pattern cards after wheel scrolling", async ({ page, browserName, isMobile }) => {
+      test.skip(isMobile && browserName === "webkit", "Playwright's phone Safari has no mouse wheel");
       const scenario = "mobile-reveal";
       const runtime = captureRuntimeErrors(page);
 

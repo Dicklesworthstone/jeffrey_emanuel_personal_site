@@ -1,13 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import DemoShowcase from "@/components/demo-showcase";
 import FlywheelVisualization from "@/components/flywheel-visualization";
 import GitHubHeartbeat from "@/components/github-heartbeat";
 import ProjectCard from "@/components/project-card";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
-import { flywheelDescription, products, projects, type Project } from "@/lib/content";
+import {
+  featuredSites,
+  flywheelDescription,
+  getProjectPicture,
+  products,
+  projects,
+  projectSites,
+  type Project,
+} from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { id: string; label: string; matches: (project: Project) => boolean }[] = [
@@ -37,35 +45,46 @@ const SCROLL_ROW =
 
 function ProductRow() {
   return (
-    <ul className="mt-5 grid rounded-2xl border border-slate-700 bg-slate-900 lg:grid-cols-3">
+    <ul className="mt-5 grid gap-3 sm:gap-4 lg:grid-cols-3">
       {products.map((product) => (
         <li
           key={product.id}
-          className="flex flex-col border-t border-slate-700 p-5 first:border-t-0 sm:p-6 lg:border-l lg:border-t-0 lg:first:border-l-0"
+          className="dark flex flex-col rounded-2xl p-6 text-white"
+          style={{ background: product.look.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
         >
-          <h3 className="font-semibold text-brand">{product.name}</h3>
-          <p className="text-[0.9375rem] text-slate-400">{product.audience}</p>
-          <p className="text-balance-pro mt-2 font-display text-xl font-semibold leading-snug text-slate-100">
+          <h3 className="text-lg font-bold">{product.name}</h3>
+          <p className="text-[0.9375rem] text-white/85">{product.audience}</p>
+          <p className="text-balance-pro mt-4 font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.025em]">
             {product.headline}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-auto lg:pt-5">
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-auto lg:pt-7">
             <a
               href={product.href}
               target="_blank"
               rel="noopener"
               data-cta={`projects-product-${product.id}`}
-              className="btn-secondary btn-compact"
+              className="btn-solid"
+              style={{ background: product.look.button, color: product.look.buttonText }}
             >
               {product.cta}
               <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
             </a>
-            <span className="text-[0.9375rem] font-semibold text-slate-100">{product.price}</span>
+            <span className="font-semibold">{product.price}</span>
           </div>
         </li>
       ))}
     </ul>
   );
 }
+
+/** Projects with a picture first, in the homepage wall's order; the rest as written in lib/content.ts. */
+const wallPosition = (project: Project) => {
+  const position = featuredSites.findIndex((site) => site.id === projectSites[project.name]);
+  return position === -1 ? featuredSites.length : position;
+};
+const INDEX = projects
+  .map((project) => ({ project, picture: getProjectPicture(project) }))
+  .sort((a, b) => wallPosition(a.project) - wallPosition(b.project));
 
 export default function ProjectsPage() {
   const [filterId, setFilterId] = useState("all");
@@ -88,8 +107,8 @@ export default function ProjectsPage() {
   // A project has to match the category and any one of the selected tags.
   const visibleProjects = useMemo(() => {
     const filter = FILTERS.find(({ id }) => id === filterId) ?? FILTERS[0];
-    return projects.filter(
-      (project) =>
+    return INDEX.filter(
+      ({ project }) =>
         filter.matches(project) && (selectedTags.size === 0 || project.tags.some((tag) => selectedTags.has(tag)))
     );
   }, [filterId, selectedTags]);
@@ -131,7 +150,7 @@ export default function ProjectsPage() {
                 )}
               >
                 {label}{" "}
-                <span className="text-sm font-normal tabular-nums text-slate-500">
+                <span className="text-sm font-normal text-slate-500">
                   {projects.filter(matches).length}
                 </span>
               </button>
@@ -145,7 +164,7 @@ export default function ProjectsPage() {
           <p role="status" aria-live="polite">
             {isFiltering && (
               <>
-                Showing <span className="font-semibold tabular-nums text-white">{visibleProjects.length}</span>{" "}
+                Showing <span className="font-semibold text-white">{visibleProjects.length}</span>{" "}
                 {visibleProjects.length === 1 ? "project" : "projects"}
               </>
             )}
@@ -177,7 +196,7 @@ export default function ProjectsPage() {
                   index >= TAGS_SHOWN && !showAllTags && !isSelected && "sm:hidden"
                 )}
               >
-                {tag} <span className="font-normal tabular-nums text-slate-500">{count}</span>
+                {tag} <span className="font-normal text-slate-500">{count}</span>
               </button>
             );
           })}
@@ -195,9 +214,9 @@ export default function ProjectsPage() {
           id="projects-grid"
           className="mt-5 grid gap-x-10 border-b border-slate-700 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {visibleProjects.map((project) => (
+          {visibleProjects.map(({ project, picture }) => (
             <li key={project.name}>
-              <ProjectCard project={project} />
+              <ProjectCard project={project} picture={picture} />
             </li>
           ))}
         </ul>

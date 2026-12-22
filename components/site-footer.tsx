@@ -35,7 +35,7 @@ export default function SiteFooter() {
         <div className="border-b border-slate-700 bg-slate-900">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-16 lg:px-8 lg:py-20">
             <div className="max-w-2xl">
-              <p className="text-balance-pro font-display text-3xl font-semibold leading-[1.1] tracking-tight text-slate-100 sm:text-4xl lg:text-5xl">
+              <p className="text-balance-pro font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-100 lg:text-6xl">
                 Putting AI to work at your firm?
               </p>
               <p className="text-pretty-pro mt-4 text-lg leading-relaxed text-slate-300">
@@ -58,11 +58,11 @@ export default function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1.2fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">
-            <p className="font-display text-xl font-semibold tracking-tight text-slate-100">
+            <p className="font-display text-xl font-bold tracking-tight text-slate-100">
               {siteConfig.name}
             </p>
             <p className="mt-3 max-w-xs text-[0.9375rem] leading-relaxed text-slate-400">
-              AI agents, markets and the software in between.
+              Tools for AI agents, and everything I build with them.
             </p>
           </div>
 

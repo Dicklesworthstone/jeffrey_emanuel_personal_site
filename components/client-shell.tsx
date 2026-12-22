@@ -150,28 +150,6 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   // Next's App Router already scrolls new navigations to the top and restores
   // the previous offset on back/forward; a manual scrollTo here defeated the
   // restoration and sent readers back to the top of /writing after an essay.
-  //
-  // The one case it drops is a link to a section of another page ("Products",
-  // the contact page's inquiry button): app/loading.tsx paints first, Next finds
-  // no such section yet and gives up, leaving the old scroll offset. Finish the
-  // jump when the section arrives.
-  useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id || document.getElementById(id)) return;
-
-    const observer = new MutationObserver(() => {
-      const section = document.getElementById(id);
-      if (!section) return;
-      observer.disconnect();
-      section.scrollIntoView({ behavior: "instant" });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    const giveUp = window.setTimeout(() => observer.disconnect(), 5000);
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(giveUp);
-    };
-  }, [pathname]);
 
   // Article routes own their reading-progress bar and a floating TOC toggle in
   // the same corner ScrollToTop would occupy, so the shell renders neither there.

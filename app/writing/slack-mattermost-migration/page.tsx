@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import { SlackMigrationArticle } from "@/components/slack-migration-article";
 
 const OG_TITLE =
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
       {
         url: "/og/slack-mattermost-migration-twitter.jpg",
         width: 1200,
-        height: 600,
+        height: 630,
         alt: OG_TITLE,
       },
     ],
@@ -87,6 +88,7 @@ export default function SlackMigrationPage() {
     <>
       <JsonLd data={articleSchema} />
       <SlackMigrationArticle />
+      <ArticleOffer slug="slack-mattermost-migration" />
     </>
   );
 }

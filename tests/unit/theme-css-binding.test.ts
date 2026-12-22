@@ -144,7 +144,7 @@ describe("the pre-paint script in layout.tsx agrees with the provider", () => {
 
   it("uses a single media-less theme-color so the provider can rewrite it", () => {
     const viewport = /export const viewport = \{([\s\S]*?)\n\};/.exec(layout)?.[1] ?? "";
-    expect(viewport).toContain('themeColor: "#0a0f0d"');
+    expect(viewport).toContain('themeColor: "#0a0a0d"');
     expect(viewport).not.toContain("prefers-color-scheme");
   });
 });

@@ -120,7 +120,7 @@ export function NvidiaPodcastSection() {
               key={podcast.id}
               className="grid gap-x-8 gap-y-1 border-t border-slate-700 py-6 sm:grid-cols-[11rem_minmax(0,1fr)]"
             >
-              <div className="flex flex-wrap gap-x-4 text-[0.9375rem] tabular-nums text-slate-400 sm:block sm:pt-0.5">
+              <div className="flex flex-wrap gap-x-4 text-[0.9375rem] text-slate-400 sm:block sm:pt-0.5">
                 <p className="font-semibold text-slate-200">{podcast.outlet}</p>
                 {podcast.date && <p>{formatDate(podcast.date)}</p>}
                 {podcast.duration && <p>{podcast.duration}</p>}

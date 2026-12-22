@@ -22,7 +22,7 @@ export function NvidiaStory() {
     <>
       <section
         aria-label={hero.headline}
-        className="mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 md:pb-16 md:pt-36 lg:px-8"
+        className="mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 md:pt-36 lg:px-8"
       >
         <p className="mb-3">
           <Eyebrow>
@@ -30,8 +30,8 @@ export function NvidiaStory() {
           </Eyebrow>
         </p>
         <h1
-          className="text-balance-pro font-display font-semibold leading-[1.06] tracking-tight text-slate-100"
-          style={{ fontSize: "clamp(2.5rem, 5.5vw, 4.25rem)" }}
+          className="text-balance-pro font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-100"
+          style={{ fontSize: "clamp(2.75rem, 6.2vw, 5.25rem)" }}
         >
           {hero.headline}
         </h1>
@@ -43,9 +43,8 @@ export function NvidiaStory() {
             Read the Essay
           </Link>
         </div>
-
-        <MarketCapDrop className="mt-12 md:mt-16" />
       </section>
+      <MarketCapDrop />
 
       <SectionShell
         id="essay"
@@ -65,7 +64,7 @@ export function NvidiaStory() {
               className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 border-t border-slate-700 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8"
             >
               <dt className="text-[0.9375rem] leading-7 text-slate-400">{fact.label}</dt>
-              <dd className="text-lg tabular-nums text-slate-100">{fact.value}</dd>
+              <dd className="text-lg text-slate-100">{fact.value}</dd>
             </div>
           ))}
         </dl>

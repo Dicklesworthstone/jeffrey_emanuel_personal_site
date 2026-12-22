@@ -2259,7 +2259,7 @@ export function DeliverablesTreeViz() {
         <a
           href={DELIVERABLE_SKILL_CATALOG_HREF}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="inline-flex min-h-10 items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-cyan-100 transition hover:border-cyan-300/30 hover:text-cyan-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]"
         >
           View in skill catalog
@@ -3961,7 +3961,7 @@ const INSTALL_STEPS: InstallStep[] = [
       <>
         <p>
           Head to{" "}
-          <a href="https://jeffreys-skills.md/dashboard" target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+          <a href="https://jeffreys-skills.md/dashboard" target="_blank" rel="noopener" className="text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
             jeffreys-skills.md/dashboard
           </a>{" "}
           and create an account. The subscription ($20/month) unlocks
@@ -3988,7 +3988,7 @@ const INSTALL_STEPS: InstallStep[] = [
       <>
         <p>
           Visit the{" "}
-          <a href="https://jeffreys-skills.md/skills/wills-and-estate-planning-skill" target="_blank" rel="noopener noreferrer" className="text-amber-300 underline underline-offset-2 hover:text-amber-200">
+          <a href="https://jeffreys-skills.md/skills/wills-and-estate-planning-skill" target="_blank" rel="noopener" className="text-amber-300 underline underline-offset-2 hover:text-amber-200">
             skill page
           </a>
           , click <strong className="text-white">Generate install prompt</strong>,

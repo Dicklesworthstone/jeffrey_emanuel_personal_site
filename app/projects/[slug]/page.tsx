@@ -130,12 +130,12 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
         headingLevel={1}
         aside={
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+            <a href={project.href} target="_blank" rel="noopener" className="btn-secondary">
               View on GitHub
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
             {project.badge && (
-              <span className="tabular-nums text-slate-300">
+              <span className="text-slate-300">
                 {stars ?? project.badge}
                 {stars && <span className="text-slate-500"> stars</span>}
               </span>

@@ -22,12 +22,12 @@ function MediaRow({ item }: { item: MediaItem }) {
       <p className="flex flex-wrap justify-between gap-x-6 text-[0.9375rem]">
         <span className="text-slate-300">{item.outlet}</span>
         {item.date && (
-          <time dateTime={item.date} className="tabular-nums text-slate-500">
+          <time dateTime={item.date} className="text-slate-500">
             {formatDate(item.date)}
           </time>
         )}
       </p>
-      <h3 className="text-balance-pro mt-1 font-display text-xl font-semibold leading-snug text-slate-100">
+      <h3 className="text-balance-pro mt-1 font-display text-xl font-bold leading-snug tracking-tight text-slate-100">
         <a
           href={item.href}
           target="_blank"

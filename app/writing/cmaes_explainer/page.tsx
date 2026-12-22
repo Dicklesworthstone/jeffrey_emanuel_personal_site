@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import ArticleOffer from "@/components/article-offer";
 import { CMAESArticle } from "@/components/cmaes-article";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export default function CMAESPage() {
   return (
     <>
       <CMAESArticle />
+      <ArticleOffer slug="cmaes_explainer" />
     </>
   );
 }

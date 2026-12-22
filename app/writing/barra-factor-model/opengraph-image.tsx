@@ -1,19 +1,9 @@
-import { notFound } from "next/navigation";
-import { createArticleSocialImage, getWritingSocialData, hasWritingSocialData } from "@/lib/article-social-image";
+import { renderInteractiveArticleCard, shareCardSize } from "@/lib/article-social-image";
 
-export const runtime = "edge";
-
-export const alt = "Writing article by Jeffrey Emanuel";
-export const size = {
-  width: 1200,
-  height: 630,
-};
+export const alt = "Factor Risk Models and the Hedge Fund Business | Jeffrey Emanuel";
+export const size = shareCardSize;
 export const contentType = "image/png";
 
 export default function Image() {
-  if (!hasWritingSocialData("barra-factor-model")) {
-    notFound();
-  }
-  const article = getWritingSocialData("barra-factor-model");
-  return createArticleSocialImage(article, "opengraph");
+  return renderInteractiveArticleCard("barra-factor-model");
 }

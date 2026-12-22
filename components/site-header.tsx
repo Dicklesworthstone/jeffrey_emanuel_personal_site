@@ -127,7 +127,7 @@ export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="inline-flex h-11 items-center whitespace-nowrap font-display text-lg font-semibold tracking-tight text-slate-100 transition-colors hover:text-brand sm:text-xl"
+            className="inline-flex h-11 items-center whitespace-nowrap font-display text-lg font-bold tracking-tight text-slate-100 transition-colors hover:text-brand sm:text-xl"
             onClick={() => setOpen(false)}
           >
             {siteConfig.name}

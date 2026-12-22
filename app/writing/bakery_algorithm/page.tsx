@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import ArticleOffer from "@/components/article-offer";
 import { BakeryArticle } from "@/components/bakery-article";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function BakeryPage() {
     <>
       <JsonLd data={articleSchema} />
       <BakeryArticle />
+      <ArticleOffer slug="bakery_algorithm" />
     </>
   );
 }

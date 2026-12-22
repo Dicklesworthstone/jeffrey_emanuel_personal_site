@@ -82,7 +82,7 @@ export function ToolStars({ stars, className }: { stars: number; className?: str
   const count = formatStarCountFull(stars);
   return (
     <span
-      className={cn("whitespace-nowrap text-[0.9375rem] tabular-nums text-slate-300", className)}
+      className={cn("whitespace-nowrap text-[0.9375rem] text-slate-300", className)}
       aria-label={`${count} GitHub stars`}
     >
       <span>{count}</span>
@@ -205,8 +205,8 @@ export const TldrToolCard = memo(function TldrToolCard({
 
       <div>
         <div className={cn("flex items-baseline justify-between gap-4", isCompareMode && "pr-10 lg:pr-0")}>
-          <h3 className="flex items-center gap-2.5 font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100">
-            <DynamicIcon name={tool.icon} className="h-5 w-5 shrink-0 text-slate-500" />
+          <h3 className="flex items-center gap-2.5 font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-100">
+            <DynamicIcon name={tool.icon} className="h-6 w-6 shrink-0 text-brand" />
             {tool.shortName}
           </h3>
           {tool.stars ? <ToolStars stars={tool.stars} /> : null}

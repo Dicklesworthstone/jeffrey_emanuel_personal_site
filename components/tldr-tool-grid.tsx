@@ -113,10 +113,10 @@ function ToolSection({
     // Clears the 64px site header plus the 49px sticky section nav.
     <section id={id} className="scroll-mt-36 pt-14 md:pt-20">
       <h2
-        className="text-balance-pro font-display font-semibold leading-[1.06] tracking-tight text-slate-100"
-        style={{ fontSize: "clamp(1.875rem, 3.6vw, 2.75rem)" }}
+        className="text-balance-pro font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-100"
+        style={{ fontSize: "clamp(2rem, 4.4vw, 3.5rem)" }}
       >
-        {title} <span className="tabular-nums text-slate-500">({count})</span>
+        {title} <span className="text-slate-500">({count})</span>
       </h2>
       <p className="text-pretty-pro mt-4 max-w-2xl text-lg leading-relaxed text-slate-400">{description}</p>
       {/* One tool per row: each card holds a few paragraphs, so it lays its own

@@ -22,7 +22,7 @@ function Reaction({ item, lead }: { item: Endorsement; lead: boolean }) {
       <blockquote
         className={cn(
           "text-pretty-pro font-display text-slate-100",
-          lead ? "text-3xl leading-tight tracking-tight sm:text-4xl" : "text-xl leading-snug"
+          lead ? "text-3xl font-bold leading-[1.1] tracking-[-0.025em] sm:text-5xl" : "text-xl font-medium leading-snug"
         )}
       >
         <p>&ldquo;{item.quote}&rdquo;</p>

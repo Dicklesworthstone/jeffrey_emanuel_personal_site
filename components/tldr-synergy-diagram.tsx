@@ -2,7 +2,7 @@
 
 import { useRef, useMemo, useState, useCallback, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { cn, spectrumHue } from "@/lib/utils";
 import { formatStarCount } from "@/lib/format-stars";
 import type { TldrFlywheelTool } from "@/lib/content";
 
@@ -183,6 +183,11 @@ export function TldrSynergyDiagram({
   const coreTools = useMemo(
     () => tools.filter((t) => t.category === "core"),
     [tools]
+  );
+
+  const hues = useMemo(
+    () => Object.fromEntries(coreTools.map((tool, index) => [tool.id, spectrumHue(index, coreTools.length)])),
+    [coreTools]
   );
 
   // Calculate node positions in a circle
@@ -405,9 +410,9 @@ export function TldrSynergyDiagram({
                 <path
                   key={`${conn.from}-${conn.to}`}
                   d={getCurvedPath(conn.fromPos, conn.toPos)}
-                  className={highlighted ? "stroke-brand" : "stroke-slate-600"}
-                  strokeWidth={highlighted ? 2.25 : 1.25}
-                  opacity={hoveredNode && !highlighted ? 0.35 : 1}
+                  style={{ stroke: hues[highlighted && hoveredNode ? hoveredNode : conn.from] }}
+                  strokeWidth={highlighted ? 2.5 : 1.5}
+                  opacity={highlighted ? 1 : hoveredNode ? 0.15 : 0.6}
                 />
               );
             })}
@@ -426,7 +431,7 @@ export function TldrSynergyDiagram({
               x={VB_CENTER}
               y={VB_CENTER + 1}
               textAnchor="middle"
-              className="fill-slate-100 font-display text-[20px] font-semibold"
+              className="fill-slate-100 font-display text-[20px] font-extrabold tracking-[-0.03em]"
             >
               Flywheel
             </text>
@@ -494,19 +499,19 @@ export function TldrSynergyDiagram({
                   className="stroke-brand opacity-0 group-focus-visible:opacity-100"
                 />
 
-                {/* Canvas-coloured, so the rim and the lines stop at the node's edge */}
+                {/* Filled with the canvas, so the rim and the lines stop at the node's edge. The hue
+                    only tints it, so the label keeps its contrast in both themes. */}
                 <circle
                   cx={pos.x}
                   cy={pos.y}
                   r={NODE_RADIUS}
-                  className={cn(
-                    isHovered
-                      ? "fill-brand stroke-brand"
-                      : isConnected
-                        ? "fill-slate-950 stroke-brand"
-                        : "fill-slate-950 stroke-slate-500"
-                  )}
-                  strokeWidth={isConnected ? 2 : 1.25}
+                  style={{
+                    stroke: hues[tool.id],
+                    fill: isHovered
+                      ? `color-mix(in oklab, ${hues[tool.id]} 30%, var(--site-bg-canvas))`
+                      : "var(--site-bg-canvas)",
+                  }}
+                  strokeWidth={isHovered || isConnected ? 3 : 2}
                 />
 
                 {/* Tool label */}
@@ -514,10 +519,7 @@ export function TldrSynergyDiagram({
                   x={pos.x}
                   y={pos.y + 5}
                   textAnchor="middle"
-                  className={cn(
-                    "pointer-events-none text-[15px] font-semibold",
-                    isHovered ? "fill-on-brand" : "fill-slate-100"
-                  )}
+                  className="pointer-events-none fill-slate-100 text-[15px] font-bold"
                 >
                   {tool.shortName}
                 </text>
@@ -541,7 +543,7 @@ export function TldrSynergyDiagram({
             : "Hover or tap a tool to see its connections. Select it to jump to details."}
         </p>
         {/* Stars: sum of the core tools' counts from lib/data/tldr-tool-stars.json */}
-        <p className="text-center text-[0.9375rem] tabular-nums text-slate-500">
+        <p className="text-center text-[0.9375rem] text-slate-500">
           {coreTools.length} tools, {formatStarCount(totalStars)}+ GitHub stars
         </p>
       </div>

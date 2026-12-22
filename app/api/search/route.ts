@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPublishedPosts } from "@/lib/mdx";
+import { canonicalWritingSlug, getPublishedPosts } from "@/lib/mdx";
 import { writingHighlights } from "@/lib/content";
 
 export const dynamic = "force-static";
@@ -16,7 +16,8 @@ export async function GET() {
   
   // Create a lightweight index for search from markdown posts
   const searchIndex = posts.map((post) => {
-    indexedSlugs.add(post.slug);
+    const slug = canonicalWritingSlug(post.slug);
+    indexedSlugs.add(slug);
     // Strip markdown syntax for smaller payload and better text matching
     const plainText = post.content
       .replace(/`{3}[\s\S]*?`{3}/g, "") // Remove code blocks entirely (usually not what users search for)
@@ -35,7 +36,7 @@ export async function GET() {
 
     return {
       title: post.title || "",
-      slug: post.slug,
+      slug,
       excerpt: post.excerpt || "",
       category: post.category || "Essay",
       tags: post.tags || [],

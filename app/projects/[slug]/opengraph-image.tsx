@@ -1,19 +1,16 @@
 import { notFound } from "next/navigation";
-import { createProjectSocialImage, hasProjectSocialData } from "@/lib/project-social-image";
-
-export const runtime = "edge";
+import { renderShareCard, shareCardSize } from "@/lib/article-social-image";
+import { getProjectSlugs } from "@/lib/content";
+import { projectCard } from "@/lib/project-social-image";
 
 export const alt = "Project by Jeffrey Emanuel";
-export const size = {
-  width: 1200,
-  height: 630,
-};
+export const size = shareCardSize;
 export const contentType = "image/png";
 
+export const generateStaticParams = () => getProjectSlugs().map((slug) => ({ slug }));
+
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  if (!hasProjectSocialData(slug)) {
-    notFound();
-  }
-  return createProjectSocialImage(slug, "opengraph");
+  const card = projectCard((await params).slug);
+  if (!card) notFound();
+  return renderShareCard(card);
 }

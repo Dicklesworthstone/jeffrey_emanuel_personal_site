@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
   components exported here instead of hand-rolling the classes, so the sizes
   and colours stay on one ladder:
 
-    Eyebrow          text-sm semibold, brand                label above a title
-    SectionShell h1  clamp(2.5rem, 5.5vw, 4.25rem) serif    page title
-    SectionShell h2  clamp(1.875rem, 3.6vw, 2.75rem) serif  section title
-    SectionSubhead   text-2xl serif                         sub-section heading
+    Eyebrow          text-[0.9375rem] semibold, brand   label above a title
+    SectionShell h1  clamp(2.75rem, 6.2vw, 5.25rem)     page title
+    SectionShell h2  clamp(2rem, 4.4vw, 3.5rem)         section title
+    SectionSubhead   text-2xl                           sub-section heading
 */
 type EyebrowProps = {
   children: React.ReactNode;
@@ -17,7 +17,7 @@ type EyebrowProps = {
 };
 
 export function Eyebrow({ children, className }: EyebrowProps) {
-  return <span className={cn("text-sm font-semibold text-brand", className)}>{children}</span>;
+  return <span className={cn("text-[0.9375rem] font-semibold text-brand", className)}>{children}</span>;
 }
 
 type SectionSubheadProps = {
@@ -31,7 +31,7 @@ export function SectionSubhead({ children, className, as: Tag = "h2", id }: Sect
   return (
     <Tag
       id={id}
-      className={cn("font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100", className)}
+      className={cn("font-display text-2xl font-bold leading-tight tracking-tight text-slate-100", className)}
     >
       {children}
     </Tag>
@@ -84,13 +84,13 @@ export default function SectionShell({
       className={cn(
         "relative mx-auto max-w-7xl scroll-mt-16 px-4 sm:px-6 lg:px-8",
         // A page title clears the fixed 64px header; section titles just keep rhythm.
-        headingLevel === 1 ? "pb-12 pt-28 md:pb-16 md:pt-36" : "py-14 md:py-20",
+        headingLevel === 1 ? "pb-12 pt-28 md:pb-16 md:pt-36" : "py-12 md:py-20",
         split && "lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16",
         className
       )}
     >
       {/* In the split layout the title stays beside its rows while a long list scrolls past. */}
-      <div className={cn("max-w-3xl", split && "lg:sticky lg:top-28 lg:self-start")}>
+      <div className={cn("max-w-4xl", split && "lg:sticky lg:top-28 lg:self-start")}>
         {eyebrow && (
           <p className="mb-3">
             <Eyebrow>{eyebrow}</Eyebrow>
@@ -98,9 +98,9 @@ export default function SectionShell({
         )}
         <HeadingTag
           id={headingId}
-          className="text-balance-pro font-display font-semibold leading-[1.06] tracking-tight text-slate-100"
+          className="text-balance-pro font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-100"
           style={{
-            fontSize: headingLevel === 1 ? "clamp(2.5rem, 5.5vw, 4.25rem)" : "clamp(1.875rem, 3.6vw, 2.75rem)",
+            fontSize: headingLevel === 1 ? "clamp(2.75rem, 6.2vw, 5.25rem)" : "clamp(2rem, 4.4vw, 3.5rem)",
           }}
         >
           {title}

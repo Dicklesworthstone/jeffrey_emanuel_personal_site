@@ -28,7 +28,7 @@ export default function Timeline({ items }: { items: TimelineItem[] }) {
           key={`${item.org}-${item.period}`}
           className="grid gap-x-8 gap-y-1 border-t border-slate-700 py-4 sm:py-5 sm:grid-cols-[11rem_minmax(0,1fr)]"
         >
-          <p className="text-[0.9375rem] tabular-nums text-slate-400 sm:pt-0.5">{item.period}</p>
+          <p className="text-[0.9375rem] text-slate-400 sm:pt-0.5">{item.period}</p>
           <div>
             <h3 className="text-lg font-semibold leading-snug text-slate-100">{item.org}</h3>
             <p className="mt-0.5 text-[0.9375rem] text-slate-300">

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Libre_Franklin, Source_Serif_4 } from "next/font/google";
+import { Mona_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/content";
 import ClientShell from "@/components/client-shell";
@@ -8,11 +8,11 @@ import { GoogleAnalytics } from "@/components/analytics";
 
 import { ThemeProvider } from "@/components/theme-provider";
 
-// Newspaper pairing: a text serif with a real display cut (the opsz axis) for
-// headings and prose, and a Franklin for everything set small. The variables go
-// on <html>, because the font stacks in globals.css resolve on :root.
-const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin" });
-const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"] });
+// Mona Sans sets the headings (wide, through its wdth axis) and the interface;
+// the serif is only for reading essays, so it isn't preloaded on every page.
+// The variables go on <html>, because the stacks in globals.css resolve on :root.
+const monaSans = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", axes: ["wdth"] });
+const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], preload: false });
 
 function getMetadataBaseUrl(): URL {
   const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -36,7 +36,7 @@ export const viewport = {
   viewportFit: "cover", // For iPhone X+ notch
   // A single (media-less) tag: the theme is chosen by the site's own toggle,
   // not the OS, and ThemeProvider rewrites this value when it changes.
-  themeColor: "#0a0f0d",
+  themeColor: "#0a0a0d",
 };
 
 export const metadata: Metadata = {
@@ -85,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${franklin.variable} ${sourceSerif.variable} scroll-smooth bg-slate-950 text-slate-100`}
+      className={`${monaSans.variable} ${sourceSerif.variable} scroll-smooth bg-slate-950 text-slate-100`}
       suppressHydrationWarning
     >
       <head>
@@ -109,7 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Must stay in lockstep with resolveStoredTheme() in theme-provider. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var t="dark";try{if(localStorage.getItem("theme")==="light")t="light"}catch(e){}document.documentElement.classList.add(t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f4f8f6")}})();`,
+            __html: `(function(){var t="dark";try{if(localStorage.getItem("theme")==="light")t="light"}catch(e){}document.documentElement.classList.add(t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f7f7f9")}})();`,
           }}
         />
       </head>

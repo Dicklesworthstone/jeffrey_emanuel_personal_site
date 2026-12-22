@@ -1,53 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type BaseSyntheticEvent, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { useForm, useWatch, type DefaultValues } from "react-hook-form";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/lib/utils";
+import {
+  BUDGET_OPTIONS,
+  HELP_OPTIONS,
+  MESSAGE_MAX_LABEL,
+  MESSAGE_MAX_LENGTH,
+  TIMELINE_OPTIONS,
+  composeInquiryEmail,
+  inquirySchema,
+  type Inquiry,
+} from "@/lib/consulting-inquiry";
 // Only siteConfig is needed: import from the small site-config module, not
 // lib/content, so /consulting doesn't ship the full content chunk (see lib/site-config.ts).
 import { siteConfig } from "@/lib/site-config";
 import { trackEvent } from "@/components/analytics";
 import CopyButton from "@/components/copy-button";
 
-/** Keeps the mailto: URL under the ~2,000-char limit of common mail clients. */
-const MESSAGE_MAX_LENGTH = 1500;
-const MESSAGE_MAX_LABEL = MESSAGE_MAX_LENGTH.toLocaleString("en-US");
 /** The counter only appears once the limit is close enough to matter. */
 const COUNTER_FROM = MESSAGE_MAX_LENGTH - 300;
 
-const HELP_OPTIONS = [
-  "Workflow and automation",
-  "Market and risk analysis",
-  "Staff enablement",
-  "IC or board briefing",
-  "Something else",
-] as const;
-
-const TIMELINE_OPTIONS = ["As soon as possible", "Within 1 month", "Within 3 months", "Within 6 months", "Flexible"] as const;
-
-const BUDGET_OPTIONS = ["Under $10K", "$10K to $25K", "$25K to $50K", "$50K to $100K", "$100K+", "Flexible"] as const;
-
-const formSchema = z.object({
-  name: z.string().trim().min(1, "Please add your name"),
-  email: z.string().trim().min(1, "Please add your email").email("That doesn't look like an email address"),
-  company: z.string().trim(),
-  role: z.string().trim(),
-  help: z.array(z.enum(HELP_OPTIONS)),
-  timeline: z.string(),
-  budget: z.string(),
-  message: z
-    .string()
-    .trim()
-    .min(1, "Please say a little about what you need")
-    .max(MESSAGE_MAX_LENGTH, `Please keep this under ${MESSAGE_MAX_LABEL} characters`),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-const defaultValues: DefaultValues<FormValues> = {
+const defaultValues: DefaultValues<Inquiry> = {
   name: "",
   email: "",
   company: "",
@@ -58,23 +35,33 @@ const defaultValues: DefaultValues<FormValues> = {
   message: "",
 };
 
-/** Subject and body for the mail app. Fields left blank are left out. */
-function composeEmail(data: FormValues): { subject: string; body: string } {
-  const details = [
-    ["Name", data.name],
-    ["Email", data.email],
-    ["Firm", data.company],
-    ["Role", data.role],
-    ["Help with", data.help.join(", ")],
-    ["Timeline", data.timeline],
-    ["Budget", data.budget],
-  ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
+/**
+ * What the visitor sees after submitting. "draft" is an email they still have to
+ * send themselves, either because this deployment has no mail key (`handedOff`)
+ * or because sending it from here just failed.
+ */
+type Outcome =
+  | { kind: "sent"; replyTo: string }
+  | { kind: "draft"; handedOff: boolean; subject: string; body: string };
 
-  return {
-    subject: `Consulting inquiry from ${data.name}${data.company ? ` at ${data.company}` : ""}`,
-    body: `${data.message}\n\n${details.join("\n")}`,
-  };
+/** True only once the server confirms that the email went out. */
+async function sendInquiry(inquiry: Inquiry, website: string): Promise<boolean> {
+  try {
+    const response = await fetch("/api/consulting", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...inquiry, website }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
+
+const mailtoUrl = ({ subject, body }: { subject: string; body: string }) =>
+  `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+const outcomeHeadingClass = "font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100";
 
 // 16px text: anything smaller makes iOS Safari zoom the page on focus.
 const controlClass =
@@ -111,10 +98,13 @@ function Field({
   );
 }
 
-export default function ConsultingIntakeForm() {
-  // What we asked the mail app to send, kept so the visitor can copy it if the
-  // mailto: hand-off did nothing.
-  const [composed, setComposed] = useState<{ subject: string; body: string } | null>(null);
+/**
+ * With `sendsDirectly` the server emails the inquiry. Without it, or if that
+ * fails, the visitor gets the finished message to send from their own mail app,
+ * so an inquiry is never lost.
+ */
+export default function ConsultingIntakeForm({ sendsDirectly }: { sendsDirectly: boolean }) {
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const doneHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const {
@@ -122,50 +112,76 @@ export default function ConsultingIntakeForm() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues, mode: "onTouched" });
+    formState: { errors, isSubmitting },
+  } = useForm<Inquiry>({ resolver: zodResolver(inquirySchema), defaultValues, mode: "onTouched" });
 
   const messageLength = (useWatch({ control, name: "message" }) ?? "").length;
 
   useEffect(() => {
-    if (composed) doneHeadingRef.current?.focus();
-  }, [composed]);
+    if (outcome) doneHeadingRef.current?.focus();
+  }, [outcome]);
 
-  const onSubmit = (data: FormValues) => {
-    const email = composeEmail(data);
-    setComposed(email);
-    // No personal details go to analytics, only that an inquiry was started.
-    trackEvent("generate_lead", { method: "consulting_form" });
-    // This page has no server-side send: the visitor's mail app delivers it.
-    window.location.assign(
-      `mailto:${siteConfig.email}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.body)}`
-    );
+  const onSubmit = async (inquiry: Inquiry, event?: BaseSyntheticEvent) => {
+    if (sendsDirectly) {
+      const website = new FormData(event?.target).get("website");
+      const sent = await sendInquiry(inquiry, String(website ?? ""));
+      if (sent) {
+        // No personal details go to analytics, only that an inquiry arrived.
+        trackEvent("generate_lead", { method: "consulting_form" });
+        setOutcome({ kind: "sent", replyTo: inquiry.email });
+        return;
+      }
+    }
+
+    const email = composeInquiryEmail(inquiry);
+    setOutcome({ kind: "draft", handedOff: !sendsDirectly, ...email });
+    if (sendsDirectly) return;
+    trackEvent("generate_lead", { method: "consulting_form_draft" });
+    window.location.assign(mailtoUrl(email));
   };
 
-  if (composed) {
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(siteConfig.email)}&su=${encodeURIComponent(composed.subject)}&body=${encodeURIComponent(composed.body)}`;
+  const startOver = () => {
+    reset(defaultValues);
+    setOutcome(null);
+  };
+
+  if (outcome?.kind === "sent") {
     return (
       <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-8">
-        <h3
-          ref={doneHeadingRef}
-          tabIndex={-1}
-          className="font-display text-2xl font-semibold leading-tight tracking-tight text-slate-100"
-        >
-          One step left: send the email
+        <h3 ref={doneHeadingRef} tabIndex={-1} className={outcomeHeadingClass}>
+          Your message is on its way
         </h3>
         <p className="text-pretty-pro mt-3 leading-relaxed text-slate-300">
-          Your email app should have opened with the message below, ready to send.
-          If it didn&apos;t, open it in Gmail, or copy it and send it to{" "}
-          <a href={`mailto:${siteConfig.email}`} className="link-brand">
+          I&apos;ll reply to <span className="font-semibold text-slate-100">{outcome.replyTo}</span> within a few days.
+        </p>
+        <button type="button" onClick={startOver} className="link-brand mt-4 min-h-11 text-[0.9375rem]">
+          Send another
+        </button>
+      </div>
+    );
+  }
+
+  if (outcome) {
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(siteConfig.email)}&su=${encodeURIComponent(outcome.subject)}&body=${encodeURIComponent(outcome.body)}`;
+    return (
+      <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-8">
+        <h3 ref={doneHeadingRef} tabIndex={-1} className={outcomeHeadingClass}>
+          {outcome.handedOff ? "One step left: send the email" : "That didn't send. Your message is safe here."}
+        </h3>
+        <p className="text-pretty-pro mt-3 leading-relaxed text-slate-300">
+          {outcome.handedOff
+            ? "Your email app should have opened with the message below, ready to send. If it didn't, open it in Gmail, or copy it and send it to "
+            : "Something went wrong on my end. Please open it in Gmail or your email app, or copy it and send it to "}
+          <a href={mailtoUrl(outcome)} className="link-brand">
             {siteConfig.email}
           </a>
           .
         </p>
 
         <div className="mt-6 rounded-lg border border-slate-700 bg-slate-950 p-4 sm:p-5">
-          <p className="font-semibold text-slate-100">{composed.subject}</p>
+          <p className="font-semibold text-slate-100">{outcome.subject}</p>
           <p className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed text-slate-300">
-            {composed.body}
+            {outcome.body}
           </p>
         </div>
 
@@ -175,24 +191,17 @@ export default function ConsultingIntakeForm() {
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
           <span className="inline-flex items-center gap-2.5 text-[0.9375rem] text-slate-400">
-            <CopyButton text={`Subject: ${composed.subject}\n\n${composed.body}`} />
+            <CopyButton text={`Subject: ${outcome.subject}\n\n${outcome.body}`} />
             Copy the message
           </span>
           <button
             type="button"
-            onClick={() => setComposed(null)}
+            onClick={() => setOutcome(null)}
             className="link-brand min-h-11 text-[0.9375rem]"
           >
-            Edit it
+            {outcome.handedOff ? "Edit it" : "Go back and try again"}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              reset(defaultValues);
-              setComposed(null);
-            }}
-            className="link-brand min-h-11 text-[0.9375rem]"
-          >
+          <button type="button" onClick={startOver} className="link-brand min-h-11 text-[0.9375rem]">
             Start over
           </button>
         </div>
@@ -310,12 +319,15 @@ export default function ConsultingIntakeForm() {
       ))}
 
       <div className="sm:col-span-2">
-        <button type="submit" className="btn-primary w-full sm:w-auto">
-          Continue in your email app
+        {/* Spam trap: hidden from people and assistive tech, filled in by bots. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:cursor-wait sm:w-auto">
+          {!sendsDirectly ? "Continue in your email app" : isSubmitting ? "Sending…" : "Send inquiry"}
         </button>
         <p className="text-pretty-pro mt-3 text-sm leading-relaxed text-slate-400">
-          This opens a draft with everything filled in. Nothing is sent until you
-          press send there.
+          {sendsDirectly
+            ? "This goes straight to my inbox. Your details are only used to reply to you."
+            : "This opens a draft with everything filled in. Nothing is sent until you press send there."}
         </p>
       </div>
     </form>
