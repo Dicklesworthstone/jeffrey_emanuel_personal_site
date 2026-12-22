@@ -52,17 +52,7 @@ export default function ServiceWorkerRegistration() {
         window.addEventListener("load", registerServiceWorker);
       }
 
-      // Handle controller change (when a new SW takes over). Intentionally a
-      // no-op: no auto-reload (see the note on `updateReady` above).
-      const handleControllerChange = () => {
-        // New service worker activated
-      };
-      navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
-
-      return () => {
-        window.removeEventListener("load", registerServiceWorker);
-        navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
-      };
+      return () => window.removeEventListener("load", registerServiceWorker);
     }
     return;
   }, []);
@@ -72,20 +62,20 @@ export default function ServiceWorkerRegistration() {
   return (
     <div
       role="status"
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[80] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-slate-900/95 px-4 py-2 text-sm text-slate-200 shadow-lg backdrop-blur"
+      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-[80] mx-auto flex w-fit items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-200 shadow-lg"
     >
       <span>A newer version of this site is ready.</span>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="min-h-11 rounded-full px-3 font-medium text-cyan-300 transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+        className="min-h-11 rounded-lg px-3 font-semibold text-brand transition-colors hover:text-brand-strong"
       >
         Refresh
       </button>
       <button
         type="button"
         onClick={() => setUpdateReady(false)}
-        className="min-h-11 rounded-full px-3 text-slate-400 transition-colors hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+        className="min-h-11 rounded-lg px-3 text-slate-400 transition-colors hover:text-slate-200"
       >
         Later
       </button>

@@ -220,10 +220,6 @@ function getInitialCapabilities(): DeviceCapabilities {
 }
 
 /**
- * Hook to get device capabilities and quality settings for Three.js rendering.
- * Re-evaluates on visibility change and orientation change.
- */
-/**
  * Value-equality for capability snapshots. Every consumer keys `useMemo`
  * geometry on the capabilities/quality object, so a fresh-but-identical
  * object on tab-return or rotation used to rebuild whole Three.js scenes.
@@ -243,6 +239,10 @@ function sameCapabilities(a: DeviceCapabilities, b: DeviceCapabilities): boolean
   );
 }
 
+/**
+ * Hook to get device capabilities and quality settings for Three.js rendering.
+ * Re-evaluates on visibility change and orientation change.
+ */
 export function useDeviceCapabilities() {
   // Initialize with SSR-safe defaults and honor reduced-motion immediately on client.
   const [capabilities, setCapabilities] = useState<DeviceCapabilities>(() => getInitialCapabilities());
@@ -390,32 +390,4 @@ export function useMobileOptimizations() {
       document.documentElement.style.removeProperty("--mobile-viewport-width");
     };
   }, []);
-}
-
-/**
- * Utility function to detect if user is on mobile device.
- * This is NOT a React hook - it's a simple detection function.
- */
-export function checkIsMobile(): boolean {
-  if (typeof window === "undefined") return false;
-  return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-}
-
-/**
- * Alias for checkIsMobile for convenience
- */
-export const isMobile = checkIsMobile;
-
-/**
- * Get static device capabilities (non-reactive, for use in non-component contexts)
- */
-export function getDeviceCapabilities(): DeviceCapabilities {
-  return detectCapabilities();
-}
-
-/**
- * Get static quality settings (non-reactive, for use in non-component contexts)
- */
-export function getStaticQualitySettings(): QualitySettings {
-  return getQualitySettings(detectCapabilities());
 }

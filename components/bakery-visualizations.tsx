@@ -534,8 +534,8 @@ export function ProcessNexus() {
   );
   const [processes, setProcesses] = useState<NexusProcess[]>(initialProcesses);
   const [activeId, setActiveId] = useState<number | null>(null);
-  const [checkingId, setCheckingId] = useState<number | null>(null);
-  const [targetId, setTargetId] = useState<number | null>(null);
+  // The latest check in the ring: process `by` is looking at process `target`.
+  const [check, setCheck] = useState<{ by: number; target: number } | null>(null);
   const [radius, setRadius] = useState(240);
   const isMountedRef = useRef(true);
   const processesRef = useRef<NexusProcess[]>(initialProcesses);
@@ -588,12 +588,11 @@ export function ProcessNexus() {
     // Phase 2: Verifying Consensus (The Ring) — Lamport's actual wait rule:
     // let each peer finish choosing, then defer to any peer whose
     // (ticket, id) pair precedes ours until it releases its ticket.
-    setCheckingId(id);
     for (let j = 0; j < numProcesses; j++) {
       if (id === j) continue;
       if (!isMountedRef.current) return;
 
-      setTargetId(j);
+      setCheck({ by: id, target: j });
       lightTap();
       await new Promise(r => setTimeout(r, window.innerWidth < MOBILE_BREAKPOINT ? 400 : 600));
       await waitUntil(() => !processesRef.current[j]?.choosing);
@@ -604,8 +603,8 @@ export function ProcessNexus() {
       });
       if (!isMountedRef.current) return;
     }
-    setCheckingId(null);
-    setTargetId(null);
+    // Another process may have started its own checks since; leave those showing.
+    setCheck((current) => (current?.by === id ? null : current));
 
     if (!isMountedRef.current) return;
 
@@ -623,15 +622,20 @@ export function ProcessNexus() {
     lightTap();
   };
 
-  const waiting = processes.filter((p) => p.state === "WAITING" || p.state === "CHOOSING");
+  const listOf = (state: NexusProcess["state"]) =>
+    processes.filter((p) => p.state === state).map((p) => `P${p.id}`).join(", ");
+  const waiting = listOf("WAITING");
+  const choosing = listOf("CHOOSING");
   const statusText =
     activeId !== null
-      ? `P${activeId} holds the lock (ticket ${processes[activeId]?.number ?? "?"})${waiting.length ? ` · ${waiting.map((p) => `P${p.id}`).join(", ")} waiting` : ""}`
-      : checkingId !== null && targetId !== null
-        ? `P${checkingId} (ticket ${processes[checkingId]?.number ?? "?"}) is checking P${targetId}`
-        : waiting.length
-          ? `${waiting.map((p) => `P${p.id}`).join(", ")} choosing a ticket`
-          : "All processes idle — click a node to request entry";
+      ? `P${activeId} holds the lock (ticket ${processes[activeId]?.number ?? "?"})${waiting && ` · ${waiting} waiting`}`
+      : check
+        ? `P${check.by} (ticket ${processes[check.by]?.number ?? "?"}) is checking P${check.target}`
+        : choosing
+          ? `${choosing} choosing a ticket`
+          : waiting
+            ? `${waiting} waiting`
+            : "All processes idle — click a node to request entry";
 
   return (
     <div className="ba-viz-container h-[420px] sm:h-[500px] md:h-[750px] flex items-center justify-center p-0 overflow-hidden relative">
@@ -682,8 +686,7 @@ export function ProcessNexus() {
         const x = Math.cos(angle) * radius;
         const y = Math.sin(angle) * radius;
 
-        const isTarget = targetId === i;
-        const isChecker = checkingId === i;
+        const isTarget = check?.target === i;
 
         return (
           <div key={i} className="absolute transition-all duration-1000 z-20" style={{ transform: `translate(${x}px, ${y}px)` }}>
@@ -711,7 +714,7 @@ export function ProcessNexus() {
             {/* Connection beam using SVG. The 600×600 canvas is centred on this
                 node (offset −300px, −300px) so (300, 300) is the node centre and
                 the target node lands at (300 + Δx, 300 + Δy). */}
-            {isChecker && targetId !== null && (
+            {check?.by === i && (
                <div className="absolute top-1/2 left-1/2 pointer-events-none overflow-visible -z-10" aria-hidden="true">
                   <svg width="600" height="600" className="absolute -left-[300px] -top-[300px] pointer-events-none overflow-visible">
                      <defs>
@@ -726,8 +729,8 @@ export function ProcessNexus() {
                        initial={{ pathLength: 0, opacity: 0 }}
                        animate={{ pathLength: 1, opacity: 0.6 }}
                        x1="300" y1="300"
-                       x2={300 + (Math.cos((targetId / numProcesses) * Math.PI * 2 - Math.PI / 2) * radius) - x}
-                       y2={300 + (Math.sin((targetId / numProcesses) * Math.PI * 2 - Math.PI / 2) * radius) - y}
+                       x2={300 + (Math.cos((check.target / numProcesses) * Math.PI * 2 - Math.PI / 2) * radius) - x}
+                       y2={300 + (Math.sin((check.target / numProcesses) * Math.PI * 2 - Math.PI / 2) * radius) - y}
                        stroke={COLORS.amber}
                        strokeWidth="2"
                        strokeDasharray="8 8"

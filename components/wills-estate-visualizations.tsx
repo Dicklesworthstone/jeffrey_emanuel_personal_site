@@ -2861,11 +2861,11 @@ function getNetWorthBucket(value: number) {
   return "30m-100m";
 }
 
-function emitPricingCalcChanged(netWorth: number, numChips: number) {
+function emitPricingCalcChanged(netWorthBucket: string, numChips: number) {
   if (typeof window === "undefined") return;
   if (navigator.doNotTrack === "1") return;
   const payload = {
-    net_worth_bucket: getNetWorthBucket(netWorth),
+    net_worth_bucket: netWorthBucket,
     num_chips: numChips,
   };
   if (process.env.NODE_ENV !== "production") {
@@ -2903,9 +2903,7 @@ export function PricingComparisonViz() {
   const attorneyEstimate = useMemo(() => {
     const complexityPremium = numChips * PRICING_ATTORNEY_COMPLEXITY_PREMIUM;
     const netWorthPremium = Math.max(0, netWorth - 1_000_000) * PRICING_ATTORNEY_NET_WORTH_RATE;
-    return roundAttorneyEstimate(
-      Math.max(PRICING_ATTORNEY_MIN, PRICING_ATTORNEY_MIN + netWorthPremium + complexityPremium),
-    );
+    return roundAttorneyEstimate(PRICING_ATTORNEY_MIN + netWorthPremium + complexityPremium);
   }, [netWorth, numChips]);
 
   const savingsVsAttorney = Math.max(0, attorneyEstimate - PRICING_STACK_MONTHLY_MIN);
@@ -2915,10 +2913,13 @@ export function PricingComparisonViz() {
   ).map((chip) => chip.label);
   const isDefaultScenario = netWorth === defaultNetWorth && numChips === 0;
 
+  // The event carries the bucket, so report a change of bucket. Watching the
+  // exact figure sent the same event for every step of a drag.
+  const netWorthBucket = getNetWorthBucket(netWorth);
   useEffect(() => {
     if (!hasInteractedRef.current) return;
-    emitPricingCalcChanged(netWorth, numChips);
-  }, [netWorth, numChips]);
+    emitPricingCalcChanged(netWorthBucket, numChips);
+  }, [netWorthBucket, numChips]);
 
   const toggleChip = (chipId: string) => {
     hasInteractedRef.current = true;

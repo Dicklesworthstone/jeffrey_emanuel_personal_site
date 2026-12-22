@@ -45,11 +45,6 @@ const READY_TIMEOUT_MS = 60_000;
 const FETCH_TIMEOUT_MS = 30_000;
 const FETCH_RETRIES = 2;
 
-function fatal(msg: string): never {
-  console.error(`[prerender-og] ${msg}`);
-  process.exit(1);
-}
-
 async function waitForReady(url: string, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   let lastError: unknown;
@@ -65,7 +60,8 @@ async function waitForReady(url: string, timeoutMs: number): Promise<void> {
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  fatal(`server never became ready at ${url}: ${String(lastError)}`);
+  // Throw rather than exit: main() has to stop the server it started.
+  throw new Error(`server never became ready at ${url}`, { cause: lastError });
 }
 
 async function fetchPngOnce(url: string): Promise<Buffer> {
@@ -103,7 +99,7 @@ async function fetchPng(url: string): Promise<Buffer> {
       }
     }
   }
-  fatal(`GET ${url} failed after ${FETCH_RETRIES + 1} attempts: ${String(lastError)}`);
+  throw new Error(`GET ${url} failed after ${FETCH_RETRIES + 1} attempts`, { cause: lastError });
 }
 
 async function renderAll(): Promise<void> {
@@ -153,7 +149,8 @@ async function main(): Promise<void> {
   process.on("SIGTERM", () => shutdown(143));
   server.on("exit", (code) => {
     if (!shuttingDown) {
-      fatal(`next server exited unexpectedly with code ${code ?? "null"}`);
+      console.error(`[prerender-og] next server exited unexpectedly with code ${code ?? "null"}`);
+      process.exit(1);
     }
   });
 

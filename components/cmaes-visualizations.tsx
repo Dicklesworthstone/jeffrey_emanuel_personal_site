@@ -1052,8 +1052,11 @@ export function BenchmarkRunner() {
 
           <div className="space-y-6">
             <div className="text-xs font-black uppercase text-slate-500 tracking-widest">Internal State Snapshot</div>
-            <p className="text-xs text-slate-400 mb-0 leading-relaxed">Top-left 3×3 block of the covariance matrix <span className="font-mono">C</span>.</p>
-            <div className="grid grid-cols-3 gap-3" role="img" aria-label={currentC.length ? `Covariance block: ${currentC.map(r => r.map(v => v.toFixed(2)).join(" ")).join("; ")}` : "Covariance block not yet computed"}>
+            <p className="text-xs text-slate-400 mb-0 leading-relaxed">
+              {currentC.length === 2 ? "The 2×2 covariance matrix " : "Top-left 3×3 block of the covariance matrix "}
+              <span className="font-mono">C</span>.
+            </p>
+            <div className={cn("grid gap-3", currentC.length === 2 ? "grid-cols-2" : "grid-cols-3")} role="img" aria-label={currentC.length ? `Covariance block: ${currentC.map(r => r.map(v => v.toFixed(2)).join(" ")).join("; ")}` : "Covariance block not yet computed"}>
               {(currentC.length > 0 ? currentC : Array(3).fill(new Array(3).fill(0))).map((row: number[], i: number) =>
                 row.map((val: number, j: number) => (
                   <div key={`${i}-${j}`} className={cn("h-12 flex items-center justify-center font-mono text-xs rounded-xl border transition-all duration-500 shadow-sm",
@@ -1247,50 +1250,52 @@ export function RestartViz() {
   }, []);
   const runId = useRef(0);
 
-  const objective = useCallback((x: number[]) => {
-    return 10 + x.reduce((a, b) => a + b*b - 10 * Math.cos(2 * Math.PI * b), 0);
-  }, []);
-
   const run = useCallback(async () => {
     const id = ++runId.current;
     const stillCurrent = () => aliveRef.current && runId.current === id;
     setIsRunning(true);
-    let currentPopSize = 6;
-    setPopSize(currentPopSize);
     setGeneration(0);
-    setRestarts(0);
     setBestVal(null);
 
     // Track the live best value locally — reading the `bestVal` state here
     // would see the stale value captured when the callback was created.
     let liveBest = Infinity;
 
-    for (let restart = 0; restart < 3; restart++) {
+    // The first run plus five restarts, doubling the population each time. That
+    // is enough to find the minimum of 2-D Rastrigin nearly every time.
+    for (let restart = 0; restart <= 5 && liveBest >= 1e-6; restart++) {
+      const currentPopSize = 6 * 2 ** restart;
       setRestarts(restart);
+      setPopSize(currentPopSize);
       const solver = new ProCMAES(2, [4, 4], 1.0);
       solver.setLambda(currentPopSize);
 
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 100; i++) {
         const samples = solver.sample();
-        const fitnesses = samples.map(objective);
+        const fitnesses = samples.map(BENCHMARKS.Rastrigin);
         solver.update(samples, fitnesses);
         const best = Math.min(...fitnesses);
         liveBest = Math.min(liveBest, best);
         setBestVal(liveBest);
         setGeneration(g => g + 1);
-        if (best < 1e-6) break;
-        await new Promise(r => setTimeout(r, 40));
+        // Stop at the minimum, or once every sample scores the same: the run
+        // has settled into one valley and will not leave it.
+        if (best < 1e-6 || Math.max(...fitnesses) - best < 1e-6) break;
+        await new Promise(r => setTimeout(r, 25));
         if (!stillCurrent()) return;
       }
-
-      if (liveBest < 1e-6) break;
-      currentPopSize *= 2;
-      setPopSize(currentPopSize);
     }
     setIsRunning(false);
-  }, [objective]);
+  }, []);
 
   const found = bestVal !== null && bestVal < 1e-3;
+  const status = found
+    ? "Global Minimum Found"
+    : isRunning
+      ? "Searching..."
+      : bestVal === null
+        ? "Idle"
+        : "Stuck in a Local Minimum";
   const progressPct = bestVal === null ? 0 : Math.max(0, Math.min(100, (1 - bestVal / 10) * 100));
 
   return (
@@ -1339,7 +1344,7 @@ export function RestartViz() {
             <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
               <div className="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em]">Convergence Path · {restarts} restart{restarts === 1 ? "" : "s"}</div>
               <div className={cn("px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest", found ? "bg-emerald-500/20 text-emerald-400" : "bg-purple-500/20 text-purple-400")} aria-live="polite">
-                {found ? "Global Minimum Found" : (bestVal === null ? "Idle" : "Searching...")}
+                {status}
               </div>
             </div>
             <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressPct)} aria-label="Progress toward the global minimum">

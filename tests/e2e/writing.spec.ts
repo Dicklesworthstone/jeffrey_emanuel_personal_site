@@ -91,3 +91,23 @@ test.describe("Hoeffding's D article", () => {
     await expect(page.getByText(/visualization could not be rendered/i)).toHaveCount(0);
   });
 });
+
+test.describe("CMA-ES article", () => {
+  // The restart demo scored points with a formula that went down to -10, so it
+  // announced the global minimum every time without ever getting there.
+  test("claims the global minimum only when the restart demo reached it", async ({ page }) => {
+    await page.goto("/writing/cmaes_explainer");
+    const start = page.getByRole("button", { name: "Execute IPOP-CMA-ES" });
+    await start.scrollIntoViewIfNeeded();
+    await start.click();
+
+    const badge = page.getByText(/^(Global Minimum Found|Stuck in a Local Minimum)$/);
+    await expect(badge).toBeVisible({ timeout: 45_000 });
+    await expect(start).toBeEnabled({ timeout: 45_000 });
+
+    // Rastrigin's lowest value is 0, and its next valley sits at about 1.
+    const best = Number(await page.getByText("Best So Far").locator("xpath=following-sibling::*").textContent());
+    expect(best).toBeGreaterThanOrEqual(0);
+    expect((await badge.textContent()) === "Global Minimum Found").toBe(best < 0.001);
+  });
+});

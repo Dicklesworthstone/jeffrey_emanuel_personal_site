@@ -394,6 +394,42 @@ test.describe("Site search", () => {
     await input.fill("frankenmining");
     await expect(results).toHaveCount(2);
     await expect(page.getByRole("group", { name: "Projects", exact: true }).getByRole("option")).toHaveCount(1);
+
+    // Phone keyboards add a space after a suggested word.
+    await input.fill("frankenmining ");
+    await expect(results).toHaveCount(2);
+  });
+
+  test("finds an essay by a word deep in its text", async ({ page }) => {
+    await gotoHydrated(page, "/projects");
+    await page.keyboard.press("/");
+    const input = page.getByLabel("Search commands");
+    await expect(input).toBeFocused();
+
+    // Neither word is in a title or a summary, or near the start of the text.
+    for (const [query, essay] of [
+      ["mortgage", /TaxGPT/],
+      ["sqlite", /Making Complex Code Changes/],
+    ] as const) {
+      await input.fill(query);
+      // This group is only there when the text search found something.
+      await expect(page.getByRole("group", { name: "Content Search" }).getByRole("option", { name: essay })).toBeVisible();
+    }
+  });
+
+  test("closes when the browser goes back to another page", async ({ page }) => {
+    await gotoHydrated(page, "/projects");
+    await page.getByRole("contentinfo").getByRole("link", { name: "About", exact: true }).click();
+    await expect(page).toHaveURL(/\/about$/);
+
+    await page.keyboard.press("/");
+    await expect(page.getByLabel("Search commands")).toBeFocused();
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page.getByLabel("Search commands")).toHaveCount(0);
+    // The page under it has to scroll again.
+    await expect(page.locator("body")).not.toHaveCSS("position", "fixed");
   });
 });
 

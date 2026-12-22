@@ -21,6 +21,13 @@ interface SiteHeaderProps {
 export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Back and forward change the page without a tap on a menu link, so close on
+  // the change itself, or the menu covers the new page and keeps it locked.
+  const [menuPathname, setMenuPathname] = useState(pathname);
+  if (pathname !== menuPathname) {
+    setMenuPathname(pathname);
+    setOpen(false);
+  }
   // Initialize with Mac default to match SSR, update after hydration
   const [shortcutModifier, setShortcutModifier] = useState<"Cmd" | "Ctrl">("Cmd");
   const { lightTap } = useHapticFeedback();

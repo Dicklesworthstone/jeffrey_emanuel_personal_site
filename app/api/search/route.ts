@@ -26,7 +26,8 @@ export async function GET() {
       .replace(/<[^>]*>/g, "") // Remove HTML tags
       .replace(/#{1,6}\s/g, "") // Remove headings markers
       .replace(/(\*\*|__)(.*?)\1/g, "$2") // Remove bold
-      .replace(/(\*|_)(.*?)\1/g, "$2") // Remove italic
+      .replace(/\*(.*?)\*/g, "$1") // Remove italic
+      .replace(/(?<!\w)_(.+?)_(?!\w)/g, "$1") // Remove italic, but keep names like thread_ts whole
       .replace(/`(.+?)`/g, "$1") // Remove inline code markers
       .replace(/&[a-z0-9]+;/gi, " ") // Remove HTML entities like &nbsp;
       .replace(/[^\w\s\u00C0-\u017F,.?$%]/gi, " ") // Preserve $, %, and common punctuation

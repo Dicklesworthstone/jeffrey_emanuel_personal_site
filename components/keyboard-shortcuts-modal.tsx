@@ -92,7 +92,7 @@ export default function KeyboardShortcutsModal({
           e.preventDefault();
           last.focus();
         }
-      } else if (active === last) {
+      } else if (active === last || !container.contains(active)) {
         e.preventDefault();
         first.focus();
       }

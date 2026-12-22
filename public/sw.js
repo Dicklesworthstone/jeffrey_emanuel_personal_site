@@ -82,9 +82,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Evict the oldest entries once the cache grows past MAX_ASSET_ENTRIES.
+// Evict the oldest entries once the cache grows past MAX_ASSET_ENTRIES. The
+// precached ones went in first, so oldest-first would drop them before anything
+// else and leave a visitor without a connection no /offline page to land on.
 async function trimCache(cache) {
-  const keys = await cache.keys();
+  const keys = (await cache.keys()).filter(
+    (request) => !PRECACHE_ASSETS.includes(new URL(request.url).pathname)
+  );
   if (keys.length <= MAX_ASSET_ENTRIES) return;
   const excess = keys.length - MAX_ASSET_ENTRIES;
   await Promise.all(keys.slice(0, excess).map((request) => cache.delete(request)));

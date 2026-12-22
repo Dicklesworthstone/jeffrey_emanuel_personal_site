@@ -112,8 +112,10 @@ export default function SiteFooter() {
           </Column>
         </div>
 
-        <p className="mt-12 text-sm text-slate-500">
-          &copy; 2026 Jeffrey Emanuel. All rights reserved.
+        {/* The year of the last build. In January a visitor's clock can be a year
+            ahead of it, and that mismatch is harmless. */}
+        <p className="mt-12 text-sm text-slate-500" suppressHydrationWarning>
+          &copy; {new Date().getFullYear()} Jeffrey Emanuel. All rights reserved.
         </p>
       </div>
     </footer>

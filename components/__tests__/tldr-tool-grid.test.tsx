@@ -163,6 +163,18 @@ describe("TldrToolGrid", () => {
           expect(searchInput).toHaveFocus();
       });
 
+      it("leaves the arrow keys to the page until j has picked a tool", () => {
+          Element.prototype.scrollIntoView = vi.fn(); // jsdom has none
+          render(<TldrToolGrid tools={mockTools} />);
+
+          // fireEvent returns false once a handler has called preventDefault
+          expect(fireEvent.keyDown(window, { key: "ArrowDown" })).toBe(true);
+          expect(fireEvent.keyDown(window, { key: "ArrowUp" })).toBe(true);
+
+          expect(fireEvent.keyDown(window, { key: "j" })).toBe(false);
+          expect(fireEvent.keyDown(window, { key: "ArrowDown" })).toBe(false);
+      });
+
       it("clears search on Escape", () => {
           render(<TldrToolGrid tools={mockTools} />);
           const searchInput = screen.getByPlaceholderText("Search tools...");

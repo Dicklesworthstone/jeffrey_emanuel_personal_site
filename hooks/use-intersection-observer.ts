@@ -44,11 +44,13 @@ export function useIntersectionObserver<T extends HTMLElement = HTMLElement>({
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        const isNowIntersecting = entry.isIntersecting;
+      (entries) => {
+        // A busy page can deliver several changes in one call, oldest first. The
+        // last is where the element is now; triggerOnce wants any that was seen.
+        const isNowIntersecting = entries[entries.length - 1].isIntersecting;
 
         // If triggerOnce and we intersect, lock it and disconnect
-        if (triggerOnce && isNowIntersecting) {
+        if (triggerOnce && entries.some((entry) => entry.isIntersecting)) {
           setIsIntersecting(true);
           setHasEverIntersected(true);
           hasTriggeredRef.current = true;

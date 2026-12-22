@@ -4,11 +4,32 @@ import SiteHeader from "../site-header";
 import { ThemeProvider } from "../theme-provider";
 
 // Mock next/navigation
+const navigation = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/",
+  usePathname: () => navigation.pathname,
 }));
 
 describe("SiteHeader", () => {
+  it("closes the mobile menu when the page changes without a tap on a link", async () => {
+    const header = () => (
+      <ThemeProvider>
+        <SiteHeader />
+      </ThemeProvider>
+    );
+    const { rerender } = render(header());
+    fireEvent.click(screen.getByLabelText(/Open navigation menu/i));
+    expect(screen.getByText("Get in touch")).toBeInTheDocument();
+
+    // What the browser's Back button does
+    navigation.pathname = "/projects";
+    rerender(header());
+    navigation.pathname = "/";
+
+    await waitFor(() => {
+      expect(screen.queryByText("Get in touch")).not.toBeInTheDocument();
+    });
+  });
+
   it("closes mobile menu when search is clicked", async () => {
     const onOpenCommandPalette = vi.fn();
     render(

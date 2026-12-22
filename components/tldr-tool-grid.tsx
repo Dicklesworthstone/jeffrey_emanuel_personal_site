@@ -211,7 +211,8 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
   // The tools that match the search, in the order the page shows them (core
   // first), which is also the order j and k step through.
   const { coreTools, supportingTools, filteredTools } = useMemo(() => {
-    const matching = searchQuery.trim() ? fuse.search(searchQuery).map((result) => result.item) : tools;
+    const searchTerm = searchQuery.trim();
+    const matching = searchTerm ? fuse.search(searchTerm).map((result) => result.item) : tools;
     const core = matching.filter((t) => t.category === "core");
     const supporting = matching.filter((t) => t.category === "supporting");
     return { coreTools: core, supportingTools: supporting, filteredTools: [...core, ...supporting] };
@@ -246,6 +247,10 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
 
       // Vim navigation (only when not in an input)
       if (inInput) return;
+
+      // The arrow keys scroll the page until j, k or G has picked a tool.
+      // Taking them any earlier skips the introduction at the first press.
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !focusedToolId) return;
 
       if (e.key === "j" || e.key === "ArrowDown") {
         e.preventDefault();
@@ -381,7 +386,7 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
         </button>
       </div>
 
-      {searchQuery && (
+      {isSearching && (
         <p role="status" aria-live="polite" className="mt-3 text-[0.9375rem] tabular-nums text-slate-400">
           {hasResults
             ? `Showing ${filteredTools.length} of ${tools.length} tools`

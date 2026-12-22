@@ -79,6 +79,7 @@ async function main() {
   }
 
   const results: Record<string, number> = {};
+  let allLive = true;
 
   for (const [toolId, repo] of Object.entries(TOOL_REPOS)) {
     const stars = await fetchRepoStars(repo);
@@ -86,15 +87,22 @@ async function main() {
     if (stars !== null) {
       results[toolId] = stars;
       console.log(`  ${toolId}: ${stars}`);
-    } else if (typeof cached === "number") {
+      continue;
+    }
+    allLive = false;
+    if (typeof cached === "number") {
       results[toolId] = cached;
       console.log(`  ${toolId}: ${cached} (cached)`);
     }
   }
 
+  // The site prints this date beside the counts, so it can't be newer than the
+  // oldest count in the file.
+  const fetchedAt = allLive ? new Date().toISOString() : existing.fetchedAt;
+
   // Ensure output directory exists
   mkdirSync(dirname(OUTPUT_FILE), { recursive: true });
-  const output = { ...results, fetchedAt: new Date().toISOString() };
+  const output = { ...results, fetchedAt };
   writeFileSync(OUTPUT_FILE, JSON.stringify(output, null, 2) + "\n");
   console.log(`\n[STARS] Written ${Object.keys(results).length} entries to ${OUTPUT_FILE}`);
 }

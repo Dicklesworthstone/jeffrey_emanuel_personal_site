@@ -49,6 +49,13 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   const [initialPathname] = useState(pathname);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  // A modal belongs to the page it was opened on: back and forward close it.
+  const [modalPathname, setModalPathname] = useState(pathname);
+  if (pathname !== modalPathname) {
+    setModalPathname(pathname);
+    setIsCommandPaletteOpen(false);
+    setIsShortcutsModalOpen(false);
+  }
   // The modal chunks (fuse.js etc.) only download once each modal has been
   // opened for the first time; the flags never reset so close animations work.
   const [hasOpenedPalette, setHasOpenedPalette] = useState(false);

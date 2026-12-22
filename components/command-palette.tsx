@@ -49,6 +49,8 @@ interface Command {
   category: CommandCategory;
   action: () => void;
   keywords?: string[];
+  /** Opens another site in a new tab, and says so with its icon. */
+  external?: boolean;
 }
 
 interface SearchIndexItem {
@@ -142,8 +144,11 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
             { name: "excerpt", weight: 0.3 },
             { name: "content", weight: 0.1 },
           ],
-          threshold: 0.4,
-          includeScore: true,
+          // By default Fuse only matches near the start of a field, which hid
+          // every word past the first line of an essay. Looking everywhere
+          // needs a stricter match, or each query fits most essays.
+          ignoreLocation: true,
+          threshold: 0.2,
         });
         setFuse(fuseInstance);
       })
@@ -270,6 +275,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
           openExternal(site.url);
           onClose();
         },
+        external: true,
         keywords: [site.domain],
       });
     });
@@ -277,6 +283,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
     // Projects, minus the few whose link is one of the sites above
     catalog.forEach((project) => {
       if (siteUrls.has(project.href)) return;
+      const external = project.href.startsWith("http");
       cmds.push({
         id: toCommandId("project", project.name),
         title: project.name,
@@ -284,13 +291,14 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
         icon: <FolderGit2 className="h-4 w-4" />,
         category: "projects",
         action: () => {
-          if (project.href.startsWith("http")) {
+          if (external) {
             openExternal(project.href);
           } else {
             router.push(project.href);
           }
           onClose();
         },
+        external,
         keywords: [
           project.name.toLowerCase(),
           ...project.tags.map((t) => t.toLowerCase()),
@@ -301,6 +309,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
     // Featured Writing (Keep these as they are high priority)
     for (const item of writingHighlights) {
       if (item.draft) continue;
+      const external = item.href.startsWith("http");
       cmds.push({
         id: toCommandId("writing", item.title),
         title: item.title,
@@ -308,13 +317,14 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
         icon: <PenSquare className="h-4 w-4" />,
         category: "writing",
         action: () => {
-          if (item.href.startsWith("http")) {
+          if (external) {
             openExternal(item.href);
           } else {
             router.push(item.href);
           }
           onClose();
         },
+        external,
         keywords: [item.title.toLowerCase(), item.category.toLowerCase()],
       });
     }
@@ -330,6 +340,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
         openExternal(siteConfig.social.github);
         onClose();
       },
+      external: true,
       keywords: ["github", "code", "repos"],
     });
     cmds.push({
@@ -342,6 +353,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
         openExternal(siteConfig.social.x);
         onClose();
       },
+      external: true,
       keywords: ["twitter", "x", "social"],
     });
     cmds.push({
@@ -354,18 +366,23 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
         openExternal(siteConfig.social.linkedin);
         onClose();
       },
+      external: true,
       keywords: ["linkedin", "professional", "connect"],
     });
 
     return cmds;
   }, [router, onClose, onOpenHelp, openExternal, theme, toggleTheme]);
 
+  // Phone keyboards add a space after every suggested word, so "quartertone "
+  // has to find what "quartertone" finds.
+  const searchTerm = deferredQuery.trim();
+
   // Combined results (Static + Fuse)
   const filteredCommands = useMemo(() => {
-    if (!deferredQuery.trim()) return staticCommands;
+    if (!searchTerm) return staticCommands;
 
-    const lowerQuery = deferredQuery.toLowerCase();
-    
+    const lowerQuery = searchTerm.toLowerCase();
+
     // 1. Filter static commands
     const staticMatches = staticCommands.filter((cmd) => {
       const titleMatch = cmd.title.toLowerCase().includes(lowerQuery);
@@ -377,7 +394,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
     // 2. Search dynamic index with Fuse
     const fuseMatches: Command[] = [];
     if (fuse) {
-      const results = fuse.search(deferredQuery, { limit: 5 });
+      const results = fuse.search(searchTerm, { limit: 5 });
       results.forEach((result) => {
         // Avoid duplicates if they are already in static list (by title)
         const isDuplicate = staticMatches.some(c => c.title === result.item.title);
@@ -402,7 +419,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
     }
 
     return [...staticMatches, ...fuseMatches];
-  }, [staticCommands, deferredQuery, fuse, router, onClose]);
+  }, [staticCommands, searchTerm, fuse, router, onClose]);
 
   // Group by category
   const groupedCommands = useMemo(() => {
@@ -603,7 +620,10 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                   onKeyDown={handleKeyDown}
                   placeholder="Search products, projects, writing..."
                   className="min-w-0 flex-1 bg-transparent text-base text-white shadow-none! placeholder-slate-500 outline-none"
+                  role="combobox"
                   aria-label="Search commands"
+                  aria-expanded={filteredCommands.length > 0}
+                  aria-autocomplete="list"
                   aria-activedescendant={activeId}
                   aria-controls="command-results"
                   autoComplete="off"
@@ -634,9 +654,9 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
               >
                 {isLoading
                   ? "Loading search index..."
-                  : deferredQuery.trim()
+                  : searchTerm
                   ? filteredCommands.length === 0
-                    ? `No results found for "${deferredQuery}"`
+                    ? `No results found for "${searchTerm}"`
                     : `${filteredCommands.length} results found`
                   : ""}
               </div>
@@ -651,7 +671,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
               >
                 {filteredCommands.length === 0 ? (
                   <div className="px-4 py-8 text-center text-sm text-slate-500" aria-hidden="true">
-                    No results found for &quot;{deferredQuery}&quot;
+                    No results found for &quot;{searchTerm}&quot;
                   </div>
                 ) : (
                   Object.entries(groupedCommands).map(([category, cmds]) => (
@@ -707,8 +727,8 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                                 </div>
                               )}
                             </div>
-                            {cmd.category === "social" ? (
-                              <ExternalLink className="h-4 w-4 text-slate-500" />
+                            {cmd.external ? (
+                              <ExternalLink className={cn("h-4 w-4", isSelected ? "text-brand" : "text-slate-500")} />
                             ) : (
                               <ArrowRight
                                 className={cn(

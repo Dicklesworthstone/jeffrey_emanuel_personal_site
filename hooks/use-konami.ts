@@ -95,7 +95,8 @@ export function useKonamiCode(callback: () => void): void {
       return;
     }
 
-    sequenceIndexRef.current = key === KONAMI_CODE[0] ? 1 : 0;
+    // A third Up still leaves two Ups in a row; any other wrong key starts over.
+    sequenceIndexRef.current = key !== "ArrowUp" ? 0 : sequenceIndexRef.current === 2 ? 2 : 1;
   }, []);
 
   useEffect(() => {

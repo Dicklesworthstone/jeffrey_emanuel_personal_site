@@ -459,9 +459,10 @@ export function DependencyLab() {
     const bins = 20;
     const binSize = n / bins;
     const grid = Array.from({ length: bins * bins }, () => 0);
+    // Ranks run from 1 to n, so shift them to 0 or the last bin takes a point from the first.
     for (let i = 0; i < n; i++) {
-      const bx = Math.min(bins - 1, Math.floor(rx[i] / binSize));
-      const by = Math.min(bins - 1, Math.floor(ry[i] / binSize));
+      const bx = Math.floor((rx[i] - 1) / binSize);
+      const by = Math.floor((ry[i] - 1) / binSize);
       grid[by * bins + bx]++;
     }
 
