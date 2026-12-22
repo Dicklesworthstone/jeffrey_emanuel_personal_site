@@ -2495,7 +2495,6 @@ export function DeliverablesTreeViz() {
                                   }}
                                   onClick={() => setSelectedPath(path)}
                                   onKeyDown={(event) => handleLeafKeyDown(event, path, leaf.folder)}
-                                  aria-label={`${leaf.file} — ${leaf.label}`}
                                   className={cn(
                                     "w-full min-h-[2.75rem] cursor-pointer rounded-[8px] border p-3 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
                                     selected
@@ -2573,7 +2572,6 @@ export function DeliverablesTreeViz() {
                   setShowAllFolders((current) => ({ ...current, [leaf.folder]: true }));
                   setSelectedPath(deliverablePath(leaf));
                 }}
-                aria-label={`Spotlight: ${leaf.file} — ${leaf.description}`}
                 className={cn(
                   "cursor-pointer rounded-[8px] border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
                   !prefersReducedMotion && "hover:scale-[1.02] active:scale-[0.98]",
@@ -3763,7 +3761,6 @@ export function WorkingFolderViz() {
                     <button
                       key={file.id}
                       type="button"
-                      aria-label={`${file.name}. ${file.reason}`}
                       aria-pressed={isActive}
                       onMouseEnter={() => selectInput(file.id, "hover")}
                       onFocus={() => selectInput(file.id, "explicit")}
@@ -3978,7 +3975,6 @@ export function WorkingFolderViz() {
                         type="button"
                         aria-expanded={isExpanded}
                         aria-controls={`working-folder-output-${folder.id}`}
-                        aria-label={`${folder.name}. ${folder.summary}`}
                         onMouseEnter={() => setExpandedOutputId(folder.id)}
                         onFocus={() => setExpandedOutputId(folder.id)}
                         onClick={() => {

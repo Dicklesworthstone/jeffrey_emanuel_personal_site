@@ -6,14 +6,6 @@ import { cn } from "@/lib/utils";
 /** Poster colours, dealt out in order. White text is at least 6:1 on every one. */
 const POSTER_COLORS = ["#1b3fd6", "#8f1d5c", "#0b4a43", "#6322b8", "#a8391f", "#0d5570"];
 
-// Readable names for the source codes used in lib/content.ts.
-const SOURCE_LABELS: Record<WritingItem["source"], string> = {
-  YTO: "YouTube Transcript Optimizer",
-  FMD: "Fix My Documents",
-  GitHub: "GitHub",
-  Blog: "Blog",
-};
-
 function formatWritingDate(iso: string): string {
   const parsed = new Date(iso.includes("T") ? iso : `${iso}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return iso;
@@ -28,8 +20,9 @@ function WritingDate({ iso, className }: { iso: string; className?: string }) {
   );
 }
 
+/** YTO and FMD are sites the essays first ran on. They aren't promoted here any more, so they aren't named. */
 function sourceLine(item: WritingItem) {
-  return item.source === "Blog" ? item.category : `${item.category}, on ${SOURCE_LABELS[item.source] ?? item.source}`;
+  return item.source === "GitHub" ? `${item.category}, on GitHub` : item.category;
 }
 
 /** A featured essay as a block of colour. The first one is the lead: orange, and wider than the rest. */

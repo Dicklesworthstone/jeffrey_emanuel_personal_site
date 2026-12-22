@@ -116,7 +116,6 @@ function MarkdownDownloadButton({ compact = false }: { compact?: boolean }) {
       className={`group relative inline-flex items-center gap-4 rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-purple-500/10 via-cyan-500/10 to-emerald-500/10 backdrop-blur-xl transition-all hover:border-cyan-400/60 hover:shadow-[0_0_32px_rgba(6,182,212,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
         compact ? "px-4 py-3" : "px-5 py-4 md:px-6 md:py-5"
       }`}
-      aria-label="Download the estate-planning primer as Markdown"
     >
       <span
         aria-hidden="true"
