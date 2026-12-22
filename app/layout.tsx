@@ -86,6 +86,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       className={`${monaSans.variable} ${sourceSerif.variable} scroll-smooth bg-slate-950 text-slate-100`}
+      // Smooth within a page, instant between pages: a busy phone can drop the
+      // animation halfway and leave someone short of the section they asked for.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>

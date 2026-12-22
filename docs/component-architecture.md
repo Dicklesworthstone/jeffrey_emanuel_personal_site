@@ -36,7 +36,7 @@ Pages and sections are Server Components unless they need state or browser APIs.
 |-----------|---------|
 | `section-shell.tsx` | Page section: heading, intro and spacing |
 | `hero.tsx` | Homepage headline, opening picture and numbers |
-| `featured-sites.tsx` | Every live site: `SiteTiles` (a picture each) for commercial work, `SiteGroups` (a picture per group) for the rest. A site still being built has a `repo`, and links there until launch |
+| `featured-sites.tsx` | Every live site: `SiteTiles` (a picture each) for commercial work, `SiteGroups` (a picture per group) for the rest |
 | `stats-grid.tsx` | Headline numbers |
 | `project-card.tsx` | Project index entry |
 | `writing-card.tsx` | `WritingPoster` (featured essays; the lead one is orange) and `WritingCard` (archive list entry) |

@@ -31,7 +31,6 @@ import {
   ventures,
   industryEngines,
   siteGroups,
-  allSites,
   liveSites,
   articleOffers,
 } from "@/lib/content";
@@ -631,8 +630,8 @@ describe("Live Demos Validation", () => {
 // =============================================================================
 
 describe("Live Sites Validation", () => {
-  test("every site says what it does in one line and links over https", () => {
-    allSites.forEach((site) => {
+  test("every live site says what it does in one line and links over https", () => {
+    liveSites.forEach((site) => {
       expect(site.title.length, site.id).toBeGreaterThan(0);
       expect(site.tagline.length, site.id).toBeGreaterThan(0);
       // The directory stays scannable only while each entry is a line, not a paragraph.
@@ -654,19 +653,10 @@ describe("Live Sites Validation", () => {
   });
 
   test("no site is listed twice, here or among the products", () => {
-    const ids = [...products, ...allSites].map(({ id }) => id);
+    const ids = [...products, ...liveSites].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    const hosts = [...products.map(({ domain }) => domain), ...allSites.map(({ url }) => new URL(url).hostname)];
+    const hosts = [...products.map(({ domain }) => domain), ...liveSites.map(({ url }) => new URL(url).hostname)];
     expect(new Set(hosts).size).toBe(hosts.length);
-  });
-
-  test("a site that isn't up yet links to its repository and isn't counted as live", () => {
-    const building = allSites.filter((site) => site.repo);
-    building.forEach((site) => {
-      expect(site.repo, site.id).toMatch(/^https:\/\/github\.com\/Dicklesworthstone\//);
-      expect(liveSites, site.id).not.toContain(site);
-    });
-    expect(liveSites.length).toBe(allSites.length - building.length);
   });
 });
 

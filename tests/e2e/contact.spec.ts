@@ -48,8 +48,10 @@ test.describe("Contact Page", () => {
 
   // Links into a section of another page used to keep the old scroll offset:
   // app/loading.tsx paints before the section exists and Next drops the jump.
+  // The jump must also be instant, which is what the attribute tells Next.
   test("the consulting button lands on the inquiry form", async ({ page }) => {
     await waitForHydration(page);
+    await expect(page.locator("html")).toHaveAttribute("data-scroll-behavior", "smooth");
     await page.getByRole("link", { name: /start a consulting inquiry/i }).click();
     await expect(page).toHaveURL(/\/consulting#consulting-inquiry$/);
     await expect(page.locator("#consulting-inquiry")).toBeInViewport({ ratio: 0.3 });

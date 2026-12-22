@@ -447,11 +447,6 @@ export interface Site {
   url: string;
   /** Only for something you can buy or book. */
   price?: string;
-  /**
-   * Only until `url` has something on it: links go to this public repository
-   * instead, and the site isn't counted as live. Delete the line on launch day.
-   */
-  repo?: string;
 }
 
 /*
@@ -476,10 +471,10 @@ export const industryEngines: Site[] = [
   { id: "frankenaccounting", title: "FrankenAccounting", tagline: "Books an auditor can replay: every balance recomputed, every correction on the record.", url: "https://frankenaccounting.com" },
   { id: "franken-forestry", title: "FrankenForestry", tagline: "Race 4,096 ways to manage a pine stand before you cut a tree.", url: "https://franken-forestry.com" },
   { id: "franken-pipelines", title: "FrankenPipelines", tagline: "Work out pipeline rates, volumes and refunds. It matches FERC's own index review to 15 digits.", url: "https://franken-pipelines.com" },
-  { id: "franken-refining", title: "FrankenOilRefining", tagline: "See what a cargo, a faster lab test or a tank of clean oil is worth to the whole refinery's plan.", url: "https://franken-refining.com", repo: "https://github.com/Dicklesworthstone/franken_oil_refining" },
+  { id: "franken-refining", title: "FrankenOilRefining", tagline: "See what a cargo, a faster lab test or a tank of clean oil is worth to the whole refinery's plan.", url: "https://franken-refining.com" },
   { id: "franken-railroads", title: "FrankenRailroads", tagline: "Change one decision and see what it does to trains, crews, fuel and cash.", url: "https://franken-railroads.com" },
-  { id: "franken-concrete", title: "FrankenConcrete", tagline: "Play a morning of pours forward and see which truck gets held, why, and what it costs.", url: "https://franken-concrete.com", repo: "https://github.com/Dicklesworthstone/franken_concrete" },
-  { id: "franken-aggregates", title: "FrankenAggregates", tagline: "Work out what one more ton, truck or plant hour would earn a quarry, from the blast to the delivered price.", url: "https://franken-aggregates.com", repo: "https://github.com/Dicklesworthstone/franken_aggregates" },
+  { id: "franken-concrete", title: "FrankenConcrete", tagline: "Play a morning of pours forward and see which truck gets held, why, and what it costs.", url: "https://franken-concrete.com" },
+  { id: "franken-aggregates", title: "FrankenAggregates", tagline: "Work out what one more ton, truck or plant hour would earn a quarry, from the blast to the delivered price.", url: "https://franken-aggregates.com" },
   { id: "franken-waste", title: "FrankenWaste", tagline: "Run a real landfill's next storm, its gas and its remaining space, then price the next load.", url: "https://franken-waste.com" },
   { id: "frankenchemistry", title: "FrankenChemistry", tagline: "Check a batch against its recipe and see which assumptions change the result.", url: "https://frankenchemistry.com" },
   { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Name the job, compare the robot designs that could do it, and see where the others fail.", url: "https://frankenrobotics.com" },
@@ -503,7 +498,7 @@ export const siteGroups: { id: string; label: string; sites: Site[] }[] = [
       { id: "rch", title: "RCH", tagline: "Sends slow builds to your own bigger machines", url: "https://rch-tool.com" },
       { id: "eidetic-engine", title: "Eidetic Engine", tagline: "Gives each new session what past ones learned", url: "https://eidetic-engine.org" },
       { id: "frankenterm", title: "FrankenTerm", tagline: "Spots rate limits and approval prompts in every pane", url: "https://frankenterm.com" },
-      { id: "franken-os", title: "FrankenOS", tagline: "An operating system being built in Rust, with a sealed zone for each agent", url: "https://franken-os.com", repo: "https://github.com/Dicklesworthstone/frankenos" },
+      { id: "franken-os", title: "FrankenOS", tagline: "An operating system being built in Rust, with a sealed zone for each agent", url: "https://franken-os.com" },
     ],
   },
   {
@@ -563,8 +558,7 @@ export const siteGroups: { id: string; label: string; sites: Site[] }[] = [
   },
 ];
 
-export const allSites: Site[] = [...ventures, ...industryEngines, ...siteGroups.flatMap((group) => group.sites)];
-export const liveSites = allSites.filter((site) => !site.repo);
+export const liveSites: Site[] = [...ventures, ...industryEngines, ...siteGroups.flatMap((group) => group.sites)];
 
 // ============================================================================
 // LIVE DEMOS

@@ -4,14 +4,11 @@ import { cn } from "@/lib/utils";
 
 /** His own sites, so no noreferrer: they can see the visit came from here. */
 const linkTo = (site: Site) => ({
-  href: site.repo ?? site.url,
+  href: site.url,
   target: "_blank",
   rel: "noopener",
   "data-cta": `site-${site.id}`,
 });
-
-/** A price, or where the link goes while the site itself is still being built. */
-const noteFor = (site: Site) => site.price ?? (site.repo && "On GitHub, site soon");
 
 const titleClass =
   "font-semibold leading-snug text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover/site:underline";
@@ -51,10 +48,8 @@ export function SiteTiles({ sites }: { sites: Site[] }) {
               <span className="text-pretty-pro mt-1 block text-[0.9375rem] leading-snug text-slate-400">
                 {site.tagline}
               </span>
-              {noteFor(site) && (
-                <span className="mt-1.5 block text-[0.9375rem] font-semibold leading-snug text-slate-200">
-                  {noteFor(site)}
-                </span>
+              {site.price && (
+                <span className="mt-1.5 block text-[0.9375rem] font-semibold text-slate-200">{site.price}</span>
               )}
               <span className="sr-only"> (opens in a new tab)</span>
             </span>
@@ -97,9 +92,6 @@ export function SiteGroups({ groups }: { groups: typeof siteGroups }) {
                   <span className="text-pretty-pro mt-0.5 block text-[0.9375rem] leading-snug text-slate-400">
                     {site.tagline}
                   </span>
-                  {noteFor(site) && (
-                    <span className="mt-0.5 block text-[0.9375rem] leading-snug text-slate-200">{noteFor(site)}</span>
-                  )}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
