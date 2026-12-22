@@ -1,7 +1,7 @@
 ---
 title: "The Most Impressive Prediction of All Time"
 date: "2025-01-16"
-excerpt: "Uses a forgotten historical prediction—the wave theory of light and the Poisson Spot—as a lens on evidence, updating priors, and how we reason under massive uncertainty."
+excerpt: "Analyzes Pyotr Durnovo's 1914 memorandum to Tsar Nicholas II—an eerily accurate forecast of WWI, the exact alignment of powers, and the inevitable Russian Revolution that would follow."
 category: "History & Science"
 author: "Jeffrey Emanuel"
 source: "YTO"

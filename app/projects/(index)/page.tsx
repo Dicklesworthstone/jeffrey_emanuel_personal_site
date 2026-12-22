@@ -1,36 +1,38 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
+import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import DemoShowcase from "@/components/demo-showcase";
+import { SiteTiles } from "@/components/featured-sites";
 import FlywheelVisualization from "@/components/flywheel-visualization";
 import GitHubHeartbeat from "@/components/github-heartbeat";
 import ProjectCard from "@/components/project-card";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
-import { flywheelDescription, products, projects, type Project } from "@/lib/content";
+import { catalog, flywheelDescription, products, ventures, type Project } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { id: string; label: string; matches: (project: Project) => boolean }[] = [
   { id: "all", label: "All work", matches: () => true },
-  { id: "product", label: "Products", matches: (p) => p.kind === "product" },
-  { id: "research", label: "Research", matches: (p) => p.kind === "research" },
+  { id: "industry", label: "Industries", matches: (p) => p.tags.includes("Industry") },
+  { id: "product", label: "Other products", matches: (p) => p.kind === "product" },
   { id: "oss", label: "Open source", matches: (p) => p.kind === "oss" },
+  { id: "research", label: "Research", matches: (p) => p.kind === "research" },
   { id: "rust-port", label: "Rust ports", matches: (p) => p.kind === "rust-port" },
   { id: "flywheel", label: "Flywheel", matches: (p) => p.tags.includes("Flywheel") },
   { id: "frankensuite", label: "FrankenSuite", matches: (p) => p.tags.includes("FrankenSuite") },
 ];
 
 const tagCounts = new Map<string, number>();
-for (const project of projects) {
+for (const project of catalog) {
   for (const tag of project.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 }
 
-/** Tags on at least two projects, most used first. */
-const sharedTags = [...tagCounts].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
-
-/** From tablet width up the rest wait behind a button; phones scroll the whole row sideways. */
-const TAGS_SHOWN = 14;
+/** The tags worth filtering by: the most used ones that aren't already a category above. */
+const CATEGORY_TAGS = ["Industry", "Flywheel", "FrankenSuite", "Rust Port"];
+const topTags = [...tagCounts]
+  .filter(([tag]) => !CATEGORY_TAGS.includes(tag))
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 18);
 
 /** Bleeds to the screen edge while it scrolls, so a cut-off item says "scroll me". */
 const SCROLL_ROW =
@@ -38,33 +40,30 @@ const SCROLL_ROW =
 
 function ProductRow() {
   return (
-    <ul className="mt-5 grid gap-x-10 gap-y-10 lg:grid-cols-2">
+    <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
       {products.map((product) => (
-        <li key={product.id} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-7">
-          <span className="self-start overflow-hidden rounded-xl bg-art">
-            <Image
-              src={product.art}
-              alt=""
-              width={1536}
-              height={1024}
-              sizes="(min-width: 640px) 224px, 128px"
-            />
-          </span>
-          <div className="flex flex-col">
-            <h3 className="text-lg font-bold leading-snug text-slate-100">{product.name}</h3>
-            <p className="mt-0.5 leading-snug text-slate-400">{product.headline}</p>
-            <p className="mt-2 font-semibold leading-snug text-slate-200">{product.price}</p>
-            <a
-              href={product.href}
-              target="_blank"
-              rel="noopener"
-              data-cta={`projects-product-${product.id}`}
-              className="btn-solid mt-4 self-start"
-            >
-              {product.cta}
-              <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
-            </a>
-          </div>
+        <li
+          key={product.id}
+          className="dark flex flex-col rounded-2xl p-6 text-white"
+          style={{ background: product.look.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
+        >
+          <h3 className="text-lg font-bold">{product.name}</h3>
+          <p className="text-[0.9375rem] leading-snug text-white/85">{product.audience}</p>
+          <p className="text-balance-pro mb-6 mt-4 font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.025em]">
+            {product.headline}
+          </p>
+          <p className="mt-auto font-semibold leading-snug">{product.price}</p>
+          <a
+            href={product.href}
+            target="_blank"
+            rel="noopener"
+            data-cta={`projects-product-${product.id}`}
+            className="btn-solid mt-3 self-start"
+            style={{ background: product.look.button, color: product.look.buttonText }}
+          >
+            {product.cta}
+            <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
+          </a>
         </li>
       ))}
     </ul>
@@ -74,7 +73,6 @@ function ProductRow() {
 export default function ProjectsPage() {
   const [filterId, setFilterId] = useState("all");
   const [selectedTags, setSelectedTags] = useState<ReadonlySet<string>>(new Set());
-  const [showAllTags, setShowAllTags] = useState(false);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((previous) => {
@@ -92,7 +90,7 @@ export default function ProjectsPage() {
   // A project has to match the category and any one of the selected tags.
   const visibleProjects = useMemo(() => {
     const filter = FILTERS.find(({ id }) => id === filterId) ?? FILTERS[0];
-    return projects.filter(
+    return catalog.filter(
       (project) =>
         filter.matches(project) && (selectedTags.size === 0 || project.tags.some((tag) => selectedTags.has(tag)))
     );
@@ -104,13 +102,16 @@ export default function ProjectsPage() {
     <>
       <SectionShell
         id="projects"
-        eyebrow={`${projects.length} projects`}
+        eyebrow={`${catalog.length} projects`}
         title="A catalog of experiments and products"
         kicker="Explore the ecosystem of tools, protocols, and research papers I've built. Filter by category or browse the full grid."
         headingLevel={1}
       >
-        <SectionSubhead>Four products you can use today</SectionSubhead>
+        <SectionSubhead>Products you can use today</SectionSubhead>
         <ProductRow />
+        <div className="mt-12">
+          <SiteTiles sites={ventures} />
+        </div>
 
         <SectionSubhead className="mt-14 md:mt-16">Every project</SectionSubhead>
         <div
@@ -136,7 +137,7 @@ export default function ProjectsPage() {
               >
                 {label}{" "}
                 <span className="text-sm font-normal text-slate-500">
-                  {projects.filter(matches).length}
+                  {catalog.filter(matches).length}
                 </span>
               </button>
             );
@@ -165,7 +166,7 @@ export default function ProjectsPage() {
           aria-label="Filter projects by tags"
           className={cn(SCROLL_ROW, "gap-2 py-1 sm:flex-wrap sm:overflow-visible")}
         >
-          {sharedTags.map(([tag, count], index) => {
+          {topTags.map(([tag, count]) => {
             const isSelected = selectedTags.has(tag);
             return (
               <button
@@ -177,22 +178,13 @@ export default function ProjectsPage() {
                   "min-h-11 shrink-0 rounded-md border px-3 text-sm transition-colors lg:min-h-9 lg:px-2.5",
                   isSelected
                     ? "border-brand font-semibold text-brand"
-                    : "border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white",
-                  index >= TAGS_SHOWN && !showAllTags && !isSelected && "sm:hidden"
+                    : "border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white"
                 )}
               >
                 {tag} <span className="font-normal text-slate-500">{count}</span>
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setShowAllTags((shown) => !shown)}
-            aria-expanded={showAllTags}
-            className="link-brand hidden min-h-11 px-1 text-sm sm:block lg:min-h-9"
-          >
-            {showAllTags ? "Fewer tags" : `All ${sharedTags.length} tags`}
-          </button>
         </div>
 
         <ul

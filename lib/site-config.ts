@@ -10,7 +10,7 @@ export const siteConfig = {
   name: "Jeffrey Emanuel",
   title: "Jeffrey Emanuel: Agentic Coding Tooling, AI Infrastructure & Markets",
   description:
-    "Founder & CEO of Lumera Network. Creator of the Agentic Coding Tooling Flywheel, a self-reinforcing ecosystem of 14 core tools (MCP Agent Mail, Beads Viewer, CASS, and more) that transform how AI coding agents collaborate. Builder of the FrankenSuite: clean-room Rust reimplementations of foundational software (SQLite, Redis, NumPy, SciPy, PyTorch, and more). 220+ open-source projects with 34,000+ GitHub stars.",
+    "Founder & CEO of Lumera Network. Creator of the Agentic Coding Tooling Flywheel, a self-reinforcing ecosystem of 14 tools (MCP Agent Mail, Beads Viewer, CASS, and more) that transform how AI coding agents collaborate. Builder of the FrankenSuite: clean-room Rust reimplementations of foundational software (SQLite, Redis, NumPy, SciPy, PyTorch, and more). 220+ open-source projects with 35,000+ GitHub stars.",
   email: "jeffreyemanuel@gmail.com",
   location: "",
   social: {
@@ -52,8 +52,10 @@ export type Product = {
   price: string;
   cta: string;
   secondary: { label: string; href: string };
-  /** Its picture from the site's own illustrated set, 1536x1024. See docs/component-architecture.md. */
-  art: string;
+  /** The product itself on screen, 1280x800. Set on `panel`, so it never sits loose on the page. */
+  image: string;
+  /** A solid colour of its own, the same in both themes. Take it from the product's site unless a neighbour has it. */
+  look: { panel: string; button: string; buttonText: string };
 };
 
 export const products: Product[] = [
@@ -69,7 +71,8 @@ export const products: Product[] = [
     price: "$20 a month",
     cta: "Browse the skills",
     secondary: { label: "See pricing", href: "https://jeffreys-skills.md/pricing" },
-    art: "/art/jeffreys-skills.webp",
+    image: "/products/jeffreys-skills.webp",
+    look: { panel: "#1b3fd6", button: "#ffffff", buttonText: "#10247d" },
   },
   {
     id: "midas-edge",
@@ -83,7 +86,8 @@ export const products: Product[] = [
     price: "Free while in beta",
     cta: "Join the beta",
     secondary: { label: "Open the demo", href: "https://midas-edge.com/demo/portfolio" },
-    art: "/art/midas-edge.webp",
+    image: "/products/midas-edge.webp",
+    look: { panel: "#0b4a43", button: "#f0c35a", buttonText: "#2a1d00" },
   },
   {
     id: "accretive",
@@ -98,7 +102,9 @@ export const products: Product[] = [
     price: "$5,000 for a 30-day pilot, by invitation",
     cta: "See how it works",
     secondary: { label: "Read a sample report", href: "https://accretive.finance/example" },
-    art: "/art/accretive.webp",
+    image: "/products/accretive.webp",
+    // Its own site is dark green, too close to Midas Edge beside it.
+    look: { panel: "#5b2358", button: "#f7f1e6", buttonText: "#3b1239" },
   },
   {
     id: "quartertone",
@@ -112,7 +118,8 @@ export const products: Product[] = [
     price: "From $20 a month",
     cta: "Start a score",
     secondary: { label: "See examples", href: "https://quartertone.ai/examples" },
-    art: "/art/quartertone.webp",
+    image: "/products/quartertone.webp",
+    look: { panel: "#a8391f", button: "#fff1dc", buttonText: "#5c1c0d" },
   },
 ];
 

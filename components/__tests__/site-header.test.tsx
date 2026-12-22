@@ -25,11 +25,8 @@ describe("SiteHeader", () => {
     expect(screen.getByText("Get in touch")).toBeInTheDocument();
 
     // 2. Click mobile search button
-    // Note: There are two search buttons (desktop and mobile). 
-    // The mobile one is in the div with md:hidden.
-    // We can select by aria-label "Search" which the mobile button has.
-    // The desktop button has no aria-label: its name comes from its content.
-    const mobileSearchBtn = screen.getByLabelText("Search");
+    // There are two search buttons; the bar's is named just "Search".
+    const mobileSearchBtn = screen.getByRole("button", { name: "Search the site" });
     fireEvent.click(mobileSearchBtn);
 
     // 3. Verify callback called

@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { describe, test, expect, beforeAll, afterAll } from "vitest";
 import {
   projects,
+  catalog,
   products,
   contributionYear,
   openSourceContent,
@@ -27,8 +28,10 @@ import {
   writingHighlights,
   tldrFlywheelTools,
   siteConfig,
-  featuredSites,
-  siteFields,
+  ventures,
+  industryEngines,
+  siteGroups,
+  liveSites,
   articleOffers,
 } from "@/lib/content";
 import { articleCardSlugs } from "@/lib/article-social-image";
@@ -485,7 +488,7 @@ describe("Products Validation", () => {
         expect(url.search).toBe("");
       }
       expect(product.price.length).toBeGreaterThan(0);
-      expect(existsSync(join(process.cwd(), "public", product.art)), product.art).toBe(true);
+      expect(existsSync(join(process.cwd(), "public", product.image)), product.image).toBe(true);
     });
   });
 });
@@ -613,56 +616,53 @@ describe("Live Demos Validation", () => {
 });
 
 // =============================================================================
-// FEATURED SITES VALIDATION
+// LIVE SITES VALIDATION
 // =============================================================================
 
-describe("Featured Sites Validation", () => {
-  test("all featured sites have required fields", () => {
-    testLog.testStart("Featured sites validation");
-
-    featuredSites.forEach((site) => {
-      expect(site.id).toBeDefined();
-      expect(site.id.length).toBeGreaterThan(0);
-      expect(site.title).toBeDefined();
-      expect(site.title.length).toBeGreaterThan(0);
-      expect(site.tagline).toBeDefined();
-      expect(site.tagline.length).toBeGreaterThan(0);
-      expect(site.url).toBeDefined();
-      expect(isValidUrl(site.url)).toBe(true);
-      expect(siteFields.map((field) => field.id)).toContain(site.field);
-    });
-
-    testLog.testEnd("Featured sites validation", featuredSites.length * 5);
-  });
-
-  test("every field on the homepage index has sites and its picture", () => {
-    siteFields.forEach((field) => {
-      expect(featuredSites.some((site) => site.field === field.id), `no sites in ${field.id}`).toBe(true);
-      const picture = join(process.cwd(), "public", "art", `${field.id}.webp`);
-      expect(existsSync(picture), `missing ${picture}`).toBe(true);
+describe("Live Sites Validation", () => {
+  test("every live site says what it does in one line and links over https", () => {
+    liveSites.forEach((site) => {
+      expect(site.title.length, site.id).toBeGreaterThan(0);
+      expect(site.tagline.length, site.id).toBeGreaterThan(0);
+      // The directory stays scannable only while each entry is a line, not a paragraph.
+      expect(site.tagline.length, `${site.id} tagline is too long`).toBeLessThanOrEqual(125);
+      expect(new URL(site.url).protocol, site.id).toBe("https:");
     });
   });
 
-  test("no duplicate featured site IDs", () => {
-    testLog.testStart("Duplicate featured site ID check");
-
-    const ids = featuredSites.map((s) => s.id);
-    const uniqueIds = new Set(ids);
-
-    expect(uniqueIds.size).toBe(ids.length);
-
-    testLog.testEnd("Duplicate featured site ID check", 1);
+  test("every site shown with a picture has one, and every group has sites", () => {
+    const pictured = [...ventures, ...industryEngines, ...siteGroups].map(({ id }) => id);
+    pictured.forEach((id) => {
+      expect(existsSync(join(process.cwd(), "public", "art", `${id}.webp`)), `missing art/${id}.webp`).toBe(true);
+    });
+    siteGroups.forEach((group) => expect(group.sites.length, group.id).toBeGreaterThan(0));
   });
 
-  test("no duplicate featured site URLs", () => {
-    testLog.testStart("Duplicate featured site URL check");
+  test("every venture says what it costs", () => {
+    ventures.forEach((site) => expect(site.price, site.id).toBeTruthy());
+  });
 
-    const urls = featuredSites.map((s) => s.url);
-    const uniqueUrls = new Set(urls);
+  test("no site is listed twice, here or among the products", () => {
+    const ids = [...products, ...liveSites].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const hosts = [...products.map(({ domain }) => domain), ...liveSites.map(({ url }) => new URL(url).hostname)];
+    expect(new Set(hosts).size).toBe(hosts.length);
+  });
+});
 
-    expect(uniqueUrls.size).toBe(urls.length);
+// =============================================================================
+// PROJECT CATALOG VALIDATION
+// =============================================================================
 
-    testLog.testEnd("Duplicate featured site URL check", 1);
+describe("Project Catalog Validation", () => {
+  test("the catalog holds every project once, commercial work first", () => {
+    expect(catalog).toHaveLength(projects.length);
+    expect(new Set(catalog)).toEqual(new Set(projects));
+
+    const rank = ({ tags, kind }: (typeof catalog)[number]) =>
+      tags.includes("Industry") ? 0 : kind === "product" ? 1 : 2;
+    const ranks = catalog.map(rank);
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });
 });
 

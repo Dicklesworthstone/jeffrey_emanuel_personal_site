@@ -123,34 +123,40 @@ async function fetchContributionYear(): Promise<ContributionYear | null> {
     console.warn("GITHUB_TOKEN not set: leaving the contribution chart as it is.");
     return null;
   }
-  const response = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "User-Agent": "jeffreyemanuel.com-stats-updater",
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-    },
-    body: JSON.stringify({
-      query: `query ($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
+  try {
+    const response = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "jeffreyemanuel.com-stats-updater",
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      },
+      body: JSON.stringify({
+        query: `query ($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
         totalContributions weeks { contributionDays { date contributionCount } } } } } }`,
-      variables: { login: GITHUB_USERNAME },
-    }),
-  });
-  if (!response.ok) {
-    console.error(`GitHub GraphQL error: ${response.status}`);
+        variables: { login: GITHUB_USERNAME },
+      }),
+    });
+    if (!response.ok) {
+      console.error(`GitHub GraphQL error: ${response.status}`);
+      return null;
+    }
+    const { data } = await response.json();
+    const calendar = data?.user?.contributionsCollection?.contributionCalendar;
+    const days: { date: string; contributionCount: number }[] =
+      calendar?.weeks.flatMap((week: { contributionDays: unknown[] }) => week.contributionDays) ?? [];
+    const daily = days.map((day) => day.contributionCount);
+    const total = daily.reduce((sum, count) => sum + count, 0);
+    if (days.length < 365 || total !== calendar.totalContributions) {
+      console.error(`Contribution calendar looks incomplete (${days.length} days, ${total} total); skipping it.`);
+      return null;
+    }
+    return { start: days[0].date, end: days[days.length - 1].date, total, daily };
+  } catch (error) {
+    // One source failing shouldn't stop the others from being written.
+    console.error("Error fetching the contribution calendar:", error);
     return null;
   }
-  const { data } = await response.json();
-  const calendar = data?.user?.contributionsCollection?.contributionCalendar;
-  const days: { date: string; contributionCount: number }[] =
-    calendar?.weeks.flatMap((week: { contributionDays: unknown[] }) => week.contributionDays) ?? [];
-  const daily = days.map((day) => day.contributionCount);
-  const total = daily.reduce((sum, count) => sum + count, 0);
-  if (days.length < 365 || total !== calendar.totalContributions) {
-    console.error(`Contribution calendar looks incomplete (${days.length} days, ${total} total); skipping it.`);
-    return null;
-  }
-  return { start: days[0].date, end: days[days.length - 1].date, total, daily };
 }
 
 function updateContributionYear(content: string, year: ContributionYear): string {
@@ -202,13 +208,18 @@ function parseBuildingNow(readme: string): BuildingNow | null {
 }
 
 async function fetchBuildingNow(): Promise<BuildingNow | null> {
-  const response = await fetch(
-    `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_USERNAME}/HEAD/README.md`,
-    { headers: { "User-Agent": "jeffreyemanuel.com-stats-updater" } }
-  );
-  const parsed = response.ok ? parseBuildingNow(await response.text()) : null;
-  if (!parsed) console.error(`No "building now" table in the profile README (HTTP ${response.status}); skipping it.`);
-  return parsed;
+  try {
+    const response = await fetch(
+      `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_USERNAME}/HEAD/README.md`,
+      { headers: { "User-Agent": "jeffreyemanuel.com-stats-updater" } }
+    );
+    const parsed = response.ok ? parseBuildingNow(await response.text()) : null;
+    if (!parsed) console.error(`No "building now" table in the profile README (HTTP ${response.status}); skipping it.`);
+    return parsed;
+  } catch (error) {
+    console.error("Error fetching the profile README:", error);
+    return null;
+  }
 }
 
 function updateBuildingNow(content: string, { end, projects }: BuildingNow): string {

@@ -66,7 +66,9 @@ function parseEvents(raw: GitHubEvent[]): HeartbeatEvent[] {
 /** Ten pushes to one repo are one row, dated by the latest. */
 function latestDistinct(events: HeartbeatEvent[]): HeartbeatEvent[] {
   const seen = new Set<string>();
-  return events
+  return [...events]
+    // GitHub doesn't always send them newest first.
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
     .filter(({ repo, message }) => {
       const key = `${repo} ${message}`;
       if (seen.has(key)) return false;

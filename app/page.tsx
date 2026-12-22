@@ -1,8 +1,9 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import ContributionChart from "@/components/contribution-chart";
-import FeaturedSites from "@/components/featured-sites";
+import { SiteGroups, SiteTiles } from "@/components/featured-sites";
 import Hero from "@/components/hero";
 import { JsonLd } from "@/components/json-ld";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
@@ -14,15 +15,17 @@ import {
   consultingPitch,
   contributionYear,
   endorsements,
-  featuredSites,
   heroStats,
+  industryEngines,
+  liveSites,
   mathFilms,
   openSourceContent,
   products,
   siteConfig,
-  siteFields,
+  siteGroups,
   tldrFlywheelTools,
   tldrToolStarsFetchedAt,
+  ventures,
   writingHighlights,
   type Endorsement,
   type Product,
@@ -79,49 +82,55 @@ const LEAD_ESSAYS = ["/writing/the_short_case_for_nvda", "/writing/barra-factor-
 /** How many of the busiest repositories the sentence beside the tools names. */
 const BUSIEST_SHOWN = 5;
 
-function ProductColumn({ product }: { product: Product }) {
+function ProductPanel({ product }: { product: Product }) {
+  const { look } = product;
   const link = { href: product.href, target: "_blank", rel: "noopener", "data-cta": `product-${product.id}` };
 
   return (
-    <article className="flex flex-col">
-      {/* The button below is the accessible link. */}
-      <a {...link} tabIndex={-1} aria-hidden="true" className="bg-art block overflow-hidden rounded-2xl">
-        <Image
-          src={product.art}
-          alt=""
-          width={1536}
-          height={1024}
-          sizes="(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"
-          className="w-full"
-        />
-      </a>
-      <p className="mt-6 text-[0.9375rem] leading-snug text-slate-400">
-        <span className="block font-semibold text-slate-100">{product.name}</span>
-        {product.audience}
-      </p>
-      <h3 className="text-balance-pro mt-4 font-display text-2xl font-bold leading-[1.1] tracking-[-0.025em] text-slate-100 xl:text-[1.75rem]">
-        {product.headline}
-      </h3>
-      <p className="text-pretty-pro mt-3 leading-relaxed text-slate-400">{product.description}</p>
-      <div className="mt-auto pt-6">
-        <p className="font-semibold text-slate-100">{product.price}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <a {...link} className="btn-solid">
-            {product.cta}
-            <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
-          </a>
-          <a
-            href={product.secondary.href}
-            target="_blank"
-            rel="noopener"
-            data-cta={`product-${product.id}-secondary`}
-            className="inline-flex min-h-11 items-center font-medium text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-white"
-          >
-            {product.secondary.label}
-            <span className="sr-only"> for {product.name} (opens in a new tab)</span>
-          </a>
+    <article
+      className="dark flex flex-col overflow-hidden rounded-3xl"
+      style={{ background: look.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
+    >
+      <div className="flex grow flex-col p-6 sm:p-8">
+        <p className="text-[0.9375rem] leading-snug text-white/85">
+          <span className="block text-lg font-bold text-white">{product.name}</span>
+          {product.audience}
+        </p>
+        <h3 className="text-balance-pro mt-6 font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-white xl:text-4xl">
+          {product.headline}
+        </h3>
+        <p className="text-pretty-pro mt-4 leading-relaxed text-white/90">{product.description}</p>
+        <div className="mt-auto pt-7">
+          <p className="font-semibold text-white">{product.price}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a {...link} className="btn-solid" style={{ background: look.button, color: look.buttonText }}>
+              {product.cta}
+              <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
+            </a>
+            <a
+              href={product.secondary.href}
+              target="_blank"
+              rel="noopener"
+              data-cta={`product-${product.id}-secondary`}
+              className="inline-flex min-h-11 items-center font-semibold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white"
+            >
+              {product.secondary.label}
+              <span className="sr-only"> for {product.name} (opens in a new tab)</span>
+            </a>
+          </div>
         </div>
       </div>
+      {/* The product itself, running off the panel's corner. The button above is the accessible link. */}
+      <a {...link} tabIndex={-1} aria-hidden="true" className="ml-6 block overflow-hidden rounded-tl-2xl sm:ml-8">
+        <Image
+          src={product.image}
+          alt=""
+          width={1280}
+          height={800}
+          sizes="(min-width: 1280px) 576px, (min-width: 768px) 50vw, 130vw"
+          className="aspect-[4/3] w-full object-cover object-left-top md:aspect-[16/9]"
+        />
+      </a>
     </article>
   );
 }
@@ -182,7 +191,7 @@ export default async function HomePage() {
   const essays = [
     ...LEAD_ESSAYS.flatMap((href) => published.filter((item) => item.href === href)),
     ...published.filter((item) => !LEAD_ESSAYS.includes(item.href)),
-  ].slice(0, 8);
+  ].slice(0, 6);
   const openSourceTools = openSourceContent.tools.flatMap(({ id, summary }) => {
     const tool = tldrFlywheelTools.find((t) => t.id === id);
     return tool ? [{ id, summary, name: tool.name, stars: tool.stars ?? 0 }] : [];
@@ -199,35 +208,43 @@ export default async function HomePage() {
     }
     return stat;
   });
-  liveStats.splice(2, 0, { label: "Live sites", value: `${featuredSites.length}` });
+  liveStats.splice(2, 0, { label: "Live sites", value: `${products.length + liveSites.length}` });
 
   return (
     <>
       <JsonLd data={PERSON_SCHEMA} />
       <Hero stats={liveStats} />
 
-      <SectionShell id="projects" title="Everything else, so far">
-        <FeaturedSites sites={featuredSites} fields={siteFields} />
-        <div className="mt-10 grid gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <p className="text-pretty-pro max-w-3xl text-lg leading-relaxed text-slate-400">
-            And that&apos;s only what has a website. Also in progress: <RepoList items={alsoBuilding} />.
-          </p>
-          <Link href="/projects" className="btn-secondary justify-self-start">
-            Browse every project
-          </Link>
+      <SectionShell
+        id="products"
+        title="Products you can use today"
+        kicker="I designed and built each of them, and each has its own site."
+      >
+        <div className="grid gap-5 md:grid-cols-2">
+          {products.map((product) => (
+            <ProductPanel key={product.id} product={product} />
+          ))}
         </div>
+        <SectionSubhead as="h3" className="mb-8 mt-16 sm:text-3xl md:mt-20">
+          Also open for business
+        </SectionSubhead>
+        <SiteTiles sites={ventures} />
       </SectionShell>
 
       <SectionShell
-        id="products"
-        title="Four products you can use today"
-        kicker="I designed and built each of them, and each has its own site."
+        id="industries"
+        title="Software built for one industry at a time"
+        kicker="Open-source engines, most of them running live in your browser. Several are still early, and each site says how far along it is."
       >
-        <div className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-16 lg:gap-y-20">
-          {products.map((product) => (
-            <ProductColumn key={product.id} product={product} />
-          ))}
-        </div>
+        <SiteTiles sites={industryEngines} />
+        <p className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <span className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-100">
+            Want one for your industry?
+          </span>
+          <Link href="/consulting" data-cta="home-industries" className="btn-primary">
+            Work with me
+          </Link>
+        </p>
       </SectionShell>
 
       <section
@@ -298,64 +315,59 @@ export default async function HomePage() {
         </div>
       </SectionShell>
 
-      <SectionShell
-        id="open-source"
-        title={openSourceContent.title}
-        kicker="I wrote them for myself and work with them every day. Each bar is one day of my GitHub contributions."
-      >
+      <SectionShell id="projects" title="Everything else, so far">
+        <SiteGroups groups={siteGroups} />
+        <p className="text-pretty-pro mt-9 max-w-3xl leading-relaxed text-slate-400">
+          On GitHub, with no site yet: <RepoList items={alsoBuilding} />.
+        </p>
+        <Link href="/projects" className="btn-secondary mt-6">
+          Browse every project
+        </Link>
+      </SectionShell>
+
+      <SectionShell id="open-source" title={openSourceContent.title} kicker={openSourceContent.body}>
         <ContributionChart
           start={contributionYear.start}
           total={contributionYear.total}
           daily={contributionYear.daily}
         />
-        <div className="mt-14 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <div className="space-y-4 leading-relaxed text-slate-400">
-            {openSourceContent.body.map((paragraph) => (
-              <p key={paragraph.slice(0, 40)} className="text-pretty-pro">
-                {paragraph}
-              </p>
-            ))}
-            <p className="text-pretty-pro">
-              Busiest in the two weeks to {formatDate(buildingNow.end)}:{" "}
-              <RepoList
-                items={buildingNow.projects.slice(0, BUSIEST_SHOWN).map(({ name, href }) => ({ label: name, href }))}
-              />
-              .
-            </p>
-          </div>
-          <div>
-            <ul className="border-b border-slate-700">
-              {openSourceTools.map((tool) => (
-                <li key={tool.id} className="border-t border-slate-700">
-                  <Link
-                    href={`/tldr#tool-card-${tool.id}`}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 py-3.5"
-                  >
-                    <span>
-                      <span className="block font-semibold leading-snug text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover:underline">
-                        {tool.name}
-                      </span>
-                      <span className="text-pretty-pro mt-0.5 block text-[0.9375rem] leading-snug text-slate-400">
-                        {tool.summary}
-                      </span>
-                    </span>
-                    <span className="text-lg font-semibold text-slate-100">
-                      {formatStarCountFull(tool.stars)}
-                      <span className="sr-only"> stars</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href="/tldr" className="btn-secondary">
-                See all {tldrFlywheelTools.length} flywheel tools
+        <p className="text-pretty-pro mt-6 max-w-3xl leading-relaxed text-slate-400">
+          Busiest in the two weeks to {formatDate(buildingNow.end)}:{" "}
+          <RepoList
+            items={buildingNow.projects.slice(0, BUSIEST_SHOWN).map(({ name, href }) => ({ label: name, href }))}
+          />
+          .
+        </p>
+        <ul className="mt-12 grid gap-x-16 border-b border-slate-700 md:grid-cols-2">
+          {openSourceTools.map((tool) => (
+            <li key={tool.id} className="border-t border-slate-700">
+              <Link
+                href={`/tldr#tool-card-${tool.id}`}
+                className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 py-3.5"
+              >
+                <span>
+                  <span className="block font-semibold leading-snug text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover:underline">
+                    {tool.name}
+                  </span>
+                  <span className="text-pretty-pro mt-0.5 block text-[0.9375rem] leading-snug text-slate-400">
+                    {tool.summary}
+                  </span>
+                </span>
+                <span className="text-lg font-semibold text-slate-100">
+                  {formatStarCountFull(tool.stars)}
+                  <span className="sr-only"> stars</span>
+                </span>
               </Link>
-              {tldrToolStarsFetchedAt && (
-                <p className="text-[0.9375rem] text-slate-500">GitHub stars, {formatDate(tldrToolStarsFetchedAt)}</p>
-              )}
-            </div>
-          </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/tldr" className="btn-secondary">
+            See all {tldrFlywheelTools.length} flywheel tools
+          </Link>
+          {tldrToolStarsFetchedAt && (
+            <p className="text-[0.9375rem] text-slate-500">GitHub stars, {formatDate(tldrToolStarsFetchedAt)}</p>
+          )}
         </div>
       </SectionShell>
 
@@ -364,37 +376,42 @@ export default async function HomePage() {
         title="Essays and research notes"
         kicker="On markets, AI and the history of ideas."
       >
-        <div className="grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div>
-            <ul className="border-b border-slate-700">
-              {essays.map((essay) => (
-                <li key={essay.href} className="border-t border-slate-700">
-                  <Link href={essay.href} className="group block py-5">
-                    <span className="text-balance-pro block font-display text-xl font-bold leading-tight tracking-[-0.02em] text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover:underline sm:text-2xl">
-                      {essay.title}
-                    </span>
-                    <span className="text-pretty-pro mt-1.5 block max-w-2xl leading-relaxed text-slate-400">
-                      {essay.blurb}
-                    </span>
-                    <time dateTime={essay.date} className="mt-1.5 block text-[0.9375rem] text-slate-500">
-                      {formatDate(essay.date)}
-                    </time>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/writing" className="btn-secondary mt-8">
-              All writing
-            </Link>
-          </div>
+        <ul className="grid gap-x-16 gap-y-10 md:grid-cols-2">
+          {essays.map((essay) => (
+            <li key={essay.href}>
+              <Link href={essay.href} className="group block">
+                <span className="text-balance-pro block font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover:underline sm:text-3xl">
+                  {essay.title}
+                </span>
+                <span className="text-pretty-pro mt-2 block leading-relaxed text-slate-400">{essay.blurb}</span>
+                <time dateTime={essay.date} className="mt-2 block text-[0.9375rem] text-slate-500">
+                  {formatDate(essay.date)}
+                </time>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/writing" className="btn-secondary mt-10">
+          All writing
+        </Link>
 
-          <div id="films" className="scroll-mt-24">
+        <div
+          id="films"
+          className="mt-16 grid scroll-mt-24 gap-x-16 gap-y-6 border-t border-slate-700 pt-10 md:mt-20 md:grid-cols-2"
+        >
+          <div>
             <SectionSubhead as="h3">Math, animated</SectionSubhead>
-            <p className="text-pretty-pro mt-3 leading-relaxed text-slate-400">
+            <p className="text-pretty-pro mt-3 max-w-lg leading-relaxed text-slate-400">
               I also make narrated 4K math explainers, {mathFilms.count} so far, with my own animation engine,
               FrankenManim.
             </p>
-            <ul className="mt-6">
+            <a href={mathFilms.channel} target="_blank" rel="noopener" className="btn-secondary mt-6">
+              Watch them all on YouTube
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+          <div>
+            <ul>
               {mathFilms.featured.map((film) => (
                 <li key={film.id}>
                   <a
@@ -413,10 +430,6 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <a href={mathFilms.channel} target="_blank" rel="noopener" className="btn-secondary mt-6">
-              Watch them all on YouTube
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
           </div>
         </div>
       </SectionShell>

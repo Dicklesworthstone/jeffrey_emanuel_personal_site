@@ -14,8 +14,9 @@
 // deletes every cache that does not match the current name.
 //   v3 — class-driven light/dark theme (2026-09-03): pre-theme HTML/CSS in the
 //        v2 precache would render without the theme tokens.
+//   v4 — redesign (2026-12-21): v3's precached pages use the old stylesheet.
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `jeffrey-emanuel-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 // Bound the asset cache so months of hashed chunks cannot accumulate.

@@ -208,21 +208,14 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
     [tools]
   );
 
-  // Filter tools based on search query
-  const filteredTools = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return tools;
-    }
-    return fuse.search(searchQuery).map((result) => result.item);
+  // The tools that match the search, in the order the page shows them (core
+  // first), which is also the order j and k step through.
+  const { coreTools, supportingTools, filteredTools } = useMemo(() => {
+    const matching = searchQuery.trim() ? fuse.search(searchQuery).map((result) => result.item) : tools;
+    const core = matching.filter((t) => t.category === "core");
+    const supporting = matching.filter((t) => t.category === "supporting");
+    return { coreTools: core, supportingTools: supporting, filteredTools: [...core, ...supporting] };
   }, [fuse, searchQuery, tools]);
-
-  // Group filtered tools by category
-  const { coreTools, supportingTools } = useMemo(() => {
-    return {
-      coreTools: filteredTools.filter((t) => t.category === "core"),
-      supportingTools: filteredTools.filter((t) => t.category === "supporting"),
-    };
-  }, [filteredTools]);
 
   // Keyboard shortcuts: "/" to focus search, j/k vim navigation
   useEffect(() => {
@@ -426,7 +419,7 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
         <ToolSection
           id="core-tools"
           title="Core Flywheel Tools"
-          description="The backbone of multi-agent development: session management, communication, task tracking, static analysis, memory, search, safety guards, multi-repo sync, and automated setup. These tools form a self-reinforcing loop where each makes the others more powerful."
+          description="The ones I use every day. Each makes the others more powerful."
           count={coreTools.length}
         >
           {coreTools.map(renderCard)}
@@ -437,7 +430,7 @@ export function TldrToolGrid({ tools, className }: TldrToolGridProps) {
         <ToolSection
           id="supporting-tools"
           title="Supporting Tools"
-          description="Extend the ecosystem with GitHub issue sync, archive search, and prompt crafting utilities. These tools enhance the core flywheel for specialized workflows."
+          description="For more specific jobs: saving images from share links, searching an X archive, and turning source code into a prompt."
           count={supportingTools.length}
         >
           {supportingTools.map(renderCard)}

@@ -69,9 +69,22 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-/** A fenced snippet from lib/content.ts, without its fence, ready to copy. */
-function CodeBlock({ source }: { source: string }) {
-  const code = source.replace(/```(?:bash|json)?\n?/g, "").trim();
+/** Instructions from lib/content.ts: fenced parts become copyable blocks, anything around them a paragraph. */
+function Instructions({ source }: { source: string }) {
+  return source.split(/```\w*\n([\s\S]*?)```/).map((part, index) => {
+    const text = part.trim();
+    if (!text) return null;
+    // split() puts what the pattern captured, the code, at the odd positions.
+    if (index % 2 === 1) return <CodeBlock key={index} code={text} />;
+    return (
+      <p key={index} className="text-pretty-pro mt-4 leading-relaxed text-slate-300">
+        {text}
+      </p>
+    );
+  });
+}
+
+function CodeBlock({ code }: { code: string }) {
   return (
     <div className="relative mt-4 rounded-lg border border-slate-700 bg-slate-900">
       <pre className="whitespace-pre-wrap p-4 pr-16 font-mono text-sm leading-relaxed text-slate-200 [overflow-wrap:anywhere] sm:p-5 sm:pr-16">
@@ -179,14 +192,14 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
             {details?.installation && (
               <div>
                 <SectionSubhead>Installation</SectionSubhead>
-                <CodeBlock source={details.installation} />
+                <Instructions source={details.installation} />
               </div>
             )}
 
             {details?.usage && (
               <div>
                 <SectionSubhead>Usage</SectionSubhead>
-                <CodeBlock source={details.usage} />
+                <Instructions source={details.usage} />
               </div>
             )}
           </div>

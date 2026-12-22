@@ -53,17 +53,11 @@ describe("formatStarCount", () => {
       expect(formatStarCount(2700)).toBe("2.7K");
     });
 
-    test("rounds decimals correctly", () => {
-      // 1450 / 1000 = 1.45, toFixed(1) rounds to "1.4" (banker's rounding)
-      console.log("[TEST] formatStarCount(1450) should return '1.4K'");
-      expect(formatStarCount(1450)).toBe("1.4K");
-
-      // 1451+ rounds up
-      console.log("[TEST] formatStarCount(1451) should return '1.5K'");
-      expect(formatStarCount(1451)).toBe("1.5K");
-
-      console.log("[TEST] formatStarCount(1449) should return '1.4K'");
+    test("rounds down, so it never claims stars it doesn't have", () => {
       expect(formatStarCount(1449)).toBe("1.4K");
+      expect(formatStarCount(1499)).toBe("1.4K");
+      expect(formatStarCount(1500)).toBe("1.5K");
+      expect(formatStarCount(999_999)).toBe("999.9K");
     });
 
     test("drops trailing .0", () => {

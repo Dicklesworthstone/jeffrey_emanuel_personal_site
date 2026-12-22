@@ -2,7 +2,7 @@
  * Link-rot check for the outbound URLs the site vouches for.
  * Run with: bun run check:links
  *
- * Checks every liveDemos / featuredSites URL and every endorsement source URL
+ * Checks every product, liveSites and liveDemos URL and every endorsement source URL
  * from lib/content.ts with a HEAD request (falling back to GET when a host
  * answers 405), prints a table, and exits 1 if any link returns 4xx/5xx or
  * fails at the network level. Runs weekly via .github/workflows/link-check.yml.
@@ -11,7 +11,7 @@
  * - LINK_CHECK_TIMEOUT_MS: Per-request timeout (default 10000)
  */
 
-import { endorsements, featuredSites, liveDemos } from "../lib/content";
+import { endorsements, liveDemos, liveSites, products } from "../lib/content";
 
 const TIMEOUT_MS = Number(process.env.LINK_CHECK_TIMEOUT_MS) || 10_000;
 const USER_AGENT =
@@ -49,7 +49,10 @@ interface LinkResult extends LinkTarget {
 function collectTargets(): LinkTarget[] {
   const targets: LinkTarget[] = [
     ...liveDemos.map((demo) => ({ source: "liveDemos", label: demo.id, url: demo.url })),
-    ...featuredSites.map((site) => ({ source: "featuredSites", label: site.id, url: site.url })),
+    ...products.flatMap(({ id, href, secondary }) =>
+      [href, secondary.href].map((url) => ({ source: "products", label: id, url }))
+    ),
+    ...liveSites.map((site) => ({ source: "liveSites", label: site.id, url: site.url })),
     ...endorsements.flatMap((endorsement) =>
       endorsement.source.url
         ? [{ source: "endorsements", label: endorsement.id, url: endorsement.source.url }]

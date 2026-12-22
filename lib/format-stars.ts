@@ -8,7 +8,8 @@
  */
 
 /**
- * Formats a number into a human-readable star count.
+ * Formats a number into a human-readable star count. Rounds down, because the
+ * result is often shown with a "+" after it.
  *
  * @param count - The raw star count number
  * @returns Formatted string (e.g., "1.4K", "891", "2.3M")
@@ -26,14 +27,12 @@ export function formatStarCount(count: number): string {
 
   // Millions
   if (count >= 1_000_000) {
-    const formatted = (count / 1_000_000).toFixed(1);
-    return formatted.replace(/\.0$/, "") + "M";
+    return `${Math.floor(count / 100_000) / 10}M`;
   }
 
   // Thousands
   if (count >= 1_000) {
-    const formatted = (count / 1_000).toFixed(1);
-    return formatted.replace(/\.0$/, "") + "K";
+    return `${Math.floor(count / 100) / 10}K`;
   }
 
   // Small numbers - return as-is

@@ -264,9 +264,8 @@ test.describe("TLDR Page - Flywheel Tools Showcase", () => {
   test("should display all tools with equal-height cards", async ({ page }) => {
     console.log("[E2E] Testing equal-height card display");
 
-    // All cards should display full content by default (no expand/collapse)
-    // Check that multiple "Why It's Useful" sections are visible
-    // (count() does not wait, and the page streams in behind its loading state)
+    // Nothing on a card is collapsed: more than one shows its "Why It's Useful".
+    // (count() does not wait, so wait for the second one first.)
     const whyUsefulSections = page.getByText(/why it's useful/i);
     await expect(whyUsefulSections.nth(1)).toBeAttached();
     console.log(`[E2E] Found ${await whyUsefulSections.count()} fully visible tool sections`);

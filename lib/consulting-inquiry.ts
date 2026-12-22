@@ -3,7 +3,8 @@ import { z } from "zod";
 // Shared by the form (components/consulting-intake-form.tsx) and the endpoint
 // that emails it (app/api/consulting/route.ts), so both agree on what is valid.
 
-/** Keeps the mailto: URL under the ~2,000-char limit of common mail clients. */
+export const SHORT_TEXT_MAX_LENGTH = 200;
+/** Short enough for the email-app and Gmail links to carry the whole message. */
 export const MESSAGE_MAX_LENGTH = 1500;
 export const MESSAGE_MAX_LABEL = MESSAGE_MAX_LENGTH.toLocaleString("en-US");
 
@@ -32,7 +33,10 @@ export const BUDGET_OPTIONS = [
   "Flexible",
 ] as const;
 
-const shortText = z.string().trim().max(200, "Please keep this under 200 characters");
+const shortText = z
+  .string()
+  .trim()
+  .max(SHORT_TEXT_MAX_LENGTH, `Please keep this under ${SHORT_TEXT_MAX_LENGTH} characters`);
 
 export const inquirySchema = z.object({
   name: shortText.min(1, "Please add your name"),

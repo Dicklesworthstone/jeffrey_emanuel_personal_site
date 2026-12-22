@@ -713,7 +713,7 @@ This repository includes a fascinating historical document as a test case - the 
 
 ### Historical Significance
 
-The [Durnovo Memorandum](sample_input_document_as_markdown__durnovo_memo.md) was written by Pyotr Durnovo, a Russian statesman, to Tsar Nicholas II in February 1914, months before the outbreak of World War I. With astonishing prescience, Durnovo warned about:
+The [Durnovo Memorandum](https://github.com/Dicklesworthstone/mindmap-generator/blob/main/sample_input_document_as_markdown__durnovo_memo.md) was written by Pyotr Durnovo, a Russian statesman, to Tsar Nicholas II in February 1914, months before the outbreak of World War I. With astonishing prescience, Durnovo warned about:
 
 - The inevitability of war between Germany and Russia if European tensions continued
 - How such a war would lead to social revolution in Russia

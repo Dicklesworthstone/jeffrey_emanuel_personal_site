@@ -111,113 +111,59 @@ test.describe("Projects Page - Core Functionality", () => {
   });
 });
 
+const gridItems = (page: Page) => page.locator("#projects-grid > li");
+/** The number a filter button promises, such as 28 in "Open source 28". */
+const promisedCount = async (button: ReturnType<typeof categoryButton>) =>
+  Number((await button.textContent())?.match(/\d+/)?.[0]);
+
 test.describe("Projects Page - Category Filtering", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/projects");
-    // Wait for initial content to load
-    await page.waitForLoadState("networkidle");
+    await gotoHydrated(page, "/projects");
   });
 
-  test("should filter to Products when clicking Products tab", async ({
-    page,
-  }) => {
-    console.log("[E2E] Testing Products filter");
+  for (const name of [/industries/i, /products/i, /research/i, /open source/i, /flywheel/i]) {
+    test(`shows exactly the projects the ${name.source} filter promises`, async ({ page }) => {
+      const all = await gridItems(page).count();
+      const button = categoryButton(page, name);
+      const promised = await promisedCount(button);
+      expect(promised).toBeGreaterThan(0);
+      expect(promised).toBeLessThan(all);
 
-    // Click Products filter
+      await button.click();
+      await expect(gridItems(page)).toHaveCount(promised);
+      await expect(page.getByRole("status").filter({ hasText: /showing/i })).toHaveText(
+        new RegExp(`Showing ${promised} project`)
+      );
+    });
+  }
+
+  test("returns to every project from a filter", async ({ page }) => {
+    const allWork = categoryButton(page, /all work/i);
+    const everything = await promisedCount(allWork);
     await categoryButton(page, /products/i).click();
+    await expect(gridItems(page)).not.toHaveCount(everything);
 
-    // Wait for filter to apply - use longer timeout for slower browsers
-    await page.waitForTimeout(500);
-
-    // Check that results count is shown OR projects grid is visible (more robust)
-    const showingText = page.getByText(/showing/i);
-    const projectCards = page.locator('[class*="project"], [class*="card"]');
-
-    // Either showing text or project cards should be visible
-    const isShowingVisible = await showingText.isVisible().catch(() => false);
-    const hasCards = await projectCards.count() > 0;
-
-    expect(isShowingVisible || hasCards).toBeTruthy();
-    console.log("[E2E] Products filter applied, results count visible");
+    await allWork.click();
+    await expect(gridItems(page)).toHaveCount(everything);
+    await expect(page.getByText(/^showing/i)).toHaveCount(0);
   });
 
-  test("should filter to Research when clicking Research tab", async ({
-    page,
-  }) => {
-    console.log("[E2E] Testing Research filter");
-
-    await categoryButton(page, /research/i).click();
-    await page.waitForTimeout(500);
-
-    // Check for showing text or that content area still has projects
-    const hasContent = await page.locator("main").isVisible();
-    expect(hasContent).toBeTruthy();
-    console.log("[E2E] Research filter applied");
+  test("lists commercial industry projects before everything else", async ({ page }) => {
+    const industries = await promisedCount(categoryButton(page, /industries/i));
+    const names = () => gridItems(page).getByRole("heading").allTextContents();
+    const first = (await names()).slice(0, industries);
+    await categoryButton(page, /industries/i).click();
+    await expect(gridItems(page)).toHaveCount(industries);
+    expect(await names()).toEqual(first);
   });
 
-  test("should filter to Open Source when clicking Open Source tab", async ({
-    page,
-  }) => {
-    console.log("[E2E] Testing Open Source filter");
-
-    await categoryButton(page, /open source/i).click();
-    await page.waitForTimeout(500);
-
-    const hasContent = await page.locator("main").isVisible();
-    expect(hasContent).toBeTruthy();
-    console.log("[E2E] Open Source filter applied");
-  });
-
-  test("should filter to Flywheel when clicking Flywheel tab", async ({
-    page,
-  }) => {
-    console.log("[E2E] Testing Flywheel filter");
-
+  test("shows the flywheel diagram only where it belongs", async ({ page }) => {
+    const flywheel = page.locator("#flywheel");
+    await expect(flywheel).toBeAttached();
+    await categoryButton(page, /products/i).click();
+    await expect(flywheel).toHaveCount(0);
     await categoryButton(page, /flywheel/i).click();
-    await page.waitForTimeout(500);
-
-    const hasContent = await page.locator("main").isVisible();
-    expect(hasContent).toBeTruthy();
-    console.log("[E2E] Flywheel filter applied");
-  });
-
-  test("should return to All Work showing all projects", async ({ page }) => {
-    console.log("[E2E] Testing return to All Work");
-
-    // First filter to something
-    await categoryButton(page, /products/i).click();
-    await page.waitForTimeout(300);
-
-    // Then return to all
-    await categoryButton(page, /all work/i).click();
-    await page.waitForTimeout(300);
-
-    // Results count should not be visible when showing all
-    await expect(page.getByText(/showing/i)).not.toBeVisible();
-    console.log("[E2E] All Work filter restored");
-  });
-
-  test("should hide flywheel visualization when filtering to Products", async ({
-    page,
-  }) => {
-    console.log("[E2E] Testing flywheel visibility on filter");
-
-    // Initially flywheel should be visible (on All Work)
-    // Note: flywheelContainer locator defined for potential future use
-    const _flywheelContainer = page.locator(
-      ".mb-12.sm\\:mb-16, .mb-12.overflow-hidden"
-    );
-
-    // Click Products filter
-    await categoryButton(page, /products/i).click();
-    await page.waitForTimeout(500);
-
-    // Flywheel should be hidden or have zero height
-    const flywheelVisible = await page
-      .locator('text="Agentic Coding Tooling Flywheel"')
-      .isVisible()
-      .catch(() => false);
-    console.log(`[E2E] Flywheel visible after Products filter: ${flywheelVisible}`);
+    await expect(flywheel).toBeAttached();
   });
 });
 
@@ -233,21 +179,12 @@ test.describe("Projects Page - Tag Filtering", () => {
       name: /filter projects by tags/i,
     });
 
-    // Click the first tag button
     const firstTag = tagGroup.locator("button").first();
-    const tagText = await firstTag.textContent();
-    console.log(`[E2E] Clicking tag: ${tagText}`);
-
+    const promised = await promisedCount(firstTag);
     await firstTag.click();
-    await page.waitForTimeout(300);
 
-    // Tag should now be selected (aria-pressed="true")
     await expect(firstTag).toHaveAttribute("aria-pressed", "true");
-
-    // Results should be filtered - check main content is still visible
-    const hasContent = await page.locator("main").isVisible();
-    expect(hasContent).toBeTruthy();
-    console.log("[E2E] Tag filter applied");
+    await expect(gridItems(page)).toHaveCount(promised);
   });
 
   test("should show clear button when tags are selected", async ({ page }) => {
@@ -257,33 +194,15 @@ test.describe("Projects Page - Tag Filtering", () => {
       name: /filter projects by tags/i,
     });
 
-    // Click a tag
-    await tagGroup.locator("button").first().click();
-    await page.waitForTimeout(500);
+    const all = await gridItems(page).count();
+    const firstTag = tagGroup.locator("button").first();
+    await firstTag.click();
 
-    // Clear button should appear - use more flexible matching
-    const clearButton = page.getByRole("button", { name: /clear|reset/i });
-
-    // Check if clear button exists and is visible
-    const clearButtonVisible = await clearButton.isVisible().catch(() => false);
-
-    if (clearButtonVisible) {
-      console.log("[E2E] Clear button visible");
-      // Click clear
-      await clearButton.click();
-      await page.waitForTimeout(500);
-      console.log("[E2E] Tags cleared");
-    } else {
-      // Some implementations may not have a separate clear button
-      // Just verify the tag can be clicked again to deselect
-      console.log("[E2E] No separate clear button - using toggle behavior");
-      await tagGroup.locator("button").first().click();
-      await page.waitForTimeout(300);
-    }
-
-    // Verify page still works
-    const hasContent = await page.locator("main").isVisible();
-    expect(hasContent).toBeTruthy();
+    const clearButton = page.getByRole("button", { name: /^clear/i });
+    await clearButton.click();
+    await expect(clearButton).toHaveCount(0);
+    await expect(firstTag).toHaveAttribute("aria-pressed", "false");
+    await expect(gridItems(page)).toHaveCount(all);
   });
 
   test("should allow multiple tags to be selected", async ({ page }) => {
@@ -293,37 +212,18 @@ test.describe("Projects Page - Tag Filtering", () => {
       name: /filter projects by tags/i,
     });
 
-    // Check if tag group exists
-    const tagGroupVisible = await tagGroup.isVisible().catch(() => false);
-    if (!tagGroupVisible) {
-      console.log("[E2E] Tag group not visible - skipping test");
-      return;
-    }
-
-    // Click first two tags
     const firstTag = tagGroup.locator("button").first();
     const secondTag = tagGroup.locator("button").nth(1);
-
-    const firstTagVisible = await firstTag.isVisible().catch(() => false);
-    const secondTagVisible = await secondTag.isVisible().catch(() => false);
-
-    if (!firstTagVisible || !secondTagVisible) {
-      console.log("[E2E] Not enough tags visible - skipping test");
-      return;
-    }
-
+    const promised = [await promisedCount(firstTag), await promisedCount(secondTag)];
     await firstTag.click();
-    await page.waitForTimeout(300);
     await secondTag.click();
-    await page.waitForTimeout(300);
 
-    // Check that tags are selected (aria-pressed="true")
-    const firstPressed = await firstTag.getAttribute("aria-pressed");
-    const secondPressed = await secondTag.getAttribute("aria-pressed");
-
-    // At least one should be pressed (some UIs may allow only single select)
-    expect(firstPressed === "true" || secondPressed === "true").toBeTruthy();
-    console.log("[E2E] Multiple tags selected");
+    await expect(firstTag).toHaveAttribute("aria-pressed", "true");
+    await expect(secondTag).toHaveAttribute("aria-pressed", "true");
+    // Tags widen each other: a project needs any one of them.
+    const shown = await gridItems(page).count();
+    expect(shown).toBeGreaterThanOrEqual(Math.max(...promised));
+    expect(shown).toBeLessThanOrEqual(promised[0] + promised[1]);
   });
 
   test("should deselect tag when clicked again", async ({ page }) => {
@@ -349,48 +249,22 @@ test.describe("Projects Page - Tag Filtering", () => {
 
 test.describe("Projects Page - Combined Filtering", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/projects");
-    await page.waitForLoadState("networkidle");
+    await gotoHydrated(page, "/projects");
   });
 
   test("should combine category and tag filters", async ({ page }) => {
-    console.log("[E2E] Testing combined category and tag filter");
+    const rust = page
+      .getByRole("group", { name: /filter projects by tags/i })
+      .getByRole("button", { name: /^Rust \d+$/ });
+    const taggedRust = await promisedCount(rust);
+    await categoryButton(page, /industries/i).click();
+    const industries = await gridItems(page).count();
 
-    // Get initial card count
-    const initialCards = await page.locator('[class*="card"], [class*="project"]').count();
-    console.log(`[E2E] Initial card count: ${initialCards}`);
-
-    // Select Products category
-    await categoryButton(page, /products/i).click();
-    await page.waitForTimeout(500);
-
-    // Check filtering worked - page should still have content
-    const afterCategoryCards = await page.locator('[class*="card"], [class*="project"]').count();
-    console.log(`[E2E] After Products filter: ${afterCategoryCards} cards`);
-
-    // Add a tag filter if tag group exists
-    const tagGroup = page.getByRole("group", {
-      name: /filter projects by tags/i,
-    });
-
-    const tagGroupVisible = await tagGroup.isVisible().catch(() => false);
-    if (tagGroupVisible) {
-      const firstTag = tagGroup.locator("button").first();
-      const firstTagVisible = await firstTag.isVisible().catch(() => false);
-
-      if (firstTagVisible) {
-        await firstTag.click();
-        await page.waitForTimeout(500);
-
-        const afterTagCards = await page.locator('[class*="card"], [class*="project"]').count();
-        console.log(`[E2E] After adding tag: ${afterTagCards} cards`);
-      }
-    }
-
-    // Main content should still be visible
-    const hasContent = await page.locator("main").isVisible();
-    expect(hasContent).toBeTruthy();
-    console.log("[E2E] Combined filters working");
+    await rust.click();
+    await expect(page.getByRole("status").filter({ hasText: /showing/i })).toBeVisible();
+    const both = await gridItems(page).count();
+    expect(both).toBeGreaterThan(0);
+    expect(both).toBeLessThanOrEqual(Math.min(industries, taggedRust));
   });
 });
 
@@ -490,6 +364,30 @@ test.describe("Projects Page - Detail Pages", () => {
 
     await expect(page.getByText(/SIMD-accelerated pattern matching/i)).toBeVisible();
     console.log("[E2E] Destructive command guard detail page verified");
+  });
+});
+
+test.describe("Site search", () => {
+  test("puts products and live sites ahead of the source code", async ({ page }) => {
+    await gotoHydrated(page, "/projects");
+    await page.keyboard.press("/");
+    const input = page.getByLabel("Search commands");
+    await expect(input).toBeFocused();
+
+    const results = page.getByRole("option");
+    for (const [query, first] of [
+      ["quartertone", "QuarterTone"], // a paid product
+      ["frankenmining", "FrankenMining"], // the site, then the repository
+      ["ntm-tool.com", "NTM"], // by address
+    ]) {
+      await input.fill(query);
+      await expect(results.first()).toContainText(first);
+      await expect(page.getByRole("group", { name: "Products and sites" })).toBeVisible();
+    }
+
+    await input.fill("frankenmining");
+    await expect(results).toHaveCount(2);
+    await expect(page.getByRole("group", { name: "Projects", exact: true }).getByRole("option")).toHaveCount(1);
   });
 });
 

@@ -67,6 +67,34 @@ describe("POST /api/consulting", () => {
     expect(sentEmail().subject).toMatch(/^\[possible spam\] /);
   });
 
+  test("stops one address after five inquiries in ten minutes, and no one else", async () => {
+    vi.useFakeTimers();
+    const postFrom = (ip: string, body: unknown = inquiry) =>
+      POST(
+        new Request("http://localhost/api/consulting", {
+          method: "POST",
+          headers: { "x-forwarded-for": `${ip}, 10.0.0.1` },
+          body: JSON.stringify(body),
+        })
+      );
+    try {
+      // A rejected form doesn't use up a try.
+      expect((await postFrom("203.0.113.7", { ...inquiry, email: "nope" })).status).toBe(422);
+      for (let i = 0; i < 5; i++) expect((await postFrom("203.0.113.7")).status).toBe(200);
+
+      const refused = await postFrom("203.0.113.7");
+      expect(refused.status).toBe(429);
+      expect(await refused.json()).toEqual({ error: "too_many" });
+      expect(resend).toHaveBeenCalledTimes(5);
+      expect((await postFrom("203.0.113.8")).status).toBe(200);
+
+      vi.advanceTimersByTime(10 * 60_000 + 1);
+      expect((await postFrom("203.0.113.7")).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("never reports success when the email did not go out", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     resend.mockResolvedValueOnce(new Response("{}", { status: 403 }));

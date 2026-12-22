@@ -21,6 +21,8 @@ let originalStyle:
   | null = null;
 let originalScrollY = 0;
 let originalHref = "";
+/** The frame that will put the scroll offset back after an unlock, while it is still to come. */
+let pendingRestore: number | null = null;
 
 /**
  * Hook to lock body scroll when a component is mounted or active.
@@ -38,9 +40,16 @@ export function useBodyScrollLock(isLocked: boolean) {
     if (lockCount === 0) {
       // Measure scrollbar width
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      const bodyScrollY = window.scrollY;
-      originalScrollY = bodyScrollY;
-      originalHref = window.location.href;
+      if (pendingRestore !== null && window.location.href === originalHref) {
+        // One overlay is handing over to another (menu to search) before the
+        // offset was put back, so scrollY reads 0. Keep the offset we have.
+        cancelAnimationFrame(pendingRestore);
+        pendingRestore = null;
+      } else {
+        originalScrollY = window.scrollY;
+        originalHref = window.location.href;
+      }
+      const bodyScrollY = originalScrollY;
 
       // Store original styles
       originalStyle = {
@@ -106,7 +115,8 @@ export function useBodyScrollLock(isLocked: boolean) {
         document.documentElement.style.removeProperty("--scrollbar-width");
 
         const lockedHref = originalHref;
-        requestAnimationFrame(() => {
+        pendingRestore = requestAnimationFrame(() => {
+          pendingRestore = null;
           // The lock closed because a link inside it was followed: the new page
           // or #section owns the scroll position now.
           if (window.location.href !== lockedHref) return;

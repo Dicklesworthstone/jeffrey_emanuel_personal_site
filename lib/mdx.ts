@@ -103,7 +103,8 @@ const MOVED_WRITING_SLUGS: Record<string, string> = {
 /** The slug an essay is served at, given its file name or an old URL's slug. */
 export function canonicalWritingSlug(slug: string): string {
   const normalized = slug.trim().replace(/\.md$/i, "");
-  return MOVED_WRITING_SLUGS[normalized] ?? normalized;
+  // hasOwn, because the slug comes from the URL and could be "constructor".
+  return Object.hasOwn(MOVED_WRITING_SLUGS, normalized) ? MOVED_WRITING_SLUGS[normalized] : normalized;
 }
 
 export function getPostSlugs() {

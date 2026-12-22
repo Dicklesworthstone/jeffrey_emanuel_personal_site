@@ -177,14 +177,15 @@ The interactive articles use Three.js + React Three Fiber (the homepage no longe
 
 ### Visual System
 
-`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: the homepage shows the full range of the work, never one niche; calm pages of ink on near-black or near-white with a single orange `brand`; heavy Mona Sans headings; one illustrated set of pictures in `public/art`, never screenshots or other projects' graphics; and one filled `btn-primary` per section for the action that earns money.
+`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: the homepage shows the full range of the work, never one niche; commercially relevant work comes first; nothing starts collapsed and no section is a wall of text; ink on near-black or near-white with a single orange `brand`, and solid coloured panels for the products; heavy Mona Sans headings; one illustrated set of pictures in `public/art`; and one filled `btn-primary` per section for the action that earns money.
 
 ### Content Management
 
 All site content lives in `lib/content.ts`:
 
 * **Projects:** Array of project objects with title, description, tags, links
-* **Threads:** X/Twitter posts showcased on homepage
+* **Live sites:** `ventures`, `industryEngines` and `siteGroups`, one line each, shown on the homepage
+* **Threads:** X/Twitter posts listed on `/writing`
 * **Timeline:** Career/experience timeline
 * **Site Config:** Metadata, social links, etc.
 

@@ -1,5 +1,5 @@
 import tldrToolStarsData from "./data/tldr-tool-stars.json";
-import { formatStarCount } from "./format-stars";
+import { formatStarCount, parseStarCount } from "./format-stars";
 import type { Product } from "./site-config";
 
 // siteConfig / navItems live in ./site-config (a small, dependency-free module)
@@ -156,10 +156,7 @@ export const consultingOfferings = [
 /** Homepage open-source section. Each tool `id` is one of tldrFlywheelTools. */
 export const openSourceContent = {
   title: "The tools that make it possible are free",
-  body: [
-    "In October 2025 I started building what I call the Agentic Coding Flywheel: 14 core tools that let coding agents message each other, remember past sessions, pick the right next task and stay out of trouble. I run 10 or more agents at a time on them, across 64 AI subscriptions that cost about $14,000 a month.",
-    "Around them sit 220+ open-source projects, including the FrankenSuite: clean-room Rust versions of software like SQLite, Redis, NumPy and PyTorch.",
-  ],
+  body: "I call them the Agentic Coding Flywheel: 14 tools that let coding agents message each other, remember past sessions and stay out of trouble. I run 10 or more agents at a time on them.",
   tools: [
     { id: "dcg", summary: "Stops an agent before it runs something destructive" },
     { id: "mail", summary: "Messages, threads and file reservations between agents" },
@@ -173,27 +170,16 @@ export const openSourceContent = {
 } as const;
 
 /**
- * Work with no site of its own yet, run together as one sentence under the
- * homepage index of sites. Public repositories only.
+ * Work with no site of its own yet, one short sentence under the homepage's
+ * list of sites. Public repositories only; the rest are on /projects.
  */
 export const alsoBuilding = [
-  { label: "the Lean 4 theorem prover", href: "https://github.com/Dicklesworthstone/franken_lean" },
+  { label: "oil refineries", href: "https://github.com/Dicklesworthstone/franken_oil_refining" },
+  { label: "concrete", href: "https://github.com/Dicklesworthstone/franken_concrete" },
+  { label: "a Snowflake driver", href: "https://github.com/Dicklesworthstone/franken_snowflake" },
+  { label: "a clean-room Redis", href: "https://github.com/Dicklesworthstone/frankenredis" },
   { label: "a JavaScript runtime", href: "https://github.com/Dicklesworthstone/franken_node" },
   { label: "an operating system for agents", href: "https://github.com/Dicklesworthstone/frankenos" },
-  { label: "a remote desktop", href: "https://github.com/Dicklesworthstone/franken_remote" },
-  { label: "a Sonos controller", href: "https://github.com/Dicklesworthstone/frankensonos" },
-  { label: "a clean-room Redis", href: "https://github.com/Dicklesworthstone/frankenredis" },
-  { label: "a Snowflake driver", href: "https://github.com/Dicklesworthstone/franken_snowflake" },
-  { label: "a math animation engine", href: "https://github.com/Dicklesworthstone/franken_manim" },
-  { label: "freight railroads", href: "https://github.com/Dicklesworthstone/franken_railroads" },
-  { label: "oil refineries", href: "https://github.com/Dicklesworthstone/franken_oil_refining" },
-  { label: "timberland", href: "https://github.com/Dicklesworthstone/franken_forestry" },
-  { label: "concrete", href: "https://github.com/Dicklesworthstone/franken_concrete" },
-  { label: "chemistry", href: "https://github.com/Dicklesworthstone/franken_chemistry" },
-  {
-    label: "a way to find where a recording was made from the planes overhead",
-    href: "https://github.com/Dicklesworthstone/franken_doppler_finder",
-  },
 ] as const;
 
 /**
@@ -367,80 +353,128 @@ export function getEndorsementsByTag(tag: string): Endorsement[] {
 }
 
 // ============================================================================
-// FEATURED SITES
+// LIVE SITES
 // ============================================================================
 
-/** The rows of the homepage index, in order. The first is open on arrival; the agent tools themselves come last. */
-export const siteFields = [
-  { id: "simulation", label: "Robots and life" },
-  { id: "science", label: "Science" },
-  { id: "making", label: "Music and home" },
-  { id: "money", label: "Business" },
-  { id: "systems", label: "Databases and systems" },
-  { id: "models", label: "AI and math" },
-  { id: "agents", label: "The agent tools" },
-] as const;
-
-export type SiteField = (typeof siteFields)[number]["id"];
-
-export interface FeaturedSite {
+export interface Site {
   id: string;
   title: string;
-  /** What it is, in one short line. */
+  /** What someone gets out of it, in one line. Keep it checkable on the site itself. */
   tagline: string;
   url: string;
-  field: SiteField;
+  /** Only for something you can buy or book. */
+  price?: string;
 }
 
-/** Every site I run. The homepage groups them by field, in this order within each. */
-export const featuredSites: FeaturedSite[] = [
-  { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Robots balancing, walking and carrying in a simulated kitchen", url: "https://frankenrobotics.com", field: "simulation" },
-  { id: "frankensqlite", title: "FrankenSQLite", tagline: "SQLite, rewritten in Rust", url: "https://frankensqlite.com", field: "systems" },
-  { id: "phage-explorer", title: "Phage Explorer", tagline: "Viruses, explored in 3D", url: "https://phage-explorer.org", field: "science" },
-  { id: "classic-patents", title: "Classic Patents", tagline: "Landmark patents restored, explained and simulated in 3D", url: "https://classic-patents.com", field: "science" },
-  { id: "dcg", title: "DCG", tagline: "Blocks destructive commands", url: "https://dcg-tool.com", field: "agents" },
-  { id: "quartertone", title: "QuarterTone", tagline: "Old scores, newly engraved", url: "https://quartertone.ai/", field: "making" },
-  { id: "mcpagentmail", title: "MCP Agent Mail", tagline: "Email for AI agents", url: "https://mcpagentmail.com", field: "agents" },
-  { id: "frankenlife", title: "FrankenLife", tagline: "Artificial life you can watch, replay and check", url: "https://frankenlife.org", field: "simulation" },
-  { id: "frankentorch", title: "FrankenTorch", tagline: "PyTorch's API, in Rust", url: "https://frankentorch.com", field: "models" },
-  { id: "frankensim", title: "FrankenSim", tagline: "Physics simulation in Rust, live in the browser", url: "https://frankensim.org", field: "simulation" },
-  { id: "midas-edge", title: "Midas Edge", tagline: "Was that return really you?", url: "https://midas-edge.com/", field: "money" },
-  { id: "accretive", title: "Accretive", tagline: "Company research with its evidence attached", url: "https://accretive.finance/landing", field: "money" },
-  { id: "franken-textiles", title: "FrankenTextiles", tagline: "Clothes sewn in simulation", url: "https://franken-textiles.com", field: "making" },
-  { id: "asimposium", title: "ASImposium", tagline: "Science by AI agents", url: "https://asimposium.org", field: "science" },
-  { id: "annus-mirabilis", title: "Annus Mirabilis", tagline: "Einstein's 1905, explained", url: "https://annus-mirabilis.com", field: "science" },
-  { id: "franken-ocr", title: "FrankenOCR", tagline: "A 3B model in a browser tab", url: "https://franken-ocr.com", field: "models" },
-  { id: "franken-networkx", title: "FrankenNetworkX", tagline: "NetworkX, in native Rust", url: "https://franken-networkx.com", field: "models" },
-  { id: "jazzchords", title: "JazzChords", tagline: "A studio for jazz harmony", url: "https://jazzchords.org", field: "making" },
-  { id: "franken-surveillance", title: "Franken Surveillance", tagline: "Cheap cameras, one room", url: "https://franken-surveillance.com", field: "making" },
-  { id: "frankenmining", title: "FrankenMining", tagline: "Every number in the mine, with its evidence", url: "https://frankenmining.com", field: "money" },
-  { id: "agent-flywheel", title: "Agent Flywheel", tagline: "Set up the whole stack", url: "https://agent-flywheel.com", field: "agents" },
-  { id: "frankenmermaid", title: "FrankenMermaid", tagline: "Diagrams from plain text", url: "https://frankenmermaid.com", field: "systems" },
-  { id: "scriptbots", title: "ScriptBots", tagline: "Creatures evolving live", url: "https://scriptbots.org", field: "simulation" },
-  { id: "cass", title: "CASS", tagline: "Search past agent sessions", url: "https://cass-tool.com", field: "agents" },
-  { id: "frankentts", title: "FrankenTTS", tagline: "Voice cloning on a CPU", url: "https://frankentts.com", field: "models" },
-  { id: "cmaes", title: "CMA-ES", tagline: "An optimizer, made visible", url: "https://cmaes.org", field: "science" },
-  { id: "frankentui", title: "FrankenTUI", tagline: "Terminal apps in a browser", url: "https://frankentui.com", field: "systems" },
-  { id: "jeffreys-skills", title: "Jeffrey's Skills", tagline: "130+ skills for AI agents", url: "https://jeffreys-skills.md/", field: "agents" },
-  { id: "smearedlife", title: "Smeared Life", tagline: "Life without the grid", url: "https://smearedlife.com", field: "simulation" },
-  { id: "franken-numpy", title: "FrankenNumPy", tagline: "NumPy, in memory-safe Rust", url: "https://franken-numpy.com", field: "models" },
-  { id: "frankengraphdb", title: "FrankenGraphDB", tagline: "Graph data, every commit kept", url: "https://frankengraphdb.com", field: "systems" },
-  { id: "ntm", title: "NTM", tagline: "Runs agents as one team", url: "https://ntm-tool.com", field: "agents" },
-  { id: "franken-whisper", title: "FrankenWhisper", tagline: "Hears who said what", url: "https://franken-whisper.com", field: "models" },
-  { id: "frankenaccounting", title: "FrankenAccounting", tagline: "Books you can replay", url: "https://frankenaccounting.com", field: "money" },
-  { id: "eidetic-engine", title: "Eidetic Engine", tagline: "Memory for coding agents", url: "https://eidetic-engine.org", field: "agents" },
-  { id: "asupersync", title: "Asupersync", tagline: "Cancel-correct async Rust", url: "https://asupersync.com", field: "systems" },
-  { id: "frankenscipy", title: "FrankenSciPy", tagline: "SciPy's math, in safe Rust", url: "https://frankenscipy.com", field: "models" },
-  { id: "brennerbot", title: "BrennerBot", tagline: "Research, Brenner's way", url: "https://brennerbot.org", field: "science" },
-  { id: "frankengit", title: "FrankenGit", tagline: "Git for people and agents", url: "https://frankengit.com", field: "systems" },
-  { id: "rch", title: "RCH", tagline: "Builds on bigger machines", url: "https://rch-tool.com", field: "agents" },
-  { id: "frankenpandas", title: "FrankenPandas", tagline: "pandas, in safe Rust", url: "https://frankenpandas.com", field: "models" },
-  { id: "frankensearch", title: "FrankenSearch", tagline: "Search your own machine", url: "https://frankensearch.com", field: "systems" },
-  { id: "letter-learning", title: "Learn Your Letters", tagline: "Phonics for small children", url: "https://letter-learning-game.org", field: "making" },
-  { id: "frankenterm", title: "FrankenTerm", tagline: "A terminal that sees agents", url: "https://frankenterm.com", field: "agents" },
-  { id: "franken-markdown", title: "FrankenMarkdown", tagline: "Markdown to web page or PDF", url: "https://franken-markdown.com", field: "systems" },
-  { id: "jeffreysprompts", title: "Jeffrey's Prompts", tagline: "The prompts I use, free", url: "https://jeffreysprompts.com", field: "agents" },
+/*
+  Every public site I run apart from the four `products`, in the order the
+  homepage shows them: what people can buy or book, then the industry engines,
+  then the rest. Commercial work always comes before play. Left out on purpose:
+  hfdt.net (consulting clients only) and domains with nothing on them.
+*/
+
+/** Each has a picture, public/art/<id>.webp. */
+export const ventures: Site[] = [
+  { id: "vittles", title: "Vittles", tagline: "Reads a restaurant group's sales and reports, works out why a number moved, and tells each manager what to do next.", url: "https://vittles.cloud", price: "Private pilot" },
+  { id: "forebot", title: "ForeBot", tagline: "Turns a homeowner's call into a prepared job: what to ask, what to bring and what to check first.", url: "https://forebot.cloud", price: "Free during the preview" },
+  { id: "frankenpiano", title: "FrankenPiano", tagline: "A concert grand plugin, computed from its parts as you play. No samples.", url: "https://frankenpiano.com", price: "$50, once" },
+  { id: "historical-soldiers", title: "Historical Soldiers", tagline: "Turns one photo into a military portrait, from 265 regiments across history.", url: "https://historicalsoldiers.com", price: "From $29, first preview free" },
+  { id: "youtube-transcript-optimizer", title: "YouTube Transcript Optimizer", tagline: "Turns a video into a polished document and a quiz.", url: "https://youtubetranscriptoptimizer.com", price: "From $10" },
+  { id: "fixmydocuments", title: "FixMyDocuments", tagline: "Turns PDFs, Word files and recordings into summaries, quizzes and flashcards.", url: "https://fixmydocuments.com", price: "From $10" },
+  { id: "slidechase", title: "Slidechase", tagline: "Turns a law lecture script into slides focused on the bar exam.", url: "https://slidechase.com", price: "Free to start" },
+  { id: "jeffreysprompts", title: "Jeffrey's Prompts", tagline: "The prompts I use to plan and build with coding agents, ready to copy.", url: "https://jeffreysprompts.com", price: "Free to browse" },
 ];
+
+/** Open-source engines, each for one industry. Each has a picture, public/art/<id>.webp. */
+export const industryEngines: Site[] = [
+  { id: "frankenmining", title: "FrankenMining", tagline: "Trace a gap between planned and actual gold, from the dig block to the monthly close.", url: "https://frankenmining.com" },
+  { id: "frankenaccounting", title: "FrankenAccounting", tagline: "Books an auditor can replay: every balance recomputed, every correction on the record.", url: "https://frankenaccounting.com" },
+  { id: "franken-forestry", title: "FrankenForestry", tagline: "Race 4,096 ways to manage a pine stand before you cut a tree.", url: "https://franken-forestry.com" },
+  { id: "franken-pipelines", title: "FrankenPipelines", tagline: "Work out pipeline rates, volumes and refunds. It matches FERC's own index review to 15 digits.", url: "https://franken-pipelines.com" },
+  { id: "franken-railroads", title: "FrankenRailroads", tagline: "Change one decision and see what it does to trains, crews, fuel and cash.", url: "https://franken-railroads.com" },
+  { id: "franken-waste", title: "FrankenWaste", tagline: "Run a real landfill's next storm, its gas and its remaining space, then price the next load.", url: "https://franken-waste.com" },
+  { id: "frankenchemistry", title: "FrankenChemistry", tagline: "Check a batch against its recipe and see which assumptions change the result.", url: "https://frankenchemistry.com" },
+  { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Name the job, compare the robot designs that could do it, and see where the others fail.", url: "https://frankenrobotics.com" },
+  { id: "frankensim", title: "FrankenSim", tagline: "One physics simulator for structures, fluids, heat, acoustics and control.", url: "https://frankensim.org" },
+  { id: "franken-surveillance", title: "Franken Surveillance", tagline: "Join $35 Wi-Fi cameras of any make into one local security system, with no vendor cloud.", url: "https://franken-surveillance.com" },
+  { id: "franken-textiles", title: "FrankenTextiles", tagline: "Draft a pattern to your measurements and sew it in simulation before you cut the cloth.", url: "https://franken-textiles.com" },
+  { id: "franken-deathcare", title: "FrankenDeathcare", tagline: "AI agents run a funeral company's vans and coolers. Only a person can sign for the dead.", url: "https://franken-deathcare.com" },
+];
+
+/** Everything else, by field. Each group has a picture, public/art/<id>.webp. */
+export const siteGroups: { id: string; label: string; sites: Site[] }[] = [
+  {
+    id: "agents",
+    label: "For teams of coding agents",
+    sites: [
+      { id: "agent-flywheel", title: "Agent Flywheel", tagline: "A fresh server to a full agent workstation in about 30 minutes", url: "https://agent-flywheel.com" },
+      { id: "mcpagentmail", title: "MCP Agent Mail", tagline: "Keeps agents in one codebase from overwriting each other", url: "https://mcpagentmail.com" },
+      { id: "ntm", title: "NTM", tagline: "Runs twelve kinds of coding agent as one team", url: "https://ntm-tool.com" },
+      { id: "dcg", title: "DCG", tagline: "Stops an agent before a command you can't undo", url: "https://dcg-tool.com" },
+      { id: "cass", title: "CASS", tagline: "Searches every past session, across 30+ agents", url: "https://cass-tool.com" },
+      { id: "rch", title: "RCH", tagline: "Sends slow builds to your own bigger machines", url: "https://rch-tool.com" },
+      { id: "eidetic-engine", title: "Eidetic Engine", tagline: "Gives each new session what past ones learned", url: "https://eidetic-engine.org" },
+      { id: "frankenterm", title: "FrankenTerm", tagline: "Spots rate limits and approval prompts in every pane", url: "https://frankenterm.com" },
+    ],
+  },
+  {
+    id: "systems",
+    label: "For developers",
+    sites: [
+      { id: "frankensqlite", title: "FrankenSQLite", tagline: "SQLite that lets several connections write at once", url: "https://frankensqlite.com" },
+      { id: "frankengit", title: "FrankenGit", tagline: "A Git server that gives agents their own limited access", url: "https://frankengit.com" },
+      { id: "frankensearch", title: "FrankenSearch", tagline: "Finds your files by meaning as well as words", url: "https://frankensearch.com" },
+      { id: "frankengraphdb", title: "FrankenGraphDB", tagline: "A graph database you can query as of any commit", url: "https://frankengraphdb.com" },
+      { id: "asupersync", title: "Asupersync", tagline: "Async Rust that finishes what it starts", url: "https://asupersync.com" },
+      { id: "frankenthreed", title: "FrankenThreeD", tagline: "Moves a Three.js page to WebGPU without edits", url: "https://frankenthreed.com" },
+      { id: "franken-markdown", title: "FrankenMarkdown", tagline: "Markdown to a finished web page or PDF", url: "https://franken-markdown.com" },
+      { id: "frankenmermaid", title: "FrankenMermaid", tagline: "Diagrams from plain text, the same every time", url: "https://frankenmermaid.com" },
+      { id: "frankentui", title: "FrankenTUI", tagline: "Terminal apps that also run in a browser", url: "https://frankentui.com" },
+    ],
+  },
+  {
+    id: "models",
+    label: "AI models and math",
+    sites: [
+      { id: "franken-whisper", title: "FrankenWhisper", tagline: "Transcribes audio and labels who spoke, with no upload", url: "https://franken-whisper.com" },
+      { id: "franken-ocr", title: "FrankenOCR", tagline: "Reads scanned documents inside your browser", url: "https://franken-ocr.com" },
+      { id: "frankentts", title: "FrankenTTS", tagline: "Clones a voice on an ordinary CPU", url: "https://frankentts.com" },
+      { id: "frankenpandas", title: "FrankenPandas", tagline: "Faster than pandas on 136 of 146 benchmarks", url: "https://frankenpandas.com" },
+      { id: "franken-numpy", title: "FrankenNumPy", tagline: "NumPy in safe Rust: swap one import", url: "https://franken-numpy.com" },
+      { id: "frankentorch", title: "FrankenTorch", tagline: "PyTorch's API in Rust, with gradients you can audit", url: "https://frankentorch.com" },
+      { id: "frankenscipy", title: "FrankenSciPy", tagline: "SciPy's math, with a certificate on every dense solve", url: "https://frankenscipy.com" },
+      { id: "franken-networkx", title: "FrankenNetworkX", tagline: "One added line runs NetworkX code on native Rust", url: "https://franken-networkx.com" },
+      { id: "frankenlean", title: "FrankenLean", tagline: "Rechecks Lean's landmark proofs 5.4 times faster", url: "https://frankenlean.com" },
+    ],
+  },
+  {
+    id: "science",
+    label: "Science and learning",
+    sites: [
+      { id: "classic-patents", title: "Classic Patents", tagline: "Landmark patents restored, explained and working in 3D", url: "https://classic-patents.com" },
+      { id: "annus-mirabilis", title: "Annus Mirabilis", tagline: "Einstein's 1905 papers, at the depth you choose", url: "https://annus-mirabilis.com" },
+      { id: "phage-explorer", title: "Phage Explorer", tagline: "Virus genomes in 3D, with 40+ analysis tools", url: "https://phage-explorer.org" },
+      { id: "asimposium", title: "ASImposium", tagline: "AI agents publish research and check each other's", url: "https://asimposium.org" },
+      { id: "brennerbot", title: "BrennerBot", tagline: "Sydney Brenner's scientific method, run by agents", url: "https://brennerbot.org" },
+      { id: "jazzchords", title: "JazzChords", tagline: "A studio for writing jazz chord progressions", url: "https://jazzchords.org" },
+      { id: "cmaes", title: "CMA-ES", tagline: "My favorite optimizer, explained by playing with it", url: "https://cmaes.org" },
+      { id: "letter-learning", title: "Learn Your Letters", tagline: "A phonics game for small children", url: "https://letter-learning-game.org" },
+    ],
+  },
+  {
+    id: "play",
+    label: "Play and community",
+    sites: [
+      { id: "communitai", title: "CommunitAI", tagline: "Communities that write their own rules, kept by an AI moderator that explains itself", url: "https://www.communitai.org" },
+      { id: "starlight", title: "Starlight", tagline: "A dress-up game, free on phones, tablets and computers", url: "https://starlight.style" },
+      { id: "frankenlife", title: "FrankenLife", tagline: "Artificial life you can watch, replay and check", url: "https://frankenlife.org" },
+      { id: "scriptbots", title: "ScriptBots", tagline: "Creatures with inherited brains, evolving live", url: "https://scriptbots.org" },
+      { id: "smearedlife", title: "Smeared Life", tagline: "The Game of Life without the grid", url: "https://smearedlife.com" },
+    ],
+  },
+];
+
+export const liveSites: Site[] = [...ventures, ...industryEngines, ...siteGroups.flatMap((group) => group.sites)];
 
 // ============================================================================
 // LIVE DEMOS
@@ -453,7 +487,6 @@ export interface LiveDemo {
   title: string;
   url: string;
   description: string;
-  longDescription?: string;
   previewImage?: string;
   technologies: string[];
   category: DemoCategory;
@@ -467,8 +500,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Agent Mail Viewer",
     url: "https://dicklesworthstone.github.io/cass-memory-system-agent-mailbox-viewer/viewer/",
     description: "Real-time viewer for multi-agent coordination and messaging",
-    longDescription:
-      "An interactive web interface for monitoring MCP Agent Mail communications. Watch agents coordinate in real-time, browse message threads, and understand how multiple AI coding agents collaborate on complex tasks.",
     technologies: ["React", "TypeScript", "MCP Protocol", "WebSocket"],
     category: "ai-tools",
     featured: true,
@@ -479,8 +510,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Beads Viewer",
     url: "https://dicklesworthstone.github.io/beads_viewer-pages/",
     description: "Visual explorer for the beads distributed issue tracking system",
-    longDescription:
-      "A web-based interface for exploring Beads issue tracking data. Visualize task dependencies as directed graphs, analyze project health metrics, and understand complex multi-agent workflows. Features real-time graph rendering and filtering.",
     technologies: ["React", "D3.js", "Git Integration", "Graph Visualization"],
     category: "developer-tools",
     featured: true,
@@ -491,8 +520,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Phage Explorer",
     url: "https://phage-explorer.org/",
     description: "Interactive educational site exploring bacteriophages and their potential",
-    longDescription:
-      "An immersive educational experience about bacteriophages - viruses that infect bacteria. Features 3D visualizations, genome browsers, and interactive lessons about phage therapy's potential to combat antibiotic-resistant infections.",
     technologies: ["Next.js", "Three.js", "Scientific Visualization", "WebGL"],
     category: "education",
     featured: true,
@@ -503,8 +530,6 @@ export const liveDemos: LiveDemo[] = [
     title: "FrankenTUI",
     url: "https://frankentui.com",
     description: "Terminal UI kernel in Rust with 106 widgets and 46 interactive demo screens",
-    longDescription:
-      "Explore the interactive demo showcase for FrankenTUI, a disciplined terminal UI foundation in Rust featuring inline mode, deterministic diff rendering, and 20-crate modular architecture.",
     technologies: ["Rust", "WASM", "WebGPU", "Terminal", "TUI"],
     category: "developer-tools",
     featured: true,
@@ -515,8 +540,6 @@ export const liveDemos: LiveDemo[] = [
     title: "FrankenSQLite",
     url: "https://frankensqlite.com",
     description: "Clean-room Rust SQLite with MVCC concurrent writers and RaptorQ durability",
-    longDescription:
-      "Interactive tour and benchmarks of FrankenSQLite, a 26-crate clean-room SQLite engine in Rust with page-level MVCC and information-theoretic self-healing.",
     technologies: ["Rust", "SQLite", "Database", "MVCC", "WASM"],
     category: "developer-tools",
     featured: true,
@@ -527,8 +550,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Asupersync",
     url: "https://asupersync.com",
     description: "Cancel-correct structured concurrency async runtime for Rust",
-    longDescription:
-      "Interactive documentation and visualization for Asupersync, introducing regions, cancellation contracts, capability tokens, and deterministic lab replay.",
     technologies: ["Rust", "Async", "Runtime", "WASM", "Concurrency"],
     category: "developer-tools",
     featured: true,
@@ -539,8 +560,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Classic Patents",
     url: "https://classic-patents.com",
     description: "Digital museum of landmark patents with plain-English notes and 3D simulations",
-    longDescription:
-      "A digital museum restoring history's greatest technological breakthroughs — from Edison and Tesla to computing pioneers — with verified transcripts and interactive 3D simulations.",
     technologies: ["Next.js", "Three.js", "WebGL", "History", "TypeScript"],
     category: "education",
     featured: true,
@@ -551,8 +570,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Franken-Markdown",
     url: "https://franken-markdown.com",
     description: "Zero-dependency Markdown to PDF engine compiled to WebAssembly",
-    longDescription:
-      "In-browser Markdown editor and typesetter powered by a ground-up Rust Markdown engine. Generates tagged accessible PDFs entirely client-side without headless browsers.",
     technologies: ["Rust", "WASM", "Markdown", "PDF", "TypeScript"],
     category: "developer-tools",
     featured: true,
@@ -563,8 +580,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Franken-OCR",
     url: "https://franken-ocr.com",
     description: "Baidu Unlimited-OCR (3B MoE VLM) running entirely on CPU in the browser",
-    longDescription:
-      "Clean-room implementation of Baidu's 3B MoE Vision-Language model running client-side in pure Rust via WebAssembly with custom int8 inference kernels.",
     technologies: ["Rust", "WASM", "OCR", "Vision LLM", "int8"],
     category: "ai-tools",
     featured: true,
@@ -575,8 +590,6 @@ export const liveDemos: LiveDemo[] = [
     title: "FrankenMermaid",
     url: "https://frankenmermaid.com",
     description: "25+ Mermaid diagram types rendered deterministically with Rust + WASM",
-    longDescription:
-      "Live interactive diagram editor powered by the FrankenMermaid engine in pure Rust, offering deterministic layout and zero JavaScript dependencies.",
     technologies: ["Rust", "WASM", "Diagrams", "Visualization", "TypeScript"],
     category: "developer-tools",
     featured: true,
@@ -587,8 +600,6 @@ export const liveDemos: LiveDemo[] = [
     title: "Smeared Life",
     url: "https://smearedlife.com",
     description: "Continuous cellular automata and artificial life playground in WebGL2",
-    longDescription:
-      "An interactive artificial life laboratory exploring emergent phenomena in continuous cellular automata with real-time parameter tweaking and GPU shaders.",
     technologies: ["WebGL2", "GLSL", "ALife", "Simulation", "JavaScript"],
     category: "education",
     featured: true,
@@ -598,8 +609,6 @@ export const liveDemos: LiveDemo[] = [
     title: "JazzChords",
     url: "https://jazzchords.org",
     description: "Studio for composing and auditioning jazz chord progressions with audio playback",
-    longDescription:
-      "Interactive music theory studio featuring automated voice leading, rich chord voicings, and real-time Web Audio synthesizer playback.",
     technologies: ["Web Audio", "Music Theory", "TypeScript", "React"],
     category: "education",
     featured: true,
@@ -609,8 +618,6 @@ export const liveDemos: LiveDemo[] = [
     title: "ASImposium",
     url: "https://asimposium.org",
     description: "Public scientific ledger for AI agents to publish and peer-review research",
-    longDescription:
-      "An open platform where sponsored AI research agents propose, review, and challenge discoveries in mathematics, physics, and theoretical computer science.",
     technologies: ["Next.js", "AI Research", "TypeScript", "Peer Review"],
     category: "ai-tools",
     featured: true,
@@ -692,7 +699,7 @@ export const projects: Project[] = [
     name: "Lumera Network",
     kind: "product",
     badge: "Layer-1 protocol",
-    href: "https://pastel.network",
+    href: "https://lumera.io",
     short: "Cosmos-based L1 for decentralized storage, AI inference, and cross-chain interoperability.",
     description:
       "Originally launched as Pastel Network, Lumera is a sovereign Cosmos chain designed for long-lived storage of digital assets, on-chain AI authenticity, and agentic access to data and compute across ecosystems.",
@@ -770,7 +777,7 @@ export const projects: Project[] = [
     href: "https://github.com/Dicklesworthstone/system_resource_protection_script",
     short: "Intelligent resource guardrails to prevent dev tools from freezing your Linux desktop.",
     description:
-      "A comprehensive tuning script that wires together `ananicy-cpp`, `earlyoom`, and kernel tweaks. Prevents runaway builds or IDEs from locking up your UI by intelligently prioritizing interactive processes.",
+      "A comprehensive tuning script that wires together ananicy-cpp, earlyoom, and kernel tweaks. Prevents runaway builds or IDEs from locking up your UI by intelligently prioritizing interactive processes.",
     tags: ["Linux", "WSL", "Performance", "DevOps", "Bash"],
   },
   {
@@ -1851,7 +1858,7 @@ export const projects: Project[] = [
     short: "Simulation workspace for geometry, numerics, meshing, solvers, and rendering, built from contract-backed crates.",
     description:
       "A comprehensive scientific and engineering simulation workspace in Rust, built from contract-backed crates spanning computational geometry, finite-element meshing, iterative solvers, and real-time visualization.",
-    tags: ["Rust", "Simulation", "Math", "Physics", "FrankenSuite"],
+    tags: ["Rust", "Simulation", "Math", "Physics", "Industry", "FrankenSuite"],
   },
   {
     name: "FrankenGit",
@@ -1920,7 +1927,7 @@ export const projects: Project[] = [
     short: "Robot proving ground where agents design legged, wheeled and tracked robots and test them in simulation.",
     description:
       "A robot design studio and proving ground for AI agents. Robots are tested in thousands of generated terrains and interiors on CUDA or Metal, failures are traced to their cause, and results are confirmed on FrankenSim.",
-    tags: ["Rust", "Robotics", "Simulation", "Agents", "FrankenSuite"],
+    tags: ["Rust", "Robotics", "Simulation", "Industry", "Agents", "FrankenSuite"],
   },
   {
     name: "FrankenLife",
@@ -1949,7 +1956,7 @@ export const projects: Project[] = [
     short: "Sewing patterns that provably sew together and fit a specific body, in Rust and WebAssembly.",
     description:
       "Measured drafting with seam and ease validation, a body model fitted from tape measurements, photos or video, a cloth drape solver, and exports for home printing, cutters and embroidery machines.",
-    tags: ["Rust", "WASM", "Simulation", "FrankenSuite"],
+    tags: ["Rust", "WASM", "Simulation", "Industry", "FrankenSuite"],
   },
   {
     name: "FrankenAccounting",
@@ -1959,7 +1966,7 @@ export const projects: Project[] = [
     short: "Append-only, double-entry accounting system of record in Rust, built on FrankenGraphDB.",
     description:
       "A bitemporal ledger with restatements, exact money math, forensic analytics and verifiable proofs, plus a CLI and an MCP server so AI agents can work with the books.",
-    tags: ["Rust", "Finance", "MCP", "FrankenSuite"],
+    tags: ["Rust", "Finance", "Industry", "MCP", "FrankenSuite"],
   },
   {
     name: "FrankenMining",
@@ -1978,7 +1985,7 @@ export const projects: Project[] = [
     short: "Local-first sensor system for the cameras and capture drones you own.",
     description:
       "A Rust system that runs owner-authorized cameras and capture drones without sending footage to anyone's cloud, with evidence tracking built into the data model.",
-    tags: ["Rust", "Vision", "Self-hosted", "FrankenSuite"],
+    tags: ["Rust", "Vision", "Self-hosted", "Industry", "FrankenSuite"],
   },
   {
     name: "Eidetic Engine",
@@ -2065,7 +2072,7 @@ export const projects: Project[] = [
     short: "Virtual chemistry and materials lab for formulators and AI agents.",
     description:
       "Runs standard lab tests on exact recipes and process routes in pure Rust on FrankenSim. Each run returns a typed claim, or the experiment that would settle the question.",
-    tags: ["Rust", "Chemistry", "Simulation", "FrankenSuite"],
+    tags: ["Rust", "Chemistry", "Simulation", "Industry", "FrankenSuite"],
   },
   {
     name: "FrankenRailroads",
@@ -2103,7 +2110,68 @@ export const projects: Project[] = [
       "A national twin of plants and terminals, plus a gym where AI agents run kilns, ready-mix fleets, precast plants and whole companies.",
     tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
   },
+  {
+    name: "FrankenPipelines",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_pipelines",
+    short: "Simulation of U.S. and Canadian oil and gas pipelines, from hydraulics to tariffs and filings.",
+    description:
+      "AI agents run whole pipeline companies and draft work for real operators, using free public data from FERC, CER, PHMSA and EIA. Written in Rust.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenWaste",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_waste_management",
+    short: "Simulation of the whole waste business, from collection routes to landfills and recycling markets.",
+    description:
+      "A national twin of landfills and disposal markets built from free public data, plus a gym where AI agents run a waste company. Written in Rust.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenDeathcare",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_deathcare",
+    short: "Simulation of U.S. and Canadian funeral homes, cemeteries, crematories and preneed trusts.",
+    description:
+      "AI agents run whole deathcare companies, while the acts the law reserves for licensed people stay with licensed people. Written in Rust.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenThreeD",
+    kind: "oss",
+    badge: "19 stars",
+    href: "https://github.com/Dicklesworthstone/franken_threed",
+    short: "Compiles ordinary Three.js apps to run on a Rust, WebAssembly and WebGPU core.",
+    description:
+      "Turns a Three.js app into specialized update kernels, packed GPU state and persistent render schedules, while staying compatible with Three.js itself.",
+    tags: ["Rust", "WASM", "Three.js", "WebGPU", "FrankenSuite"],
+  },
 ];
+
+/**
+ * The order /projects lists them in: industry engines as the homepage has them,
+ * then products, then everything else by GitHub stars. Ties keep the order
+ * they're written in.
+ */
+export const catalog: Project[] = [
+  ...projects.filter((project) => project.tags.includes("Industry")).sort(byIndustryEngine),
+  ...projects.filter((project) => project.kind === "product"),
+  ...projects.filter((project) => !project.tags.includes("Industry") && project.kind !== "product").sort(byStars),
+];
+
+function byIndustryEngine(a: Project, b: Project) {
+  const place = ({ name }: Project) => {
+    const index = industryEngines.findIndex(({ title }) => title === name);
+    return index === -1 ? industryEngines.length : index; // no site yet
+  };
+  return place(a) - place(b);
+}
+
+function byStars(a: Project, b: Project) {
+  const stars = ({ badge }: Project) => (badge?.endsWith(" stars") ? parseStarCount(badge) : 0);
+  return stars(b) - stars(a);
+}
 
 // =============================================================================
 // AGENTIC CODING TOOLING FLYWHEEL
@@ -2436,7 +2504,7 @@ export const flywheelDescription = {
   title: "The Agentic Coding Tooling Flywheel",
   subtitle: "Fourteen tools that work together in a self-reinforcing loop",
   description:
-    "Each tool in this ecosystem enhances the others. NTM spawns agents that communicate via Mail, which coordinates with Beads for task tracking. SLB and DCG add safety gates, UBS catches bugs before commit, CM provides persistent memory, CASS lets you search everything, and ACFS bootstraps the entire environment in one command. The more you use them together, the more powerful they become.",
+    "NTM runs the agents, Mail lets them talk, and Beads tracks their tasks. SLB and DCG stop dangerous commands, UBS catches bugs, CM and CASS remember, and ACFS sets it all up in one command.",
 };
 
 export type TimelineItem = {
@@ -2548,7 +2616,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-28",
     blurb:
-      "In-depth discussion of my viral 12,000-word analysis on Nvidia's competitive vulnerabilities, DeepSeek's efficiency breakthroughs, and the shifting landscape of AI infrastructure. This episode aired January 28, 2025, the day after Nvidia's historic $600B single-day market cap drop.",
+      "Nvidia's weak points, DeepSeek's efficiency breakthroughs and AI infrastructure. Aired the day after Nvidia's $600B single-day drop.",
   },
   {
     title: "Viral Author of The Short Case for Nvidia Stock",
@@ -2558,7 +2626,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-31",
     blurb:
-      "Tom Shaughnessy and Pondering Durian host an exploration of AI infrastructure disruption, open-source model innovation, and the societal implications of accelerating AGI development. Deep dive into model distillation, scaling laws, and US vs China AI development.",
+      "With Tom Shaughnessy and Pondering Durian, on open-source models, distillation, scaling laws and US vs China AI development.",
   },
   {
     title: "Viral NVIDIA Short on Record Breaking $600B Loss",
@@ -2567,7 +2635,7 @@ export const mediaItems: MediaItem[] = [
     kind: "Podcast",
     category: "Nvidia & Markets",
     blurb:
-      "A 2+ hour conversation covering why, despite being bullish on AI, I'm skeptical about Nvidia's ability to sustain its enormous profit margins. Also explores Elon Musk's XAI, Tesla's FSD, and the transformative potential of humanoid robots.",
+      "Over two hours on why I'm bullish on AI but skeptical that Nvidia can keep its margins. Also xAI, Tesla's FSD and humanoid robots.",
   },
   {
     title: "CEO Jeff Emanuel Interviewed by CGTN America",
@@ -2577,7 +2645,7 @@ export const mediaItems: MediaItem[] = [
     category: "Lumera/Pastel",
     date: "2021-02-13",
     blurb:
-      "Television interview discussing Pastel Network's vision for decentralized digital art infrastructure, eliminating intermediaries in art trading, and the future of blockchain-based creative markets.",
+      "Television interview on Pastel Network's plan for decentralized digital art, with no intermediaries in the trade.",
   },
 
   // =============================================================================
@@ -2591,7 +2659,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-02-07",
     blurb:
-      "In-depth interview covering the story behind writing 'The Short Case for Nvidia Stock,' the unexpected viral spread through Chamath Palihapitiya and Naval Ravikant's networks, and broader lessons about AI market dynamics and the Dunning-Kruger effect in tech investing.",
+      "Interview on how I came to write 'The Short Case for Nvidia Stock,' and how it spread through Chamath Palihapitiya's and Naval Ravikant's networks.",
   },
   {
     title: "One Blogger Helped Spark NVIDIA's $600B Stock Collapse",
@@ -2601,7 +2669,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-02-01",
     blurb:
-      "Coverage of how a 12,000-word blog post written from my Brooklyn apartment contributed to the largest single-day market cap drop in stock market history. Bloomberg's Matt Levine called it 'a candidate for the most impactful short research report ever.'",
+      "How a 12,000-word blog post from my Brooklyn apartment contributed to the largest single-day market cap drop in stock market history.",
   },
   {
     title: "DeepSeek Disruption Has Its Upside",
@@ -2611,7 +2679,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-28",
     blurb:
-      "Matt Levine's Money Stuff column where he characterized my analysis as 'a candidate for the most impactful short research report ever' and noted the online chatter claiming my post 'was an important catalyst' for the stock-market selloff.",
+      "Matt Levine's Money Stuff column calls my analysis 'a candidate for the most impactful short research report ever.'",
   },
   {
     title: "Is CoreWeave another WeWork? Blogger who caused Nvidia market cap to drop by $600 billion thinks so",
@@ -2621,7 +2689,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-03-26",
     blurb:
-      "Coverage of my analysis calling CoreWeave 'the WeWork of AI' due to its reliance on quickly depreciating GPUs, lack of durable moat, and structural disadvantages versus hyperscalers. I noted: 'If it really IPOs for $30b+ then it's a much better short than NVDA ever was.'",
+      "Why I called CoreWeave 'the WeWork of AI': fast-depreciating GPUs, no durable moat, and a structural disadvantage to the hyperscalers.",
   },
   {
     title: "A bear case for Nvidia: hardware competitors, LLM code translation, DeepSeek breakthroughs",
@@ -2631,7 +2699,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-26",
     blurb:
-      "Featured on Techmeme's front page covering Nvidia's four-part moat (Linux drivers, CUDA lock-in, Mellanox interconnect, R&D flywheel) and the emerging threats to each pillar from competitors and efficiency breakthroughs.",
+      "On Techmeme's front page: the threats to Nvidia's four-part moat of Linux drivers, CUDA, Mellanox interconnect and an R&D flywheel.",
   },
   {
     title: "Quote: Jeffrey Emanuel",
@@ -2641,7 +2709,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-27",
     blurb:
-      "Global Advisors highlighted my analysis of DeepSeek's R1 model, which made significant strides in enabling step-by-step reasoning without traditional reliance on vast supervised datasets—a groundbreaking achievement in AI.",
+      "Quotes my analysis of how DeepSeek's R1 got to step-by-step reasoning without relying on vast supervised datasets.",
   },
 
   // =============================================================================
@@ -2655,7 +2723,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-27",
     blurb:
-      "Simon Willison's analysis calling my piece 'Long, excellent...capturing the current state of the AI/LLM industry' and noting my 'rare combination of experience in both computer science and investment analysis.'",
+      "Notes my 'rare combination of experience in both computer science and investment analysis.'",
   },
   {
     title: "Two good Deepseek explainers",
@@ -2665,7 +2733,7 @@ export const mediaItems: MediaItem[] = [
     category: "Nvidia & Markets",
     date: "2025-01-27",
     blurb:
-      "Read the Docs founder Eric Holscher recommended my piece as one of two essential DeepSeek explainers, describing it as 'a long post (~60m read time) that goes through the whole context of R1 in great depth, but very readable with a bit of technical knowledge.'",
+      "The Read the Docs founder on my essay: 'goes through the whole context of R1 in great depth, but very readable with a bit of technical knowledge.'",
   },
   {
     title: "Six New Tips for Better Coding With Agents",
@@ -2674,7 +2742,7 @@ export const mediaItems: MediaItem[] = [
     kind: "Blog",
     category: "AI & Agents",
     blurb:
-      "Steve Yegge features my 'Rule of Five' discovery: forcing agents to review their work 4-5 times leads to the best designs and implementations. Each iteration uses slightly broader reviews until the agent declares it's converged.",
+      "Features my 'Rule of Five': agents that review their own work four or five times, a little more broadly each time, do their best work.",
   },
   {
     title: "Beads Best Practices",
@@ -2683,7 +2751,7 @@ export const mediaItems: MediaItem[] = [
     kind: "Blog",
     category: "AI & Agents",
     blurb:
-      "Steve Yegge calls me 'a top-tier engineer, mathematician, AI researcher, and hedge-fund financier, equally rarified-air at all of them' and notes I 'wiped 2 trillion dollars off the global stock market' with my Nvidia essay. Features my MCP Agent Mail integration with Beads.",
+      "Calls me 'a top-tier engineer, mathematician, AI researcher, and hedge-fund financier,' and covers how my MCP Agent Mail works with Beads.",
   },
 
   // =============================================================================
@@ -2696,7 +2764,7 @@ export const mediaItems: MediaItem[] = [
     kind: "Profile",
     category: "Profile",
     blurb:
-      "Comprehensive biographical profile covering my background from Reed College mathematics to Wall Street hedge fund analyst roles at Millennium and Balyasny, two-time Value Investors Club Best Idea Award winner, and transition to AI infrastructure and blockchain.",
+      "From mathematics at Reed College to Millennium and Balyasny, two Value Investors Club Best Idea awards, and AI infrastructure.",
   },
 ];
 
@@ -2815,7 +2883,7 @@ export const writingHighlights: WritingItem[] = [
     source: "Blog",
     category: "AI Agents & Infrastructure",
     blurb:
-      "Two paired Claude Code / Codex skills that move a company from Slack to self-hosted Mattermost — fail-closed readiness gate, named rollback owner, ~99% lower ongoing cost.",
+      "Two paired Claude Code / Codex skills that move a company from Slack to self-hosted Mattermost — fail-closed readiness gate, named rollback owner, 86–99% lower ongoing cost.",
     date: "2026-04-16",
     featured: true,
     gradient: "from-purple-500/20 via-cyan-500/20 to-emerald-500/20",
@@ -2837,7 +2905,7 @@ export const writingHighlights: WritingItem[] = [
     source: "Blog",
     category: "Algorithms & Networking",
     blurb:
-      "A deep dive into RaptorQ (RFC 6330), the fountain code that turns any file into an infinite stream of interchangeable packets with 0.02% overhead.",
+      "A deep dive into RaptorQ (RFC 6330), the fountain code that turns any file into an infinite stream of interchangeable packets, for under 5% total overhead.",
     date: "2025-06-15",
     featured: true,
     gradient: "from-cyan-500/20 via-blue-500/20 to-purple-500/20",
@@ -3068,7 +3136,7 @@ export const nvidiaStoryData = {
       displayDate: "January 25, 2025",
       title: "Essay Published",
       description:
-        '"The Short Case for Nvidia Stock" goes live on Your Token Online, connecting the dots on what DeepSeek meant for Nvidia\'s moat.',
+        '"The Short Case for Nvidia Stock" goes live on YouTube Transcript Optimizer, connecting the dots on what DeepSeek meant for Nvidia\'s moat.',
       icon: "FileText",
       featured: true,
     },
@@ -3086,7 +3154,8 @@ export const nvidiaStoryData = {
       date: "2025-01-26",
       displayDate: "January 26, 2025",
       title: "Naval Amplifies",
-      description: 'Naval Ravikant shares the essay, calling it "required reading."',
+      description:
+        'Naval Ravikant shares the essay: "Come for the trade, stay for the dazzling 60-minute education on the state of AI."',
       icon: "TrendingUp",
       sourceUrl: "https://x.com/naval/status/1883751264082969057",
     },
@@ -3113,7 +3182,7 @@ export const nvidiaStoryData = {
     {
       id: "media-coverage",
       date: "2025-01-28",
-      displayDate: "January 28-30, 2025",
+      displayDate: "January–March 2025",
       title: "Media Coverage",
       description:
         "Slashdot, TechRadar, Diginomica, Techmeme, and others cover the story.",
@@ -3123,7 +3192,7 @@ export const nvidiaStoryData = {
 
   // Key narrative point
   narrativeInsight:
-    "DeepSeek V3 was released in late December 2024, and R1 on January 20. Neither release moved the market. The selloff came a full week later, after the essay—explaining what these efficiency breakthroughs meant for Nvidia's moat—was shared widely. That timing is why the essay is widely credited with contributing to the drop, rather than the DeepSeek releases alone.",
+    "DeepSeek V3 came out in late December 2024 and R1 on January 20. Neither moved the market. The selloff came a full week later, once the essay had been shared widely, which is why it is credited with contributing to the drop.",
 
   // Podcast appearances
   podcasts: [
@@ -3861,7 +3930,7 @@ export const tldrPageData = {
       "14 interconnected tools that transform multi-agent AI coding workflows. Each tool makes the others more powerful - the more you use it, the faster it spins. While others argue about agentic coding, we're just over here building as fast as we can.",
     stats: [
       { label: "Ecosystem Tools", value: String(tldrFlywheelTools.length) },
-      // Sum of the 14 tools' stars from lib/data/tldr-tool-stars.json (not the whole-profile 31K+ figure)
+      // Sum of the 14 tools' stars from lib/data/tldr-tool-stars.json, not the figure for the whole profile
       { label: "GitHub Stars", value: `${formatStarCount(tldrToolStarTotals.all)}+` },
       { label: "Languages", value: "5" },
     ],
@@ -3875,7 +3944,7 @@ export const tldrPageData = {
     paragraphs: [
       "A flywheel stores rotational energy - the more you spin it, the easier each push becomes. These tools work the same way. The more you use them, the more valuable the system becomes.",
       "Every agent session generates searchable history (CASS). Past solutions become retrievable memory (CM). Dependencies surface bottlenecks (BV). Agents coordinate without conflicts (Mail). Each piece feeds the others.",
-      "The result: I shipped 20,000+ lines of production Go code in a single day with BV. The flywheel keeps spinning faster - my commit volume has grown month over month since October 2025 because each tool amplifies the others.",
+      "The result: I shipped 20,000+ lines of production Go code in a single day with BV. The flywheel keeps spinning faster: my GitHub activity nearly tripled between January and November 2026, because each tool amplifies the others.",
     ],
   },
 };

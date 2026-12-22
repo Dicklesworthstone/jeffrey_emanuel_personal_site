@@ -106,6 +106,31 @@ describe("useBodyScrollLock", () => {
     vi.restoreAllMocks();
   });
 
+  it("keeps the scroll offset when one overlay hands over to another", () => {
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrame = 1;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      frames.set(nextFrame, cb);
+      return nextFrame++;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => void frames.delete(id));
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const scrollY = vi.spyOn(window, "scrollY", "get").mockReturnValue(640);
+
+    const menu = renderHook(() => useBodyScrollLock(true));
+    // While the body is fixed the page reads as scrolled to the top.
+    scrollY.mockReturnValue(0);
+    menu.unmount();
+    const search = renderHook(() => useBodyScrollLock(true));
+    expect(document.body.style.top).toBe("-640px");
+
+    search.unmount();
+    frames.forEach((cb) => cb(0));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 640 }));
+    vi.restoreAllMocks();
+  });
+
   it("should update when isLocked changes", () => {
     const { rerender } = renderHook(({ locked }) => useBodyScrollLock(locked), {
       initialProps: { locked: false },

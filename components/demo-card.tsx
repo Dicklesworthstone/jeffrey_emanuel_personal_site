@@ -15,10 +15,7 @@ export default function DemoCard({ demo }: { demo: LiveDemo }) {
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </h3>
-      <p className="mt-1 text-[0.9375rem] leading-snug text-slate-400 sm:text-slate-300">{demo.description}</p>
-      {demo.longDescription && (
-        <p className="mt-2 hidden text-sm leading-relaxed text-slate-400 sm:line-clamp-2">{demo.longDescription}</p>
-      )}
+      <p className="text-pretty-pro mt-1 text-[0.9375rem] leading-snug text-slate-400">{demo.description}</p>
       <p className="mt-2 hidden text-sm text-slate-500 sm:block">{demo.technologies.slice(0, 3).join(", ")}</p>
     </article>
   );

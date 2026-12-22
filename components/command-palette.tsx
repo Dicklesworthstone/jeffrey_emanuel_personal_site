@@ -9,6 +9,7 @@ import {
   User,
   Briefcase,
   FolderGit2,
+  Globe,
   PenSquare,
   Video,
   Mail,
@@ -26,7 +27,7 @@ import {
   Keyboard,
 } from "lucide-react";
 import Fuse from "fuse.js";
-import { navItems, projects, writingHighlights, siteConfig } from "@/lib/content";
+import { catalog, liveSites, navItems, products, writingHighlights, siteConfig } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useTheme } from "@/components/theme-provider";
@@ -38,7 +39,7 @@ interface CommandPaletteProps {
   onOpenHelp?: () => void;
 }
 
-type CommandCategory = "pages" | "projects" | "writing" | "social" | "actions" | "search_results";
+type CommandCategory = "pages" | "sites" | "projects" | "writing" | "social" | "actions" | "search_results";
 
 interface Command {
   id: string;
@@ -81,6 +82,7 @@ const pageIcons: Record<string, React.ReactNode> = {
 
 const categoryLabels: Record<CommandCategory, string> = {
   pages: "Pages",
+  sites: "Products and sites",
   projects: "Projects",
   writing: "Writing",
   social: "Social",
@@ -90,7 +92,7 @@ const categoryLabels: Record<CommandCategory, string> = {
 
 /**
  * Command palette for quick navigation and search.
- * Supports fuzzy search across pages, projects, writing, and actions.
+ * Supports fuzzy search across pages, products and sites, projects, writing, and actions.
  */
 export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandPaletteProps) {
   const router = useRouter();
@@ -251,8 +253,30 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
       });
     }
 
-    // Projects
-    projects.forEach((project) => {
+    // Products and live sites, commercial ones first (the order the homepage uses)
+    const sites = [
+      ...products.map(({ id, name, headline, domain, href }) => ({ id, title: name, tagline: headline, domain, url: href })),
+      ...liveSites.map((site) => ({ ...site, domain: new URL(site.url).hostname })),
+    ];
+    const siteUrls = new Set(sites.map((site) => site.url));
+    sites.forEach((site) => {
+      cmds.push({
+        id: `site-${site.id}`,
+        title: site.title,
+        subtitle: site.tagline,
+        icon: <Globe className="h-4 w-4" />,
+        category: "sites",
+        action: () => {
+          openExternal(site.url);
+          onClose();
+        },
+        keywords: [site.domain],
+      });
+    });
+
+    // Projects, minus the few whose link is one of the sites above
+    catalog.forEach((project) => {
+      if (siteUrls.has(project.href)) return;
       cmds.push({
         id: toCommandId("project", project.name),
         title: project.name,
@@ -577,7 +601,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenHelp }: CommandP
                     setSelectedIndex(0);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="Search pages, projects, writing..."
+                  placeholder="Search products, projects, writing..."
                   className="min-w-0 flex-1 bg-transparent text-base text-white shadow-none! placeholder-slate-500 outline-none"
                   aria-label="Search commands"
                   aria-activedescendant={activeId}

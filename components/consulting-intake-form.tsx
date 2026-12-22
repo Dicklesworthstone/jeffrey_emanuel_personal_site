@@ -10,6 +10,7 @@ import {
   HELP_OPTIONS,
   MESSAGE_MAX_LABEL,
   MESSAGE_MAX_LENGTH,
+  SHORT_TEXT_MAX_LENGTH,
   TIMELINE_OPTIONS,
   composeInquiryEmail,
   inquirySchema,
@@ -112,14 +113,20 @@ export default function ConsultingIntakeForm({ sendsDirectly }: { sendsDirectly:
     register,
     handleSubmit,
     reset,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<Inquiry>({ resolver: zodResolver(inquirySchema), defaultValues, mode: "onTouched" });
 
   const messageLength = (useWatch({ control, name: "message" }) ?? "").length;
 
+  // The form and its outcome replace each other, which would drop keyboard
+  // focus: move it to the outcome's heading, and back to the form afterwards.
+  const hadOutcome = useRef(false);
   useEffect(() => {
     if (outcome) doneHeadingRef.current?.focus();
-  }, [outcome]);
+    else if (hadOutcome.current) setFocus("name");
+    hadOutcome.current = outcome !== null;
+  }, [outcome, setFocus]);
 
   const onSubmit = async (inquiry: Inquiry, event?: BaseSyntheticEvent) => {
     if (sendsDirectly) {
@@ -172,10 +179,7 @@ export default function ConsultingIntakeForm({ sendsDirectly }: { sendsDirectly:
           {outcome.handedOff
             ? "Your email app should have opened with the message below, ready to send. If it didn't, open it in Gmail, or copy it and send it to "
             : "Something went wrong on my end. Please open it in Gmail or your email app, or copy it and send it to "}
-          <a href={mailtoUrl(outcome)} className="link-brand">
-            {siteConfig.email}
-          </a>
-          .
+          <span className="font-semibold text-slate-100">{siteConfig.email}</span>.
         </p>
 
         <div className="mt-6 rounded-lg border border-slate-700 bg-slate-950 p-4 sm:p-5">
@@ -186,10 +190,23 @@ export default function ConsultingIntakeForm({ sendsDirectly }: { sendsDirectly:
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a href={gmailUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          {/* Buttons, not links: these URLs hold the whole message, and Google
+              Analytics records the address of every outbound link clicked. */}
+          <button
+            type="button"
+            onClick={() => window.open(gmailUrl, "_blank", "noopener,noreferrer")}
+            className="btn-primary"
+          >
             Open in Gmail
             <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.assign(mailtoUrl(outcome))}
+            className="btn-secondary"
+          >
+            Open in my email app
+          </button>
           <span className="inline-flex items-center gap-2.5 text-[0.9375rem] text-slate-400">
             <CopyButton text={`Subject: ${outcome.subject}\n\n${outcome.body}`} />
             Copy the message
@@ -245,11 +262,25 @@ export default function ConsultingIntakeForm({ sendsDirectly }: { sendsDirectly:
       </Field>
 
       <Field id="company" label="Firm" optional>
-        <input id="company" type="text" autoComplete="organization" className={controlClass} {...register("company")} />
+        <input
+          id="company"
+          type="text"
+          autoComplete="organization"
+          maxLength={SHORT_TEXT_MAX_LENGTH}
+          className={controlClass}
+          {...register("company")}
+        />
       </Field>
 
       <Field id="role" label="Role" optional>
-        <input id="role" type="text" autoComplete="organization-title" className={controlClass} {...register("role")} />
+        <input
+          id="role"
+          type="text"
+          autoComplete="organization-title"
+          maxLength={SHORT_TEXT_MAX_LENGTH}
+          className={controlClass}
+          {...register("role")}
+        />
       </Field>
 
       <Field

@@ -1435,8 +1435,7 @@ export function WillsEstateArticle() {
             it hands you anything: the IRA that still names an
             ex-spouse, the trust that was drafted but never funded, the
             springing POA that does not trigger when you need it, the
-            pet with a longer life expectancy than yours. Tap a card to
-            see what actually goes wrong and which subagent catches it.
+            pet with a longer life expectancy than yours.
           </p>
 
           <div className="my-8 w-full lg:relative lg:left-1/2 lg:my-10 lg:w-[min(calc(100vw-48px),1200px)] lg:-translate-x-1/2 xl:w-[max(100%,min(1200px,calc(100vw-40rem)))]">
@@ -1552,7 +1551,7 @@ export function WillsEstateArticle() {
             title="Questions you are about to ask."
           />
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Is this legal advice?</summary>
             <div className="sm-details-body">
               <p>
@@ -1568,7 +1567,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Do I still need an attorney?</summary>
             <div className="sm-details-body">
               <p>
@@ -1586,7 +1585,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Is my data private?</summary>
             <div className="sm-details-body">
               <p>
@@ -1624,7 +1623,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>
               Does using an AI skill waive attorney-client privilege?
             </summary>
@@ -1679,7 +1678,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>What if I&apos;m not in the United States?</summary>
             <div className="sm-details-body">
               <p>
@@ -1691,7 +1690,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Will the skill work after tax law changes?</summary>
             <div className="sm-details-body">
               <p>
@@ -1707,7 +1706,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Why a subscription instead of a one-time purchase?</summary>
             <div className="sm-details-body">
               <p>
@@ -1722,7 +1721,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>What if I only need a simple will?</summary>
             <div className="sm-details-body">
               <p>
@@ -1746,7 +1745,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Can I use this for my spouse too?</summary>
             <div className="sm-details-body">
               <p>
@@ -1770,7 +1769,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>What happens when I cancel?</summary>
             <div className="sm-details-body">
               <p>
@@ -1783,7 +1782,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Does it work on my phone?</summary>
             <div className="sm-details-body">
               <p>
@@ -1793,7 +1792,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>Can I share what the skill produced with an attorney?</summary>
             <div className="sm-details-body">
               <p>
@@ -1806,7 +1805,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>What if I start, then lose interest?</summary>
             <div className="sm-details-body">
               <p>
@@ -1818,7 +1817,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>
               My crypto is self-custodied. You&apos;re not asking me for my
               seed phrase, right?
@@ -1835,7 +1834,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>How long does this actually take?</summary>
             <div className="sm-details-body">
               <p>
@@ -1847,7 +1846,7 @@ export function WillsEstateArticle() {
             </div>
           </details>
 
-          <details className="sm-details">
+          <details className="sm-details" open>
             <summary>
               I&apos;ve never paid for something like this before. What if
               I hate it?

@@ -249,7 +249,7 @@ const INTERACTIVE_ARTICLES = {
   },
   "slack-mattermost-migration": {
     title: "Using AI Agents to Migrate Off Slack",
-    description: "Two paired skills, one focused weekend, and a ~99% cut in ongoing cost.",
+    description: "Two paired skills, one focused weekend, and an 86–99% cut in ongoing cost.",
     kicker: "AI Agents",
     image: { file: "app/writing/slack-mattermost-migration/og-illustration.png", width: 520 },
   },

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ConsultingIntakeForm from "@/components/consulting-intake-form";
 
 function fillAndSubmit(button: string) {
@@ -31,10 +31,17 @@ describe("ConsultingIntakeForm sending directly", () => {
 
     expect(await screen.findByRole("heading", { name: /didn't send/ })).toHaveFocus();
     expect(screen.getByText(/Read our filings/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /open in gmail/i })).toHaveAttribute("href", expect.stringContaining("Read%20our%20filings"));
+
+    // Buttons, not links: click tracking records a link's address, and this one holds the message.
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    fireEvent.click(screen.getByRole("button", { name: /open in gmail/i }));
+    expect(open).toHaveBeenCalledWith(expect.stringContaining("Read%20our%20filings"), "_blank", expect.any(String));
+    open.mockRestore();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Go back and try again" }));
     expect(screen.getByLabelText("Name")).toHaveValue("Pat Example");
+    await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
   });
 });
 

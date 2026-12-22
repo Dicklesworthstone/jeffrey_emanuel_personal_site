@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 
 const DAY_MS = 86_400_000;
 /** Top of the value axis; rounded up from the busiest day to the next 1,000. */
@@ -18,9 +18,10 @@ interface ContributionChartProps {
 /**
  * A year of GitHub contributions drawn the way a terminal draws trading
  * volume: one bar per day, value axis on the right, a crosshair that reads out
- * the day. The bars are one server-rendered SVG path; the crosshair is a native
- * range input laid over the plot, so arrow keys and touch drags work as well as
- * a mouse.
+ * the day. The bars are one server-rendered SVG path. The plot itself follows
+ * the mouse or finger; the native range input over it is for the keyboard and
+ * screen readers, and lets pointers through because iOS only accepts a touch
+ * that starts on a range's thumb.
  */
 export default function ContributionChart({ start, total, daily }: ContributionChartProps) {
   const [day, setDay] = useState<number | null>(null);
@@ -45,6 +46,12 @@ export default function ContributionChart({ start, total, daily }: ContributionC
   const shownValue = daily[shown].toLocaleString("en-US");
   const left = (i: number) => `${((i + 0.37) / count) * 100}%`;
 
+  const readDay = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const next = Math.floor(((event.clientX - box.left) / box.width) * count);
+    setDay(Math.min(count - 1, Math.max(0, next)));
+  };
+
   return (
     <figure>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[0.9375rem]">
@@ -60,14 +67,12 @@ export default function ContributionChart({ start, total, daily }: ContributionC
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
         <div
-          className="relative h-40 border-b border-slate-700 sm:h-56 lg:h-72"
-          onPointerMove={(event) => {
-            if (event.pointerType !== "mouse") return;
-            const box = event.currentTarget.getBoundingClientRect();
-            const next = Math.floor(((event.clientX - box.left) / box.width) * count);
-            setDay(Math.min(count - 1, Math.max(0, next)));
-          }}
-          // A lifted finger also "leaves"; keep the tapped day until the input blurs.
+          className="relative h-40 cursor-crosshair touch-pan-y border-b border-slate-700 sm:h-56 lg:h-72"
+          onPointerDown={readDay}
+          onPointerMove={readDay}
+          // The finger turned out to be scrolling the page.
+          onPointerCancel={() => setDay(null)}
+          // A lifted finger also "leaves"; keep the day it chose.
           onPointerLeave={(event) => {
             if (event.pointerType === "mouse") setDay(null);
           }}
@@ -108,7 +113,7 @@ export default function ContributionChart({ start, total, daily }: ContributionC
             onBlur={() => setDay(null)}
             aria-label="Contributions by day"
             aria-valuetext={`${shownDate}: ${shownValue} contributions`}
-            className="absolute inset-0 h-full w-full cursor-crosshair touch-pan-y appearance-none opacity-0"
+            className="pointer-events-none absolute inset-0 h-full w-full appearance-none opacity-0"
           />
           {/* The input itself is transparent, so its focus ring is drawn here. */}
           <span

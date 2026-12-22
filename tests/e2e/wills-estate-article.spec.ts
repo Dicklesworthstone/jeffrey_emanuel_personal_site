@@ -240,11 +240,7 @@ test.describe("Wills & Estate Planning Article", () => {
     await expectRevealed(page, '[data-viz="anti-pattern-cards"]');
 
     logStep(scenario, "assert first card row visible");
-    const firstCard = page.getByRole("button", {
-      name: /anti-pattern card: the ex-spouse still on the IRA/i,
-    });
-    await expect(firstCard).toBeVisible();
-    await expectRevealed(page, 'button[aria-label*="ex-spouse still on the IRA"]');
+    await expect(page.getByRole("heading", { name: "The ex-spouse still on the IRA" })).toBeVisible();
 
     runtime.assertClean();
   });
@@ -353,46 +349,31 @@ test.describe("Wills & Estate Planning Article", () => {
     runtime.assertClean();
   });
 
-  test("anti-pattern cards flip on hover, tap and keyboard", async ({ page, isMobile }) => {
-    const scenario = "anti-pattern-cards";
+  test("the anti-pattern, stack and install figures and the FAQ hide nothing", async ({ page }) => {
+    const scenario = "nothing-collapsed";
     const runtime = captureRuntimeErrors(page);
 
     await visitArticle(page, scenario);
 
-    const viz = page.locator('[data-viz="anti-pattern-cards"]');
-    await viz.scrollIntoViewIfNeeded();
-
-    const firstCard = viz.getByRole("button", {
-      name: /anti-pattern card: the ex-spouse still on the IRA/i,
-    });
-    await firstCard.scrollIntoViewIfNeeded();
-    await expect(firstCard).toBeVisible();
-    const firstCardBack = viz.getByText(
-      /Retirement accounts pay whoever is on the beneficiary form/i,
-    );
-    if (isMobile) {
-      await firstCard.tap();
-      await expect(firstCardBack).toBeVisible();
-    } else {
-      await firstCard.hover();
-      await expect(firstCardBack).toBeVisible();
-
-      await firstCard.click();
-
-      await page.mouse.move(0, 0);
-      await expect(firstCardBack).toBeVisible();
+    for (const [vizId, texts] of [
+      ["anti-pattern-cards", [/pays whoever is on its beneficiary form/,/Signing a revocable trust does not fund it/]],
+      ["stack", [/Running both catches more edge cases/, /full of facts nobody else can infer/]],
+    ] as const) {
+      const viz = page.locator(`[data-viz="${vizId}"]`);
+      await viz.scrollIntoViewIfNeeded();
+      for (const text of texts) await expect(viz.getByText(text)).toBeVisible();
+      await expect(viz.getByRole("button")).toHaveCount(0);
     }
 
-    const secondCard = viz.getByRole("button", {
-      name: /anti-pattern card: the revocable trust that owns nothing/i,
-    });
-    await secondCard.scrollIntoViewIfNeeded();
-    await expect(secondCard).toBeVisible();
-    await secondCard.focus();
-    await page.keyboard.press("Space");
-    await expect(
-      viz.getByText(/Signing a revocable trust does not fund it/i),
-    ).toBeVisible();
+    const install = page.locator('[data-viz="install-flow"]');
+    await install.scrollIntoViewIfNeeded();
+    await expect(install.getByRole("link", { name: "Open the skill page" })).toHaveAttribute(
+      "href",
+      "https://jeffreys-skills.md/skills/wills-and-estate-planning-skill",
+    );
+    await expect(install.getByRole("button")).toHaveCount(0);
+
+    await expect(page.locator("#faq details:not([open])")).toHaveCount(0);
 
     runtime.assertClean();
   });
@@ -565,9 +546,7 @@ test.describe("Wills & Estate Planning Article", () => {
       logStep(scenario, "assert computed opacity is 1");
       await expectRevealed(page, "#showcase");
       await expectRevealed(page, '[data-viz="anti-pattern-cards"]');
-      await expect(
-        page.getByRole("button", { name: /anti-pattern card: the ex-spouse still on the IRA/i }),
-      ).toBeVisible();
+      await expect(page.getByRole("heading", { name: "The ex-spouse still on the IRA" })).toBeVisible();
 
       runtime.assertClean();
     });

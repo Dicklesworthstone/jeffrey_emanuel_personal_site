@@ -397,7 +397,7 @@ export function BakeryArticle() {
             the current max, they might both take number 6.
           </p>
           <p>
-            Lamport solves this by introducing a <T k="total-ordering" theme="cyan">total ordering</T> 
+            Lamport solves this by introducing a <T k="total-ordering" theme="cyan">total ordering</T>{" "}
             using the process IDs. If numbers are equal, the lower ID wins. 
             This ensures that no two processes ever have the same priority.
           </p>
@@ -432,7 +432,7 @@ export function BakeryArticle() {
             Notice how the system remains fair: no process can be &quot;skipped&quot; 
             indefinitely. Because numbers are assigned sequentially, every 
             process that enters the queue is guaranteed to reach the front 
-            in a finite number of steps. This property is known as 
+            in a finite number of steps. This property is known as{" "}
             <T k="freedom-from-starvation">freedom from starvation</T>.
           </p>
         </EC>

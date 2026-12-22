@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
-import { projects } from "@/lib/content";
+import { catalog, type Project } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects | Jeffrey Emanuel",
@@ -59,14 +59,15 @@ function extractStarCount(badge?: string): number | undefined {
 }
 
 // Generate SoftwareApplication schema for a project
-function generateSoftwareApplicationSchema(project: typeof projects[number]) {
+function generateSoftwareApplicationSchema(project: Project) {
   const stars = extractStarCount(project.badge);
   const programmingLanguage = getProgrammingLanguage(project.tags);
 
   const schema: Record<string, unknown> = {
     "@type": "SoftwareApplication",
     "name": project.name,
-    "description": project.description,
+    // The line the page shows, so the markup never says more than a visitor can read.
+    "description": project.short,
     "url": project.href,
     "applicationCategory": getApplicationCategory(project.kind, project.tags),
     "operatingSystem": getOperatingSystem(project.tags),
@@ -100,9 +101,13 @@ function generateSoftwareApplicationSchema(project: typeof projects[number]) {
   return schema;
 }
 
+/**
+ * Metadata and structured data for the index page, which is a client component.
+ * The (index) group keeps both off the /projects/[slug] pages.
+ */
 export default function ProjectsLayout({ children }: { children: React.ReactNode }) {
   // Filter for software projects (oss, product, and rust-port kinds)
-  const softwareProjects = projects.filter(
+  const softwareProjects = catalog.filter(
     (p) => p.kind === "oss" || p.kind === "product" || p.kind === "rust-port"
   );
 
@@ -111,7 +116,7 @@ export default function ProjectsLayout({ children }: { children: React.ReactNode
     "@context": "https://schema.org",
     "@type": "ItemList",
     "name": "Jeffrey Emanuel's Software Projects",
-    "description": "A collection of open source tools, developer utilities, and products for AI agents, optimization, and developer productivity.",
+    "description": "Open source software: engines for individual industries, tools for AI coding agents, and developer utilities.",
     "numberOfItems": softwareProjects.length,
     "itemListElement": softwareProjects.map((project, index) => ({
       "@type": "ListItem",

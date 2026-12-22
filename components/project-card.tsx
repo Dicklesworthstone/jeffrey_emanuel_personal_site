@@ -14,9 +14,9 @@ export function starsFromBadge(badge?: string): string | null {
 }
 
 /**
- * One entry in the project index, under a rule. The link is the name, stretched
- * over the whole entry. Phones get name, stars and the one-liner; the rest
- * stays in the HTML.
+ * One entry in the project index, under a rule: name, stars and one line, with
+ * the tags from tablet width up. The link is the name, stretched over the whole
+ * entry. The longer description belongs to the project's own page.
  */
 export default function ProjectCard({ project }: { project: Project }) {
   const stars = starsFromBadge(project.badge);
@@ -43,8 +43,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           </p>
         )}
       </div>
-      <p className="mt-1 text-[0.9375rem] leading-snug text-slate-400 sm:text-slate-300">{project.short}</p>
-      <p className="mt-2 hidden text-sm leading-relaxed text-slate-400 sm:line-clamp-2">{project.description}</p>
+      <p className="text-pretty-pro mt-1 text-[0.9375rem] leading-snug text-slate-400">{project.short}</p>
       <p className="mt-2 hidden text-sm text-slate-500 sm:block">{meta.join(", ")}</p>
     </article>
   );

@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
@@ -2598,105 +2597,92 @@ export function DeliverablesTreeViz() {
 const antiPatterns = [
   {
     name: "The ex-spouse still on the IRA",
-    hook: "The will says everything to the kids. The IRA custodian disagrees.",
-    explanation: "Retirement accounts pay whoever is on the beneficiary form, not whoever the will names. An IRA follows the form, full stop. An employer 401(k) at least defaults to your current spouse under federal law unless they signed a waiver, but the IRA form you filled out before the marriage still controls that account.",
+    explanation: "The will says everything to the kids. An IRA pays whoever is on its beneficiary form, not whoever the will names.",
     worstCase: "Your grieving spouse watches $400k leave the family and go to your ex.",
     subagent: "beneficiary-audit",
     icon: "AlertCircle",
   },
   {
     name: "The revocable trust that owns nothing",
-    hook: "A $5,000 trust document. Zero assets actually titled into it.",
-    explanation: "Signing a revocable trust does not fund it. You have to re-title every asset you want the trust to own — deed transfers, brokerage retitlings, beneficiary updates naming the trust. A pour-over will can catch what you missed, but those assets still go through probate.",
+    explanation: "Signing a revocable trust does not fund it. You have to re-title every asset you want it to own.",
     worstCase: "The plan your attorney wrote does nothing because the funding homework was never done.",
     subagent: "funding-checklist-generator",
     icon: "Inbox",
   },
   {
     name: "The seed phrase in the will",
-    hook: "Wills become public record at probate. Crypto seed phrases should not.",
-    explanation: "Anyone with access to the probate filing can see the will. Seed phrases, account passwords, and two-factor backup codes written into the will expose the assets they protect the moment the will is filed.",
+    explanation: "Wills become public record at probate. Seed phrases, passwords, and backup codes should not.",
     worstCase: "Your Bitcoin is drained by a diligent paralegal or a court-records scraper.",
     subagent: "anti-pattern-scanner",
     icon: "Eye",
   },
   {
     name: "The springing POA the bank will not honor",
-    hook: "A POA that activates only after two doctors certify incapacity sounds careful. Banks hate it.",
-    explanation: "Banks and brokerages are risk-averse about 'is this person legally incapacitated' — they do not want to be sued. Many refuse to honor springing POAs even when the documentation arrives, which is precisely when you cannot push back.",
+    explanation: "A POA that activates only after two doctors certify incapacity sounds careful. Many banks refuse one even when the paperwork arrives.",
     worstCase: "Your agent cannot pay your bills while your POA is tied up in bank-approval limbo.",
     subagent: "anti-pattern-scanner",
     icon: "Lock",
   },
   {
     name: "Co-executors in a conflicted family",
-    hook: "Naming both adult children as co-executors so neither feels excluded is a famous bad idea.",
-    explanation: "Co-executors must agree to act. In a family with any real friction — money tension, political disagreement, old grudge — this guarantees deadlock, legal fees, and a relationship that does not recover.",
+    explanation: "Naming both adult children so neither feels excluded is a famous bad idea. Co-executors must agree to act.",
     worstCase: "Your estate spends 18 months in partition litigation between your kids.",
     subagent: "fiduciary-bench-builder",
     icon: "Users",
   },
   {
     name: "Minors named directly as beneficiaries",
-    hook: "Naming your 12-year-old as the beneficiary on the 529 or the life insurance.",
-    explanation: "Minors cannot receive inheritances directly. The money lands in court-supervised property management, or gets paid out to them outright the minute they hit the applicable release age. Neither outcome is what you meant.",
+    explanation: "Minors cannot receive inheritances directly. A court supervises the money, or it is paid out outright the minute they reach the release age.",
     worstCase: "Your 18-year-old inherits $400k the month of their freshman year. Results vary.",
     subagent: "beneficiary-audit",
     icon: "Baby",
   },
   {
     name: "\"Everything to my spouse, trust them with our kids\" in a blended family",
-    hook: "Your spouse can rewrite their will after you die. Your first-marriage kids are then at their discretion.",
-    explanation: "Without a protected-remainder structure — typically a QTIP trust — your surviving spouse inherits everything and can leave it entirely to their own children, their next spouse, or anyone else. Your kids from your first marriage rely on the honor system.",
+    explanation: "Your spouse can rewrite their will after you die. Without a protected remainder, typically a QTIP trust, they can leave it all to anyone.",
     worstCase: "The money you meant for your first-marriage children goes to your widow's second husband's kids.",
     subagent: "overlay-resolver",
     icon: "GitFork",
   },
   {
     name: "The pet trust you forgot about",
-    hook: "Your Congo African Grey outlives you. You never named a caretaker.",
-    explanation: "Parrots live fifty-plus years. Tortoises, a hundred. Even a cat outlives a plan written at age 40. Without a pet trust with a named caretaker and a funded trustee, the animal ends up in a shelter, with a reluctant relative, or worse.",
+    explanation: "Your Congo African Grey outlives you, as parrots do. You never named a caretaker or set aside money for one.",
     worstCase: "Your beloved pet is rehomed by a county animal-services clerk.",
     subagent: "overlay-resolver",
     icon: "Feather",
   },
   {
     name: "Form 706 portability filing skipped",
-    hook: "The surviving spouse's executor never files Form 706 after the first spouse's death.",
-    explanation: "DSUE — the deceased spouse's unused federal exemption — transfers to the surviving spouse only if Form 706 is filed, normally within 9 months of death (plus extensions). Estates below the filing threshold can often still elect late, up to five years after death under Rev. Proc. 2022-32; miss that too and millions of exemption are gone when the second spouse dies.",
+    explanation: "The first spouse's unused federal exemption transfers only if Form 706 is filed, normally within 9 months of death. Estates below the filing threshold can often still elect late.",
     worstCase: "Your family pays federal estate tax on assets that would have sheltered for free.",
     subagent: "tax-analyzer",
     icon: "FileText",
   },
   {
     name: "A will signed in the wrong formality",
-    hook: "Two witnesses required; you had one. Notarization needed; you skipped it.",
-    explanation: "Every state has precise execution formalities — number of witnesses, whether the witnesses must be disinterested, whether a self-proving affidavit requires a notary. Miss one and the will may be invalidated in probate, sending everything to intestate succession.",
+    explanation: "Two witnesses required; you had one. Every state has its own rules on witnesses and notaries, and missing one can invalidate the will.",
     worstCase: "Your will is thrown out. State law, not you, decides who inherits.",
     subagent: "execution-formalities-router",
     icon: "FileWarning",
   },
   {
     name: "An outright distribution to a vulnerable heir",
-    hook: "Your adult child is in recovery. A $400k lump sum could destabilize them.",
-    explanation: "A large inheritance to an heir with addiction, mental-health concerns, a pattern of creditor trouble, or means-tested benefit eligibility is often the worst thing you can do for them. An incentive trust with clear release triggers and a responsible trustee preserves both the money and the person.",
+    explanation: "Your adult child is in recovery, and a $400k lump sum could destabilize them. An incentive trust with a responsible trustee preserves both the money and the person.",
     worstCase: "A child in long-term recovery relapses and does not make it.",
     subagent: "overlay-resolver",
     icon: "Shield",
   },
   {
     name: "The non-citizen spouse hole",
-    hook: "If your spouse is not a U.S. citizen, the unlimited marital deduction is off the table unless the assets pass through a QDOT.",
-    explanation: "A U.S. estate can pass unlimited property to a U.S.-citizen spouse tax-free. For a non-citizen spouse, IRC §2056(d) denies that marital deduction unless the assets go into a Qualified Domestic Trust (§2056A). Your own federal exclusion (about $15M in 2026) still applies, so what you lose without a QDOT is the deferral on everything above it. The $60,000 figure people quote is a different rule: the exemption for a non-resident alien decedent's U.S.-situs assets. Verify the current numbers with counsel.",
+    explanation: "Without a QDOT, a non-citizen spouse gets no unlimited marital deduction. Your own federal exclusion (about $15M in 2026) still applies.",
     worstCase: "Above the exclusion, the estate tax that should have waited until the second death is due nine months after the first.",
     subagent: "overlay-resolver",
     icon: "Globe",
   },
   {
     name: "A plan updated a week before death",
-    hook: "A dying patient, a new caregiver, a fresh will. Every judge has seen this case.",
-    explanation: "Updates made in the final weeks under pressure from a new beneficiary are the textbook scenario for undue-influence litigation. Even if the update was legitimate, the optics will cost the estate hundreds of thousands in litigation defense.",
-    worstCase: "The kids who were disinherited contest and win, and the 'new beneficiary' walks away with legal fees on the other side.",
+    explanation: "A dying patient, a new caregiver, a fresh will. It is the textbook case for undue influence, and every judge has seen it.",
+    worstCase: "Even a legitimate change costs the estate hundreds of thousands to defend.",
     subagent: "litigation-defense-reviewer",
     icon: "ShieldAlert",
   },
@@ -2718,513 +2704,46 @@ const antiPatternIconMap: Record<string, ReactNode> = {
   ShieldAlert: <ShieldAlert className="h-4 w-4" aria-hidden="true" />,
 };
 
-type AntiPatternCardData = (typeof antiPatterns)[number];
-
-const antiPatternMeta: Record<
-  AntiPatternCardData["name"],
-  { theme: string; riskLabel: string }
-> = {
-  "The ex-spouse still on the IRA": {
-    theme: "Beneficiaries",
-    riskLabel: "Override risk",
-  },
-  "The revocable trust that owns nothing": {
-    theme: "Trust funding",
-    riskLabel: "Probate leak",
-  },
-  "The seed phrase in the will": {
-    theme: "Privacy",
-    riskLabel: "Asset theft",
-  },
-  "The springing POA the bank will not honor": {
-    theme: "Incapacity",
-    riskLabel: "Access freeze",
-  },
-  "Co-executors in a conflicted family": {
-    theme: "Family conflict",
-    riskLabel: "Deadlock risk",
-  },
-  "Minors named directly as beneficiaries": {
-    theme: "Minor heirs",
-    riskLabel: "Court control",
-  },
-  "\"Everything to my spouse, trust them with our kids\" in a blended family": {
-    theme: "Blended family",
-    riskLabel: "Disinheritance",
-  },
-  "The pet trust you forgot about": {
-    theme: "Caretaking",
-    riskLabel: "No caretaker",
-  },
-  "Form 706 portability filing skipped": {
-    theme: "Estate tax",
-    riskLabel: "Exemption loss",
-  },
-  "A will signed in the wrong formality": {
-    theme: "Execution",
-    riskLabel: "Invalid will",
-  },
-  "An outright distribution to a vulnerable heir": {
-    theme: "Vulnerable heir",
-    riskLabel: "Harm spiral",
-  },
-  "The non-citizen spouse hole": {
-    theme: "Cross-border",
-    riskLabel: "Tax shock",
-  },
-  "A plan updated a week before death": {
-    theme: "Litigation",
-    riskLabel: "Contest magnet",
-  },
-};
-
-/*
-  Card faces are built from `<span>`s (phrasing content) because at `sm+` both
-  faces live inside the flip `<button>`. The card title is exposed as a heading
-  outside the button (visually hidden) so heading navigation still works.
-*/
-type AntiPatternFaceProps = {
-  pattern: AntiPatternCardData;
-  icon: ReactNode;
-  className: string;
-  style?: React.CSSProperties;
-  hidden?: boolean;
-};
-
-const ANTI_PATTERN_CHIP_CLASS =
-  "rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em]";
-
-function AntiPatternCardFront({
-  pattern,
-  index,
-  icon,
-  hintText,
-  className,
-  style,
-  hidden,
-}: AntiPatternFaceProps & { index: number; hintText: string }) {
-  const meta = antiPatternMeta[pattern.name];
-
-  return (
-    <span className={className} style={style} aria-hidden={hidden}>
-      <span className="block space-y-5">
-        <span className="flex items-start justify-between gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-rose-300/20 bg-rose-400/12 text-rose-100 shadow-[0_10px_24px_rgba(244,63,94,0.15)]">
-            {icon}
-          </span>
-          <span className="flex items-center gap-2">
-            <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-rose-300/20 bg-rose-400/[0.08] text-rose-100")}>
-              Failure mode
-            </span>
-            <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-white/10 bg-white/[0.04] text-slate-300")}>
-              {String(index + 1).padStart(2, "0")}
-            </span>
-          </span>
-        </span>
-        <span className="block">
-          <span className="block text-xl font-semibold leading-7 tracking-tight text-white">{pattern.name}</span>
-          <span className="mt-3 flex flex-wrap gap-2">
-            <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-cyan-300/20 bg-cyan-400/[0.08] text-cyan-100")}>
-              {meta.theme}
-            </span>
-            <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-amber-300/20 bg-amber-400/[0.08] text-amber-100")}>
-              {meta.riskLabel}
-            </span>
-          </span>
-          <span className="mt-3 block text-[15px] leading-7 text-slate-200">{pattern.hook}</span>
-        </span>
-      </span>
-      <span className="mt-6 flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-slate-400">
-        <span className="max-w-full leading-5 sm:max-w-[16rem]">{hintText}</span>
-        <ArrowRight
-          className="h-4 w-4 shrink-0 text-rose-200 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1"
-          aria-hidden="true"
-        />
-      </span>
-    </span>
-  );
-}
-
-function AntiPatternCardBack({
-  pattern,
-  icon,
-  className,
-  style,
-  hidden,
-}: AntiPatternFaceProps) {
-  const meta = antiPatternMeta[pattern.name];
-
-  return (
-    <span className={className} style={style} aria-hidden={hidden}>
-      <span className="flex items-start justify-between gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-rose-300/25 bg-black/20 text-rose-100 shadow-[0_10px_24px_rgba(244,63,94,0.14)]">
-          {icon}
-        </span>
-        <span className="flex items-center gap-2">
-          <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-rose-300/20 bg-black/20 text-rose-100")}>
-            Catch
-          </span>
-          <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-cyan-300/20 bg-cyan-400/[0.08] text-cyan-100")}>
-            Mitigation path
-          </span>
-        </span>
-      </span>
-
-      <span className="mt-5 block space-y-4">
-        <span className="block">
-          <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-rose-200">
-            What actually goes wrong
-          </span>
-          <span className="mt-2 flex flex-wrap gap-2">
-            <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-cyan-300/20 bg-cyan-400/[0.08] text-cyan-100")}>
-              {meta.theme}
-            </span>
-            <span className={cn(ANTI_PATTERN_CHIP_CLASS, "border-amber-300/20 bg-amber-400/[0.08] text-amber-100")}>
-              {meta.riskLabel}
-            </span>
-          </span>
-          <span className="mt-2 block text-sm leading-6 text-slate-100">{pattern.explanation}</span>
-        </span>
-        <span className="block rounded-[8px] border border-rose-300/20 bg-gradient-to-r from-rose-400/[0.12] via-rose-400/[0.06] to-transparent p-3.5 shadow-[0_12px_30px_rgba(244,63,94,0.10)]">
-          <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-rose-200">
-            Worst case
-          </span>
-          <span className="mt-2 block text-sm leading-6 text-rose-50">{pattern.worstCase}</span>
-        </span>
-        <span className="block rounded-[8px] border border-white/10 bg-white/[0.04] p-3">
-          <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-            Catching subagent
-          </span>
-          <span className="mt-2 block font-mono text-sm text-cyan-200">{pattern.subagent}</span>
-        </span>
-      </span>
-    </span>
-  );
-}
-
-// Below `sm` (single column) the 3D flip is replaced by an inline expand: the
-// back panel opens directly under the front so nothing is clipped or nested
-// inside a scroller within the button.
-const ANTI_PATTERN_COMPACT_QUERY = "(max-width: 639px)";
-
 export function AntiPatternCardsViz() {
-  const prefersReducedMotion = useReducedMotion();
-  const isCompact = useMediaQuery(ANTI_PATTERN_COMPACT_QUERY);
-  const hasFinePointer = useMediaQuery(FINE_POINTER_QUERY);
-  const [flippedCards, setFlippedCards] = useState<string[]>([]);
-  const cardButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const pointerFocusRef = useRef(false);
-  const hoverOnlyRef = useRef(new Set<string>());
-  const transition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 180, damping: 20, mass: 0.75 };
-
-  const hoverFlip = (name: string) => {
-    if (!hasFinePointer) return;
-    setFlippedCards((current) => {
-      if (current.includes(name)) return current;
-      hoverOnlyRef.current.add(name);
-      return [...current, name];
-    });
-  };
-
-  const hoverUnflip = (name: string) => {
-    if (!hoverOnlyRef.current.has(name)) return;
-    hoverOnlyRef.current.delete(name);
-    setFlippedCards((current) =>
-      current.includes(name) ? current.filter((item) => item !== name) : current,
-    );
-  };
-
-  const toggleCard = (name: string) => {
-    if (!hasFinePointer) {
-      navigator.vibrate?.(12);
-    }
-    setFlippedCards((current) => {
-      const isHoverPreview = hoverOnlyRef.current.has(name);
-      if (isHoverPreview) {
-        hoverOnlyRef.current.delete(name);
-        return current;
-      }
-
-      return current.includes(name)
-        ? current.filter((item) => item !== name)
-        : [...current, name];
-    });
-  };
-
-  const focusCardByIndex = (index: number) => {
-    cardButtonRefs.current[index]?.focus();
-  };
-
-  const handleCardKeyDown = (
-    index: number,
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-  ) => {
-    const lastIndex = antiPatterns.length - 1;
-    const columns =
-      typeof window === "undefined"
-        ? 1
-        : window.innerWidth >= 1280
-          ? 4
-          : window.innerWidth >= 640
-            ? 2
-            : 1;
-
-    let nextIndex = index;
-    switch (event.key) {
-      case "ArrowRight":
-        nextIndex = Math.min(lastIndex, index + 1);
-        break;
-      case "ArrowLeft":
-        nextIndex = Math.max(0, index - 1);
-        break;
-      case "ArrowDown":
-        nextIndex = Math.min(lastIndex, index + columns);
-        break;
-      case "ArrowUp":
-        nextIndex = Math.max(0, index - columns);
-        break;
-      case "Home":
-        nextIndex = 0;
-        break;
-      case "End":
-        nextIndex = lastIndex;
-        break;
-      default:
-        return;
-    }
-
-    event.preventDefault();
-    focusCardByIndex(nextIndex);
-  };
-
-  const flippedSet = useMemo(() => new Set(flippedCards), [flippedCards]);
-
-  const hintText = isCompact
-    ? "Tap to expand, tap again to close, or press Space"
-    : hasFinePointer
-      ? "Hover to preview, click to pin, or press Space"
-      : "Tap to flip, tap again to close, or press Space";
-
   return (
     <section aria-label="Anti-pattern cards: common estate planning failures" className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#07111f] shadow-[0_24px_90px_rgba(0,0,0,0.25)] ring-1 ring-rose-300/10">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(244,63,94,0.12),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(56,189,248,0.08),transparent_38%)]" />
       <div className="relative space-y-6 p-5 md:p-7">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-rose-300/20 bg-rose-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-rose-100">
-              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-              Anti-Patterns
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-semibold tracking-tight text-white md:text-[2rem]">
-                The patterns the skill is designed to catch
-              </h3>
-              <p className="max-w-3xl text-sm leading-7 text-slate-300 md:text-[15px]">
-                {isCompact ? "Open" : "Flip"} each card to see what actually goes wrong, the worst case, and
-                which internal subagent catches the failure before the plan leaves draft mode.
-              </p>
-              <div
-                id="anti-pattern-interaction-help"
-                className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400"
-              >
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-                  {isCompact
-                    ? "Touch: tap opens the details below the card, tap again closes"
-                    : hasFinePointer
-                      ? "Desktop: hover previews, click pins"
-                      : "Touch: tap flips, tap again closes"}
-                </span>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-                  Keyboard: arrows move, Home/End jump, Space {isCompact ? "opens" : "flips"}
-                </span>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-                  Each card shows theme + failure label for quick scanning
-                </span>
-              </div>
-            </div>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rose-300/20 bg-rose-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-rose-100">
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+            Anti-Patterns
           </div>
-
-          <div className="rounded-[8px] border border-white/10 bg-black/25 px-4 py-3 text-sm text-slate-300">
-            <span className="font-semibold text-white">{antiPatterns.length}</span> cards ·{" "}
-            <span className="font-semibold text-rose-100">{flippedCards.length}</span> open
+          <div className="space-y-2">
+            <h3 className="text-2xl font-semibold tracking-tight text-white md:text-[2rem]">
+              The patterns the skill is designed to catch
+            </h3>
+            <p className="max-w-3xl text-sm leading-7 text-slate-300 md:text-[15px]">
+              What goes wrong, how bad it gets, and which subagent catches it before the plan leaves draft mode.
+            </p>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-          {antiPatterns.map((pattern, index) => {
-            const flipped = flippedSet.has(pattern.name);
-            const icon = antiPatternIconMap[pattern.icon] ?? <AlertTriangle className="h-4 w-4" aria-hidden="true" />;
-            const statusId = `anti-pattern-card-status-${index}`;
-            const backPanelId = `anti-pattern-card-back-${index}`;
-            const statusText = flipped
-              ? "Back of card open. Press Space to return to the front summary."
-              : "Front of card visible. Press Space to reveal what goes wrong.";
-            const buttonLabel = `${flipped ? "Show front of" : "Show back of"} anti-pattern card: ${pattern.name}`;
-
-            const sharedButtonProps = {
-              ref: (node: HTMLButtonElement | null) => {
-                cardButtonRefs.current[index] = node;
-              },
-              type: "button" as const,
-              "aria-describedby": `anti-pattern-interaction-help ${statusId}`,
-              "aria-label": buttonLabel,
-              onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
-                pointerFocusRef.current = event.pointerType !== "touch";
-              },
-              onMouseEnter: () => {
-                if (hasFinePointer && !isCompact) hoverFlip(pattern.name);
-              },
-              onMouseLeave: () => {
-                pointerFocusRef.current = false;
-                if (hasFinePointer && !isCompact) hoverUnflip(pattern.name);
-              },
-              onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>) => handleCardKeyDown(index, event),
-              onClick: () => toggleCard(pattern.name),
-              onFocus: () => {
-                if (pointerFocusRef.current) {
-                  pointerFocusRef.current = false;
-                }
-              },
-              onBlur: () => {
-                pointerFocusRef.current = false;
-              },
-            };
-
-            if (isCompact) {
-              return (
-                <div key={pattern.name} className="h-full">
-                  <h4 className="sr-only">{pattern.name}</h4>
-                  <button
-                    {...sharedButtonProps}
-                    aria-expanded={flipped}
-                    aria-controls={backPanelId}
-                    className={cn(
-                      "group relative block w-full rounded-[8px] text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
-                      flipped
-                        ? "shadow-[0_26px_60px_rgba(244,63,94,0.16)]"
-                        : "shadow-[0_18px_44px_rgba(0,0,0,0.16)]",
-                    )}
-                  >
-                    <AntiPatternCardFront
-                      pattern={pattern}
-                      index={index}
-                      icon={icon}
-                      hintText={hintText}
-                      className={cn(
-                        "flex flex-col justify-between rounded-[8px] border bg-[#081525] p-5 transition-colors",
-                        flipped ? "border-rose-300/30" : "border-white/10",
-                      )}
-                    />
-                    <span id={statusId} className="sr-only">
-                      {statusText}
-                    </span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {flipped ? (
-                      <motion.div
-                        id={backPanelId}
-                        initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : { duration: 0.26, ease: [0.22, 1, 0.36, 1] as const }
-                        }
-                        className="overflow-hidden"
-                      >
-                        <AntiPatternCardBack
-                          pattern={pattern}
-                          icon={icon}
-                          className="mt-2 flex flex-col rounded-[8px] border border-rose-300/20 bg-rose-400/[0.09] p-5"
-                        />
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-              );
-            }
-
-            // Both faces occupy the same grid cell, so the card is as tall as
-            // its taller face: no fixed height, no clipping, no inner scroller.
-            return (
-              <motion.div
-                key={pattern.name}
-                whileHover={
-                  prefersReducedMotion
-                    ? undefined
-                    : { y: -6, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const } }
-                }
-                className="h-full"
-              >
-                <h4 className="sr-only">{pattern.name}</h4>
-                <button
-                  {...sharedButtonProps}
-                  aria-pressed={flipped}
-                  className={cn(
-                    "group relative grid h-full w-full rounded-[8px] text-left outline-none [perspective:1200px] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
-                    flipped
-                      ? "shadow-[0_26px_60px_rgba(244,63,94,0.16)]"
-                      : "shadow-[0_18px_44px_rgba(0,0,0,0.16)]",
-                  )}
-                >
-                  {prefersReducedMotion ? (
-                    <span className="grid h-full rounded-[8px]">
-                      <AntiPatternCardFront
-                        pattern={pattern}
-                        index={index}
-                        icon={icon}
-                        hintText={hintText}
-                        hidden={flipped}
-                        className={cn(
-                          "col-start-1 row-start-1 flex flex-col justify-between rounded-[8px] border border-white/10 bg-[#081525] p-5 transition-opacity duration-200 group-hover:border-rose-300/25",
-                          flipped ? "pointer-events-none opacity-0" : "opacity-100",
-                        )}
-                      />
-                      <AntiPatternCardBack
-                        pattern={pattern}
-                        icon={icon}
-                        hidden={!flipped}
-                        className={cn(
-                          "col-start-1 row-start-1 flex flex-col rounded-[8px] border border-rose-300/20 bg-rose-400/[0.09] p-5 transition-opacity duration-200",
-                          flipped ? "opacity-100" : "pointer-events-none opacity-0",
-                        )}
-                      />
-                    </span>
-                  ) : (
-                    <motion.span
-                      animate={{ rotateY: flipped ? 180 : 0 }}
-                      transition={transition}
-                      className="grid h-full rounded-[8px]"
-                      style={{ transformStyle: "preserve-3d" }}
-                    >
-                      <AntiPatternCardFront
-                        pattern={pattern}
-                        index={index}
-                        icon={icon}
-                        hintText={hintText}
-                        hidden={flipped}
-                        className="col-start-1 row-start-1 flex flex-col justify-between rounded-[8px] border border-white/10 bg-[#081525] p-5 transition-colors group-hover:border-rose-300/25"
-                        style={{ backfaceVisibility: "hidden" }}
-                      />
-                      <AntiPatternCardBack
-                        pattern={pattern}
-                        icon={icon}
-                        hidden={!flipped}
-                        className="col-start-1 row-start-1 flex flex-col rounded-[8px] border border-rose-300/20 bg-rose-400/[0.09] p-5"
-                        style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
-                      />
-                    </motion.span>
-                  )}
-                  <span id={statusId} className="sr-only">
-                    {statusText}
-                  </span>
-                </button>
-              </motion.div>
-            );
-          })}
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          {antiPatterns.map((pattern) => (
+            // Odd count: the last card takes the whole row instead of leaving a gap.
+            <article
+              key={pattern.name}
+              className="rounded-[8px] border border-white/10 bg-[#081525] p-4 sm:last:odd:col-span-2 md:p-5"
+            >
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1 shrink-0 text-rose-200">{antiPatternIconMap[pattern.icon]}</span>
+                <h4 className="text-base font-semibold leading-6 text-white">{pattern.name}</h4>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-slate-300">{pattern.explanation}</p>
+              <p className="mt-2 text-sm leading-6 text-rose-100">
+                <strong className="font-semibold text-rose-200">Worst case:</strong> {pattern.worstCase}
+              </p>
+              <p className="mt-2 text-xs text-slate-400">
+                Caught by <span className="font-mono text-cyan-200">{pattern.subagent}</span>
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -3872,11 +3391,10 @@ type InstallStep = {
   sub: string;
   time: string;
   icon: ReactNode;
-  accent: string;
   accentBorder: string;
-  accentBg: string;
   accentText: string;
-  detail: ReactNode;
+  /** No `noreferrer` on my own site, so its analytics can see the visit came from here. */
+  links: { label: string; href: string; rel: string }[];
 };
 
 const INSTALL_STEPS: InstallStep[] = [
@@ -3886,37 +3404,12 @@ const INSTALL_STEPS: InstallStep[] = [
     sub: "Claude Max ($100/mo) or GPT Pro ($100/mo). Both recommended.",
     time: "~5 min",
     icon: <Brain className="h-5 w-5" aria-hidden="true" />,
-    accent: "cyan",
     accentBorder: "border-cyan-400/30",
-    accentBg: "bg-cyan-400/10",
     accentText: "text-cyan-300",
-    detail: (
-      <>
-        <p>
-          The estate-planning skill runs inside Claude or ChatGPT — it needs one of their
-          paid &ldquo;frontier model&rdquo; tiers to have the reasoning budget for a
-          full intake session. Either works:
-        </p>
-        <ul className="mt-3 list-disc space-y-1.5 pl-5">
-          <li>
-            <a href="https://claude.ai/upgrade" target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200">
-              Claude Max
-            </a>{" "}
-            at $100/month, Anthropic
-          </li>
-          <li>
-            <a href="https://chatgpt.com/pricing" target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200">
-              ChatGPT Pro
-            </a>{" "}
-            at $100/month, OpenAI
-          </li>
-        </ul>
-        <p className="mt-3 text-slate-400">
-          Both are month-to-month with no long-term contract; cancel whenever
-          you like and you keep every document the skill produced.
-        </p>
-      </>
-    ),
+    links: [
+      { label: "Claude Max", href: "https://claude.ai/upgrade", rel: "noopener noreferrer" },
+      { label: "ChatGPT Pro", href: "https://chatgpt.com/pricing", rel: "noopener noreferrer" },
+    ],
   },
   {
     number: 2,
@@ -3924,28 +3417,12 @@ const INSTALL_STEPS: InstallStep[] = [
     sub: "Claude Code or Codex Desktop, Mac/Windows, free. Signs in with step 1.",
     time: "~5 min",
     icon: <MonitorDown className="h-5 w-5" aria-hidden="true" />,
-    accent: "violet",
     accentBorder: "border-violet-400/30",
-    accentBg: "bg-violet-400/10",
     accentText: "text-violet-300",
-    detail: (
-      <>
-        <p>
-          The desktop app is the window where you&apos;ll talk to the AI.
-          It&apos;s a free download — your subscription from step 1 is what powers
-          the conversation.
-        </p>
-        <p className="mt-3">
-          Download whichever matches the subscription you chose. The app
-          installs like any other program: drag to Applications on Mac, or
-          run the installer on Windows.
-        </p>
-        <p className="mt-3 text-slate-400">
-          Once installed, sign in with the same email you used for the subscription.
-          That&apos;s the only setup the app needs.
-        </p>
-      </>
-    ),
+    links: [
+      { label: "Claude Code", href: "https://claude.com/download", rel: "noopener noreferrer" },
+      { label: "Codex", href: "https://chatgpt.com/codex", rel: "noopener noreferrer" },
+    ],
   },
   {
     number: 3,
@@ -3953,26 +3430,9 @@ const INSTALL_STEPS: InstallStep[] = [
     sub: "$20/mo, Stripe or PayPal. Makes your account ready to install skills.",
     time: "~4 min",
     icon: <KeyRound className="h-5 w-5" aria-hidden="true" />,
-    accent: "emerald",
     accentBorder: "border-emerald-400/30",
-    accentBg: "bg-emerald-400/10",
     accentText: "text-emerald-300",
-    detail: (
-      <>
-        <p>
-          Head to{" "}
-          <a href="https://jeffreys-skills.md/dashboard" target="_blank" rel="noopener" className="text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-            jeffreys-skills.md/dashboard
-          </a>{" "}
-          and create an account. The subscription ($20/month) unlocks
-          your ability to install skills — including the estate-planning skill.
-        </p>
-        <p className="mt-3 text-slate-400">
-          Payment is handled by Stripe or PayPal. No long-term contract —
-          cancel from the dashboard whenever you like.
-        </p>
-      </>
-    ),
+    links: [{ label: "Create an account", href: "https://jeffreys-skills.md/dashboard", rel: "noopener" }],
   },
   {
     number: 4,
@@ -3980,80 +3440,26 @@ const INSTALL_STEPS: InstallStep[] = [
     sub: "Paste one install prompt. About two minutes.",
     time: "~2 min",
     icon: <PackagePlus className="h-5 w-5" aria-hidden="true" />,
-    accent: "amber",
     accentBorder: "border-amber-400/30",
-    accentBg: "bg-amber-400/10",
     accentText: "text-amber-300",
-    detail: (
-      <>
-        <p>
-          Visit the{" "}
-          <a href="https://jeffreys-skills.md/skills/wills-and-estate-planning-skill" target="_blank" rel="noopener" className="text-amber-300 underline underline-offset-2 hover:text-amber-200">
-            skill page
-          </a>
-          , click <strong className="text-white">Generate install prompt</strong>,
-          copy the text it gives you, and paste it into your desktop app.
-        </p>
-        <p className="mt-3">
-          The app will ask you once to approve a download — click Allow. It
-          fetches the skill, installs it, and tells you to reload. After
-          that, just describe what you need and the skill takes over.
-        </p>
-      </>
-    ),
+    links: [
+      {
+        label: "Open the skill page",
+        href: "https://jeffreys-skills.md/skills/wills-and-estate-planning-skill",
+        rel: "noopener",
+      },
+    ],
   },
 ];
 
 export function InstallFlowViz() {
   const prefersReducedMotion = useReducedMotion();
-  const [expandedStep, setExpandedStep] = useState<number | null>(null);
-  const [focusedIndex, setFocusedIndex] = useState(0);
-  const stepRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Post-mount flag to trigger entrance animations only on the client
     setMounted(true);
   }, []);
-
-  const moveFocus = (next: number) => {
-    const clamped = Math.max(0, Math.min(INSTALL_STEPS.length - 1, next));
-    setFocusedIndex(clamped);
-    stepRefs.current[clamped]?.focus();
-  };
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      moveFocus(index + 1);
-      return;
-    }
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      moveFocus(index - 1);
-      return;
-    }
-    if (event.key === "Home") {
-      event.preventDefault();
-      moveFocus(0);
-      return;
-    }
-    if (event.key === "End") {
-      event.preventDefault();
-      moveFocus(INSTALL_STEPS.length - 1);
-      return;
-    }
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      setExpandedStep(expandedStep === index ? null : index);
-    }
-  };
-
-  const springTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 260, damping: 26 };
-
-  const expandedData = expandedStep !== null ? INSTALL_STEPS[expandedStep] : null;
 
   return (
     <section
@@ -4080,8 +3486,6 @@ export function InstallFlowViz() {
         {/* Step cards */}
         <div role="list" aria-label="Install steps" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {INSTALL_STEPS.map((step, index) => {
-            const isExpanded = expandedStep === index;
-            const isFocused = index === focusedIndex;
             const delay = prefersReducedMotion ? 0 : index * 0.08;
 
             return (
@@ -4091,109 +3495,37 @@ export function InstallFlowViz() {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={mounted ? { opacity: 1, y: 0 } : undefined}
                 transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.5, delay, ease: [0.19, 1, 0.22, 1] }}
+                className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-4"
               >
-                <button
-                  ref={(node) => { stepRefs.current[index] = node; }}
-                  type="button"
-                  aria-label={`Step ${step.number}: ${step.label}`}
-                  aria-expanded={isExpanded}
-                  aria-controls={`install-detail-${step.number}`}
-                  tabIndex={isFocused ? 0 : -1}
-                  onClick={() => {
-                    setExpandedStep(isExpanded ? null : index);
-                    setFocusedIndex(index);
-                  }}
-                  onFocus={() => setFocusedIndex(index)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                  className={cn(
-                    "group relative flex w-full min-h-[11rem] cursor-pointer flex-col rounded-2xl border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
-                    isExpanded
-                      ? cn(step.accentBorder, step.accentBg, "focus-visible:ring-white/80")
-                      : cn(
-                          "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] focus-visible:ring-white/60",
-                          prefersReducedMotion ? "" : "hover:scale-[1.02] active:scale-[0.98]",
-                        ),
-                  )}
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-full border text-sm font-bold",
-                      isExpanded ? cn(step.accentBorder, step.accentText) : "border-white/15 text-white",
-                    )}>
-                      {step.number}
-                    </span>
-                    <span className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-xl border",
-                      isExpanded ? cn(step.accentBorder, step.accentText) : "border-white/10 text-slate-400 group-hover:text-slate-200",
-                    )}>
-                      {step.icon}
-                    </span>
+                <div className="flex items-center justify-between gap-3">
+                  <span className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-full border text-sm font-bold",
+                    step.accentBorder,
+                    step.accentText,
+                  )}>
+                    {step.number}
                   </span>
-                  <span className="mt-4 block text-sm font-semibold leading-5 text-white">{step.label}</span>
-                  <span className="mt-1.5 block text-xs leading-5 text-slate-400">{step.sub}</span>
-                  <span className="mt-auto flex items-center justify-between gap-2 pt-3">
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold text-slate-300">
-                      {step.time}
-                    </span>
-                    <ArrowRight className={cn(
-                      "h-3.5 w-3.5 transition-transform",
-                      isExpanded ? "rotate-90 text-white" : "text-slate-500 group-hover:text-slate-300",
-                    )} aria-hidden="true" />
-                  </span>
-                </button>
+                  <span className={step.accentText}>{step.icon}</span>
+                </div>
+                <h4 className="mt-4 text-sm font-semibold leading-5 text-white">{step.label}</h4>
+                <p className="mt-1.5 text-sm leading-6 text-slate-300">{step.sub}</p>
+                <p className="mt-auto flex flex-wrap gap-x-4 pt-3 text-sm font-semibold">
+                  {step.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel={link.rel}
+                      className={cn("inline-flex min-h-11 items-center underline underline-offset-4", step.accentText)}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </p>
               </motion.div>
             );
           })}
         </div>
-
-        {/* Connection arrows (desktop only) */}
-        <div className="hidden lg:flex items-center justify-center gap-0 -mt-3 mb-1 px-8" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex flex-1 items-center">
-              <motion.div
-                className="h-px flex-1 bg-gradient-to-r from-white/5 via-white/15 to-white/5"
-                initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
-                animate={mounted ? { scaleX: 1 } : undefined}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.6, delay: 0.3 + i * 0.15, ease: "easeOut" }}
-                style={{ transformOrigin: "left" }}
-              />
-              <motion.div
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
-                animate={mounted ? { opacity: 1 } : undefined}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, delay: 0.6 + i * 0.15 }}
-              >
-                <ArrowRight className="h-3.5 w-3.5 text-white/20 mx-1 shrink-0" />
-              </motion.div>
-            </div>
-          ))}
-        </div>
-
-        {/* Detail panel */}
-        <AnimatePresence initial={false} mode="wait">
-          {expandedData ? (
-            <motion.div
-              id={`install-detail-${expandedData.number}`}
-              key={expandedData.number}
-              role="region"
-              aria-label={`Details for step ${expandedData.number}: ${expandedData.label}`}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={springTransition}
-              className={cn("rounded-2xl border p-5 md:p-6", expandedData.accentBorder, "bg-white/[0.03]")}
-            >
-              <div className="flex flex-wrap items-center gap-3 mb-4">
-                <span className={cn("rounded-full border px-3 py-1 text-xs font-semibold", expandedData.accentBorder, expandedData.accentText)}>
-                  Step {expandedData.number}
-                </span>
-                <span className="text-sm font-semibold text-white">{expandedData.label}</span>
-              </div>
-              <div className="text-sm leading-7 text-slate-200">
-                {expandedData.detail}
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
 
         {/* Total ribbon */}
         <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 px-5 py-3 text-center">
@@ -4390,7 +3722,7 @@ export function WorkingFolderViz() {
           </p>
         </div>
 
-        <div className="mt-8 grid gap-4 xl:grid-cols-3 xl:gap-5 xl:items-stretch">
+        <div className="mt-8 grid gap-4">
           <motion.div
             role="group"
             aria-label="Files you put in"
@@ -4507,7 +3839,7 @@ export function WorkingFolderViz() {
             </div>
           </motion.div>
 
-          <div className="flex items-center justify-center py-1 xl:hidden" aria-hidden="true">
+          <div className="flex items-center justify-center py-1" aria-hidden="true">
             <motion.div
               animate={connectorAnimate}
               transition={connectorTransition(0)}
@@ -4591,7 +3923,7 @@ export function WorkingFolderViz() {
             </div>
           </motion.div>
 
-          <div className="flex items-center justify-center py-1 xl:hidden" aria-hidden="true">
+          <div className="flex items-center justify-center py-1" aria-hidden="true">
             <motion.div
               animate={connectorAnimate}
               transition={connectorTransition(0.12)}
@@ -4747,21 +4079,13 @@ export function WorkingFolderViz() {
 }
 
 export function StackViz() {
-  const prefersReducedMotion = useReducedMotion();
-  const [previewCardId, setPreviewCardId] = useState<"agent" | "skill" | "docs" | null>(null);
-  const [expandedCardId, setExpandedCardId] = useState<"agent" | "skill" | "docs" | null>(null);
-  const activeCardId = previewCardId ?? expandedCardId;
-  const transition = prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: "easeOut" as const };
-
-  // Card bodies are `<span>`s because they render inside the card `<button>`.
   const stackCards = [
     {
       id: "agent" as const,
       eyebrow: "Agent",
       title: "Frontier model",
       helper: "The smart apprentice",
-      detail:
-        "Your $100/mo Claude Max or GPT Pro subscription. You do not need to guess perfectly; running both catches more edge cases.",
+      detail: "Your $100/mo Claude Max or GPT Pro subscription. Running both catches more edge cases.",
       icon: <Brain className="h-5 w-5" aria-hidden="true" />,
       accent: "border-sky-300/25 bg-sky-400/[0.08]",
       badge: "border-sky-300/20 bg-sky-400/10 text-sky-100",
@@ -4783,13 +4107,12 @@ export function StackViz() {
       eyebrow: "Skill",
       title: "Wills & Estate Planning skill",
       helper: "Domain expertise + workflow, pre-loaded",
-      detail:
-        "The skill carries the planning kernel, operating sequence, intake rhythm, and reference corpus so the model behaves like a prepared operator instead of a blank chatbot.",
+      detail: "It makes the model behave like a prepared operator instead of a blank chatbot.",
       icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
       accent: "border-emerald-300/25 bg-emerald-400/[0.08]",
       badge: "border-emerald-300/20 bg-emerald-400/10 text-emerald-100",
       renderBody: (
-        <span className="grid gap-2 lg:grid-cols-2">
+        <span className="grid gap-2">
           {[
             { label: "Kernel", icon: <Shield className="h-4 w-4" aria-hidden="true" /> },
             { label: "Operators", icon: <GitBranch className="h-4 w-4" aria-hidden="true" /> },
@@ -4814,8 +4137,7 @@ export function StackViz() {
       eyebrow: "Your docs",
       title: "Your working folder",
       helper: "The stuff only you have",
-      detail:
-        "This is the private working folder the agent reads from: the statements, IDs, policies, and edge-case facts nobody else can infer for you.",
+      detail: "The private folder the agent reads from, full of facts nobody else can infer for you.",
       icon: <FolderOpen className="h-5 w-5" aria-hidden="true" />,
       accent: "border-violet-300/25 bg-violet-400/[0.08]",
       badge: "border-violet-300/20 bg-violet-400/10 text-violet-100",
@@ -4846,19 +4168,6 @@ export function StackViz() {
     },
   ];
 
-  const setPreview = (cardId: "agent" | "skill" | "docs") => {
-    setPreviewCardId(cardId);
-  };
-
-  const clearPreview = (cardId: "agent" | "skill" | "docs") => {
-    setPreviewCardId((current) => (current === cardId && expandedCardId !== cardId ? null : current));
-  };
-
-  const toggleExpanded = (cardId: "agent" | "skill" | "docs") => {
-    setExpandedCardId((current) => (current === cardId ? null : cardId));
-    setPreviewCardId(cardId);
-  };
-
   return (
     <section
       aria-label="Agent, skill, and your documents combine into a complete estate plan package"
@@ -4884,72 +4193,25 @@ export function StackViz() {
         {/* Three-up only from `md`: at 640-767px three columns are ~150px of content each. */}
         <div className="grid gap-4 md:grid-cols-3">
           {stackCards.map((card, index) => {
-            const isActive = activeCardId === card.id;
-            const isExpanded = expandedCardId === card.id;
-            const isDimmed = Boolean(activeCardId) && activeCardId !== card.id;
-
             return (
-              <div key={card.id} role="group" aria-label={`${card.eyebrow} column`} className="space-y-3">
-                <h4 className="sr-only">{card.title}</h4>
-                <motion.button
-                  type="button"
-                  aria-label={`${card.title}. ${card.helper}`}
-                  aria-expanded={isExpanded}
-                  onMouseEnter={() => setPreview(card.id)}
-                  onMouseLeave={() => clearPreview(card.id)}
-                  onFocus={() => setPreview(card.id)}
-                  onBlur={() => clearPreview(card.id)}
-                  onClick={() => toggleExpanded(card.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleExpanded(card.id);
-                    }
-                  }}
-                  initial={false}
-                  animate={
-                    prefersReducedMotion
-                      ? undefined
-                      : {
-                          opacity: isDimmed ? 0.56 : 1,
-                        }
-                  }
-                  transition={transition}
-                  className={cn(
-                    "w-full rounded-[24px] border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950",
-                    card.accent,
-                    isActive || isExpanded ? "shadow-[0_18px_44px_rgba(15,23,42,0.5)]" : "border-white/10 bg-white/[0.03]",
-                  )}
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="block">
+              <div key={card.id} className="space-y-3">
+                <div className={cn("rounded-[24px] border p-4 md:h-full", card.accent)}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
                       <span className={cn("inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold", card.badge)}>
                         {card.eyebrow}
                       </span>
-                      <span className="mt-3 block text-xl font-semibold text-white">{card.title}</span>
-                      <span className="mt-2 block text-sm leading-6 text-slate-300">{card.helper}</span>
-                    </span>
+                      <h4 className="mt-3 text-xl font-semibold text-white">{card.title}</h4>
+                      <p className="mt-2 text-sm leading-6 text-slate-300">{card.helper}</p>
+                    </div>
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-white">
                       {card.icon}
                     </span>
-                  </span>
+                  </div>
 
-                  <span className="mt-4 block">{card.renderBody}</span>
-
-                  <AnimatePresence initial={false}>
-                    {isActive || isExpanded ? (
-                      <motion.span
-                        initial={prefersReducedMotion ? false : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                        transition={transition}
-                        className="mt-4 block rounded-2xl border border-white/10 bg-black/25 px-3 py-3 text-sm leading-6 text-slate-200"
-                      >
-                        {card.detail}
-                      </motion.span>
-                    ) : null}
-                  </AnimatePresence>
-                </motion.button>
+                  <div className="mt-4">{card.renderBody}</div>
+                  <p className="mt-4 text-sm leading-6 text-slate-200">{card.detail}</p>
+                </div>
 
                 {index < stackCards.length - 1 ? (
                   <div className="flex justify-center md:hidden">

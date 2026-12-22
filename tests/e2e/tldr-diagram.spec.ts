@@ -191,35 +191,12 @@ test.describe("TLDR Page - Interactive Synergy Diagram", () => {
               intervals: [50, 100, 150, 250, 400],
             }
           )
-          .toBeGreaterThanOrEqual(0);
+          // NTM works with about half of the tools, so some dim and some don't.
+          .toBeGreaterThan(0);
+        const nodeCount = await diagram.locator('[role="button"]').count();
+        expect(await measureDimmedNodes()).toBeLessThan(nodeCount - 1);
+        expect(await ntmNode.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
       }
-
-      // Non-connected nodes should have reduced opacity while interaction is active.
-      const allNodes = diagram.locator('[role="button"]');
-      const nodeCount = await allNodes.count();
-      let finalDimmedCount = 0;
-
-      for (let i = 0; i < nodeCount; i++) {
-        const node = allNodes.nth(i);
-        const opacity = await node.evaluate((el) => getComputedStyle(el).opacity);
-        if (parseFloat(opacity) < 0.5) {
-          finalDimmedCount++;
-        }
-      }
-
-      console.log(
-        `[E2E:Diagram] ${finalDimmedCount} of ${nodeCount} nodes dimmed`
-      );
-
-      if (hasFinePointerMatch) {
-        // Dimming only applies to non-connected nodes. If all nodes are connected,
-        // no dimming is expected, so enforce only the upper bound here.
-        if (finalDimmedCount > 0) {
-          expect(finalDimmedCount).toBeLessThan(nodeCount);
-        }
-      }
-
-      console.log("[E2E:Diagram] Non-connected nodes are dimmed on hover");
 
       if (!hasFinePointerMatch) {
         await blurActiveElement(page);

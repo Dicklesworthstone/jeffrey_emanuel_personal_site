@@ -38,7 +38,7 @@ function MediaRow({ item }: { item: MediaItem }) {
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </h3>
-      <p className="text-pretty-pro mt-1.5 line-clamp-2 text-[0.9375rem] leading-relaxed text-slate-400">{item.blurb}</p>
+      <p className="text-pretty-pro mt-1.5 text-[0.9375rem] leading-relaxed text-slate-400">{item.blurb}</p>
     </article>
   );
 }

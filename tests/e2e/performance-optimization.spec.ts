@@ -308,7 +308,8 @@ test.describe("Performance Optimization - Mobile Viewport", () => {
     const chart = page.locator("figure").filter({ has: days });
     await expect(chart).toContainText("Busiest day");
 
-    await days.tap();
+    // The bars take the touch; the slider under them is for keyboards and screen readers.
+    await chart.locator("svg").tap({ position: { x: 40, y: 60 } });
     await expect(chart).not.toContainText("Busiest day");
   });
 

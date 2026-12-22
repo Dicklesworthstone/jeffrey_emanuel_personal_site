@@ -63,6 +63,18 @@ export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
   // Lock body scroll when menu is open
   useBodyScrollLock(open);
 
+  // The menu only exists below lg. Turning a tablet sideways hides it, so close
+  // it too, or the page stays locked with nothing on screen to unlock it.
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [open]);
+
   const menuRef = useRef<HTMLDivElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
 
@@ -174,8 +186,8 @@ export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
           </nav>
 
           {/* Below lg the links collapse into the full-screen menu, but the
-              CTA stays in the bar at every width. Theme and search live in
-              the menu on phones and return to the bar from sm up. */}
+              CTA stays in the bar at every width. Search lives in the menu;
+              the theme button joins the bar from sm up. */}
           <div className="flex items-center gap-2 lg:hidden">
             <ThemeToggle variant="compact" className="hidden sm:flex" />
 
@@ -255,7 +267,6 @@ export default function SiteHeader({ onOpenCommandPalette }: SiteHeaderProps) {
                     onOpenCommandPalette?.();
                   }}
                   className="btn-secondary w-full"
-                  aria-label="Search"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
                   Search the site

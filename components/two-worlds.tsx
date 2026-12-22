@@ -5,10 +5,11 @@ import { formatStarCount } from "@/lib/format-stars";
 const worlds = [
   {
     name: "Finance",
-    period: "2010 – 2024",
+    period: "2008 – 2021",
+    color: "#0b4a43",
     items: [
       "Long/short equity analyst",
-      "Principal investor at multi-strat fund",
+      "Principal at a long/short fund",
       "Cross-sector fundamental analysis",
       "Risk-adjusted position sizing",
     ],
@@ -16,6 +17,7 @@ const worlds = [
   {
     name: "AI Infrastructure",
     period: "2024 – Present",
+    color: "#1b3fd6",
     items: [
       "Multi-agent orchestration systems",
       // Derived from lib/data/tldr-tool-stars.json so it can't drift from /tldr
@@ -49,7 +51,7 @@ const skillTransfers = [
   },
 ];
 
-/** The finance-to-AI career change on /about: the two careers side by side, then what carried over. */
+/** The finance-to-AI career change on /about: two blocks of colour, then what carried over. */
 export default function TwoWorlds() {
   return (
     <SectionShell
@@ -58,16 +60,20 @@ export default function TwoWorlds() {
       title="From Wall Street to AI Infrastructure"
       kicker="A decade of analyzing complex systems and managing risk at hedge funds taught me how to see around corners. Now I apply those same frameworks to build AI infrastructure that scales."
     >
-      <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         {worlds.map((world) => (
-          <div key={world.name}>
-            <p className="text-slate-400">{world.period}</p>
-            <h3 className="mt-1 font-display text-3xl font-extrabold leading-none tracking-[-0.035em] text-slate-100 sm:text-4xl">
+          <div
+            key={world.name}
+            className="dark rounded-2xl p-6 text-white sm:rounded-3xl sm:p-8"
+            style={{ background: world.color }}
+          >
+            <p className="font-semibold text-white/85">{world.period}</p>
+            <h3 className="mt-1 font-display text-3xl font-extrabold leading-none tracking-[-0.035em] sm:text-5xl">
               {world.name}
             </h3>
-            <ul className="mt-6">
+            <ul className="mt-8 sm:mt-12">
               {world.items.map((item) => (
-                <li key={item} className="border-t border-slate-700 py-3 leading-snug text-slate-300">
+                <li key={item} className="border-t border-white/25 py-3 text-lg leading-snug">
                   {item}
                 </li>
               ))}

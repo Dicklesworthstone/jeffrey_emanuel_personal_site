@@ -14,10 +14,11 @@ const nextConfig = {
   outputFileTracingRoot: projectRoot,
   images: {
     // Listing any pattern closes every other local path to next/image, so each
-    // folder of pictures with string `src`s needs one (the products' art in
-    // lib/site-config.ts).
+    // folder of pictures with string `src`s needs one: the illustrations, and
+    // the product screenshots named in lib/site-config.ts.
     localPatterns: [
       { pathname: "/art/**", search: "" },
+      { pathname: "/products/**", search: "" },
     ],
     remotePatterns: [
       {
