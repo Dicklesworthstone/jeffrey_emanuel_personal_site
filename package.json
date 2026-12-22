@@ -14,7 +14,6 @@
     "build:with-stats": "bun run update-stats && rm -rf .next && next build",
     "update-stats": "bun run scripts/update-stats.ts && bun run fetch-tldr-stars",
     "fetch-tldr-stars": "bun run scripts/fetch-tldr-stars.ts",
-    "prerender:og": "bun run scripts/prerender-og.ts",
     "start": "next start",
     "check:interactive-article-scopes": "bun run scripts/validate-interactive-article-scopes.ts",
     "check:links": "bun run scripts/check-links.ts",
@@ -55,6 +54,7 @@
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
+    "sharp": "^0.35.5",
     "tailwind-merge": "^3.7.1",
     "three": "^0.187.0",
     "zod": "^4.6.7"
@@ -78,7 +78,6 @@
     "eslint-config-next": "16.4.6",
     "jsdom": "^27.4.0",
     "playwright": "^1.65.1",
-    "sharp": "^0.35.5",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vitest": "^4.1.12"

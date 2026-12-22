@@ -5,7 +5,7 @@ import { projectCard } from "@/lib/project-social-image";
 
 export const alt = "Project by Jeffrey Emanuel";
 export const size = shareCardSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export const generateStaticParams = () => getProjectSlugs().map((slug) => ({ slug }));
 

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 /**
  * The one share-card design (Open Graph and X) for every page, in the site's
@@ -11,19 +12,27 @@ import { ImageResponse } from "next/og";
 
 export const shareCardSize = { width: 1200, height: 630 };
 
+/**
+ * Sits in the bottom right corner: full height beside the words, or the card's
+ * full width under them. JPEG, because Satori can't read WebP.
+ */
+type Picture = { file: string; width: number; height: number; textWidth: number };
+
 export type ShareCard = {
   kicker: string;
   title: string;
+  /** About ten words. Most people see a card ~500px wide. */
   description?: string;
-  /** Fills the right-hand side, full height. Path from the repo root. */
-  image?: { file: string; width: number };
-  /** The homepage picture across the foot of the card. The title moves up; there is no room for a description. */
-  works?: boolean;
+  picture: Picture;
 };
 
-export const PORTRAIT = { file: "assets/share-headshot.jpg", width: 400 };
-/** public/art/works.webp at card width, as a JPEG because Satori can't read WebP. */
-const WORKS = { file: "assets/share-works.jpg", height: 400 };
+/** A square picture from assets/share. */
+export const art = (id: string): Picture => ({ file: `share/${id}.jpg`, width: 630, height: 630, textWidth: 520 });
+export const PORTRAIT: Picture = { file: "share-headshot.jpg", width: 480, height: 630, textWidth: 664 };
+/** public/art/works.webp at card width. */
+export const WORKS: Picture = { file: "share-works.jpg", width: 1200, height: 400, textWidth: 1088 };
+/** Four of the industry engines' pictures, side by side. */
+export const ENGINES: Picture = { file: "share/engines.jpg", width: 1200, height: 340, textWidth: 1088 };
 
 /** The dark theme's roles, from app/globals.css. */
 const COLOR = {
@@ -33,7 +42,8 @@ const COLOR = {
   brand: "#ff7a3d",
 };
 
-const asset = (file: string) => readFile(join(process.cwd(), file));
+const asset = (file: string) => readFile(join(process.cwd(), "assets", file));
+const dataUrl = async (file: string) => `data:image/jpeg;base64,${(await asset(file)).toString("base64")}`;
 
 // Static cuts of the site's variable font, which Satori can't read.
 const loadFonts = () =>
@@ -41,177 +51,183 @@ const loadFonts = () =>
     ([400, 600, 800] as const).map(async (weight) => ({
       name: "Mona Sans",
       weight,
-      data: await asset(`assets/fonts/mona-sans-latin-${weight}-normal.woff`),
+      data: await asset(`fonts/mona-sans-latin-${weight}-normal.woff`),
     }))
   );
 
-/** As large as the title's length allows: most people see these ~500px wide. */
-function titleSize(length: number, narrow: boolean): number {
-  if (narrow) return length <= 20 ? 96 : length <= 42 ? 76 : 64;
-  return length <= 30 ? 116 : length <= 48 ? 96 : 82;
+/** As large as fits beside the picture with two lines of description and X's label under it. */
+function titleSize(length: number, picture: Picture): number {
+  if (picture.width === shareCardSize.width) return 64;
+  if (picture === PORTRAIT) return length <= 14 ? 112 : 84;
+  if (length <= 14) return 96;
+  return length <= 34 ? 74 : 64;
 }
 
-const dataUrl = async (file: string) =>
-  `data:image/${file.endsWith(".png") ? "png" : "jpeg"};base64,${(await asset(file)).toString("base64")}`;
+export async function renderShareCard({ kicker, title, description, picture }: ShareCard): Promise<Response> {
+  const [pictureSrc, faceSrc, fonts] = await Promise.all([
+    dataUrl(picture.file),
+    dataUrl("share/face.jpg"),
+    loadFonts(),
+  ]);
+  const atFoot = picture.width === shareCardSize.width;
 
-export async function renderShareCard({ kicker, title, description, image, works }: ShareCard): Promise<ImageResponse> {
-  const imageSrc = image && (await dataUrl(image.file));
-  const worksSrc = works && (await dataUrl(WORKS.file));
-
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: COLOR.canvas, fontFamily: "Mona Sans" }}>
-        {worksSrc && (
-          // eslint-disable-next-line @next/next/no-img-element -- Satori, not a browser
-          <img
-            src={worksSrc}
-            alt=""
-            width={shareCardSize.width}
-            height={WORKS.height}
-            style={{ position: "absolute", left: 0, bottom: 0 }}
-          />
-        )}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: works ? "flex-start" : "space-between",
-            flex: 1,
-            padding: "48px 56px 60px",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, fontWeight: 600 }}>
-            <span style={{ color: COLOR.ink }}>Jeffrey Emanuel</span>
-            <span style={{ color: COLOR.brand }}>{kicker}</span>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: works ? 28 : 0 }}>
-            <div
-              style={{
-                fontWeight: 800,
-                fontSize: works ? 70 : titleSize(title.length, Boolean(image)),
-                lineHeight: 1,
-                letterSpacing: "-0.04em",
-                color: COLOR.ink,
-                textWrap: "balance",
-              }}
-            >
-              {title.replaceAll("'", "’")}
-            </div>
-            {description && (
-              <div style={{ marginTop: 28, fontSize: 31, lineHeight: 1.35, color: COLOR.body, textWrap: "pretty" }}>
-                {description.replaceAll("'", "’")}
-              </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Satori, not a browser */}
+        <img
+          src={pictureSrc}
+          alt=""
+          width={picture.width}
+          height={picture.height}
+          style={{ position: "absolute", right: 0, bottom: 0 }}
+        />
+        {/* X prints the page's title over the bottom left corner, so the words stay out of it. */}
+        <div style={{ display: "flex", flexDirection: "column", width: picture.textWidth, margin: "44px 0 0 56px" }}>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>
+            {picture !== PORTRAIT && (
+              // eslint-disable-next-line @next/next/no-img-element -- Satori, not a browser
+              <img src={faceSrc} alt="" width={72} height={72} style={{ borderRadius: 36, marginRight: 18 }} />
             )}
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ color: COLOR.ink }}>Jeffrey Emanuel</span>
+              <span style={{ color: COLOR.brand }}>{kicker}</span>
+            </div>
           </div>
-        </div>
-        {!works && (
           <div
             style={{
-              position: "absolute",
-              left: 0,
-              bottom: 0,
-              width: shareCardSize.width - (image?.width ?? 0),
-              height: 14,
-              background: COLOR.brand,
+              marginTop: atFoot ? 28 : 52,
+              fontWeight: 800,
+              fontSize: titleSize(title.length, picture),
+              lineHeight: 1,
+              letterSpacing: "-0.04em",
+              color: COLOR.ink,
+              textWrap: "balance",
             }}
-          />
-        )}
-        {image && imageSrc && (
-          // eslint-disable-next-line @next/next/no-img-element -- Satori, not a browser
-          <img src={imageSrc} alt="" width={image.width} height={shareCardSize.height} style={{ objectFit: "cover" }} />
-        )}
+          >
+            {title.replaceAll("'", "’")}
+          </div>
+          {description && (
+            <div style={{ marginTop: 26, fontSize: 30, lineHeight: 1.35, color: COLOR.body, textWrap: "pretty" }}>
+              {description.replaceAll("'", "’")}
+            </div>
+          )}
+        </div>
       </div>
     ),
-    { ...shareCardSize, fonts: await loadFonts() }
+    { ...shareCardSize, fonts }
   );
+
+  // next/og writes only PNG, which with a picture comes to 300-700KB. Some chat apps won't show that.
+  const jpeg = await sharp(await png.arrayBuffer())
+    .jpeg({ quality: 86, chromaSubsampling: "4:4:4", mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), { headers: { "content-type": "image/jpeg" } });
 }
 
 /** Essays served by app/writing/[slug]. Titles match each post's frontmatter. */
 const MARKDOWN_ARTICLES: Record<string, ShareCard> = {
   bio_inspired_architecture: {
     title: "Building a Brain, Not a Calculator",
-    description: "A bio-inspired architecture for AI systems with metabolic, adaptive behavior instead of static weights.",
+    description: "What if a Transformer had a metabolism?",
     kicker: "Frontier Research",
+    picture: art("brain"),
   },
   dr_gpt_empowering_your_healthcare_with_ai: {
     title: "Dr. GPT: Empowering Your Healthcare Decisions",
-    description: "A workflow for using AI as a patient advocate across fragmented records, diagnoses, and treatments.",
+    description: "How to use AI as a tireless patient advocate.",
     kicker: "Healthcare & AI",
+    picture: art("stethoscope"),
   },
   hermann_grassmann_nature_of_abstractions: {
     title: "The Lessons of Hermann Grassmann",
-    description: "How a radical abstraction reshaped modern mathematics despite decades of rejection.",
+    description: "He invented linear algebra decades before anyone understood it.",
     kicker: "History of Math",
+    picture: art("wedge"),
   },
   intro_post_discussing_blogging_system: {
     title: "Introducing a Next.js GitHub Blogging System",
-    description: "A pragmatic architecture for markdown-driven publishing with static generation and fast iteration.",
+    description: "Fast, simple publishing built with Next.js and Tailwind.",
     kicker: "Web Development",
+    picture: art("printing-press"),
   },
   llm_introspective_compression: {
     title: "LLM Introspective Compression",
-    description: "Treating context as a save state to unlock better backtracking, memory, and iterative reasoning.",
+    description: "Treating context as a save state that a model can rewind to.",
     kicker: "AI Research",
+    picture: art("screw-press"),
   },
   llm_multi_round_coding_tournament: {
     title: "Multi-Round LLM Coding Tournament",
-    description: "A framework where multiple models iteratively review and improve code to escape local optima.",
+    description: "Several models refine each other's code, round after round.",
     kicker: "AI Research",
+    picture: art("gem"),
   },
   making_complex_code_changes_with_cc: {
     title: "Making Complex Code Changes with Claude Code",
-    description: "Separate planning from implementation to increase reliability on non-trivial code transformations.",
+    description: "Have the agent write a detailed plan before any code.",
     kicker: "Dev Workflow",
+    picture: art("dividers"),
   },
   making_of_the_mindmap_generator: {
     title: "Engineering the Mindmap Generator",
-    description: "Why non-linear exploration beats simple pipelines for extracting structure from complex documents.",
+    description: "Why exploring a document beats running it through a pipeline.",
     kicker: "Software Architecture",
+    picture: art("branches"),
   },
   model_guided_math: {
     title: "11 Ways to Break the Transformer",
-    description: "A model-guided exploration across geometry, algebra, and alternative representational systems.",
+    description: "What happens when you let GPT-5 design its own replacement?",
     kicker: "Frontier Research",
+    picture: art("power-transformer"),
   },
   nextjs_github_blogging_system: {
     title: "Next.js GitHub Markdown Blog System",
-    description: "Using GitHub as a headless CMS with static generation for speed, scale, and versioned publishing.",
+    description: "GitHub as a headless CMS, with every page static.",
     kicker: "Web Dev",
+    picture: art("printing-press"),
   },
   ppp_loan_fraud_analysis: {
     title: "PPP Loan Fraud: A Data Science Detective Story",
-    description: "How simple heuristics and network analysis could have caught large-scale financial abuse.",
+    description: "Simple checks could have caught billions in theft.",
     kicker: "Data Science",
+    picture: art("magnifier"),
   },
   protecting_against_prompt_injection: {
     title: "Protecting Against AI Prompt Injection",
-    description: "How jailbreaks evolved, and why external guardrails hold up better than internal ones.",
+    description: "How jailbreaks evolved, and why internal guardrails fail.",
     kicker: "Security",
+    picture: art("syringe"),
   },
   some_thoughts_on_ai_alignment: {
     title: "Some Thoughts on AI Alignment",
-    description: "Why external monitoring and enforcement may scale better than internal constraints.",
+    description: "The case for models that police other models.",
     kicker: "AI Safety",
+    picture: art("plumb-line"),
   },
   tax_gpt_using_ai_for_tax_prep: {
     title: "TaxGPT: Using AI for Tax Prep",
-    description: "Chunking dense financial records into model-friendly units to find deductions and reduce errors.",
-    kicker: "Utility",
+    description: "Find deductions and spot errors, one chunk at a time.",
+    kicker: "Taxes & AI",
+    picture: art("adding-machine"),
   },
   the_most_impressive_prediction_of_all_time: {
     title: "The Most Impressive Prediction of All Time",
-    description: "A historical case study in forecasting, evidence, and disciplined Bayesian updating.",
+    description: "The 1914 memo that foresaw the war and the Russian Revolution.",
     kicker: "History & Science",
+    picture: art("dominoes"),
   },
   the_short_case_for_nvda: {
     title: "The Short Case for Nvidia Stock",
-    description: "The essay on valuation and AI economics, published two days before Nvidia's record $600B drop.",
+    description: "Published two days before Nvidia's record $600B drop.",
     kicker: "Markets & AI",
+    picture: art("chip-tower"),
   },
   what_i_learned_making_the_python_backend_for_yto: {
     title: "Building the Python Backend for YTO",
-    description: "Lessons from shipping an async FastAPI backend with heavy workloads and concurrency constraints.",
+    description: "Lessons from a heavy-duty async FastAPI backend.",
     kicker: "Engineering",
+    picture: art("python"),
   },
 };
 
@@ -219,45 +235,51 @@ const MARKDOWN_ARTICLES: Record<string, ShareCard> = {
 const INTERACTIVE_ARTICLES = {
   bakery_algorithm: {
     title: "Lamport's Bakery Algorithm",
-    description: "A visual deep dive into fair mutual exclusion without atomic hardware primitives.",
+    description: "Fair turns for every process, with no atomic hardware.",
     kicker: "Algorithms",
+    picture: art("bakery-queue"),
   },
   "barra-factor-model": {
     title: "Factor Risk Models and the Hedge Fund Business",
-    description: "An insider's look at how factor models shape incentives, crowding, and risk in multi-manager platforms.",
+    description: "An insider's look at how pod shops manage risk.",
     kicker: "Investing",
+    picture: art("balance"),
   },
   cmaes_explainer: {
     title: "The Incredible Magic of CMA-ES",
-    description: "An interactive guide to covariance adaptation in black-box optimization where gradients fail.",
+    description: "Finding the best answer when there is no gradient to follow.",
     kicker: "Algorithms",
+    picture: art("basin"),
   },
   hoeffdings_d_explainer: {
     title: "My Favorite Statistical Measure: Hoeffding's D",
-    description: "A non-parametric measure that catches non-linear dependence where Pearson and Spearman fail.",
+    description: "It catches what Pearson and Spearman miss.",
     kicker: "Statistics",
+    picture: art("caliper"),
   },
   overprompting: {
     title: "The Overprompting Trap",
-    description: "Why giving AI models too many constraints makes the output worse, and a two-phase workflow that helps.",
+    description: "Why too many instructions make the output worse.",
     kicker: "AI & Prompting",
+    picture: art("paper-tower"),
   },
   raptorq: {
     title: "RaptorQ: The Black Magic of Liquid Data",
-    description: "How fountain codes turn one file into a stream of interchangeable packets.",
+    description: "One file becomes a stream of interchangeable packets.",
     kicker: "Algorithms",
+    picture: art("fountain"),
   },
   "slack-mattermost-migration": {
     title: "Using AI Agents to Migrate Off Slack",
-    description: "Two paired skills, one focused weekend, and an 86–99% cut in ongoing cost.",
+    description: "Two skills, one weekend, and 86–99% off the ongoing cost.",
     kicker: "AI Agents",
-    image: { file: "app/writing/slack-mattermost-migration/og-illustration.png", width: 520 },
+    picture: art("speech-bubble"),
   },
   "wills-and-estate-planning": {
     title: "An AI Skill for Wills & Estate Planning",
-    description: "A Claude Code and Codex skill for estate-planning intake.",
+    description: "Estate-planning intake with Claude Code or Codex.",
     kicker: "AI Agents",
-    image: { file: "app/writing/wills-and-estate-planning/og-illustration.png", width: 520 },
+    picture: art("stamp-seal"),
   },
 } satisfies Record<string, ShareCard>;
 

@@ -13,36 +13,16 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/writing/overprompting",
   },
-  // See /writing/wills-and-estate-planning/page.tsx for rationale — static
-  // JPEGs under /public/og bypass the slow dynamic route for crawlers.
-  // Regenerate with `bun run prerender:og`.
   openGraph: {
     title: OG_TITLE,
     description: OG_DESCRIPTION,
     type: "article",
     url: "/writing/overprompting",
-    images: [
-      {
-        url: "/og/overprompting-opengraph.jpg",
-        width: 1200,
-        height: 630,
-        alt: OG_TITLE,
-        type: "image/jpeg",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: OG_TITLE,
     description: OG_DESCRIPTION,
-    images: [
-      {
-        url: "/og/overprompting-twitter.jpg",
-        width: 1200,
-        height: 630,
-        alt: OG_TITLE,
-      },
-    ],
   },
 };
 

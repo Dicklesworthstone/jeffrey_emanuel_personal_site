@@ -120,7 +120,17 @@ Content is visible in the server HTML and does not wait for scroll-triggered ani
 Every essay needs two things besides its text, and `tests/unit/content-validation.test.ts` fails without them:
 
 - An entry in `articleOffers` (`lib/content.ts`): which product, or consulting, `components/article-offer.tsx` offers at the end.
-- A share card in `lib/article-social-image.tsx`. Cards are rendered at build time, because X gives up on slow ones; do not add `runtime = "edge"`.
+- A share card in `lib/article-social-image.tsx`, with a picture of its own (see Share cards).
+
+## Share cards
+
+`renderShareCard` in `lib/article-social-image.tsx` draws the Open Graph and X card for every page: name and face, a headline, one line of about ten words, and a picture.
+
+- Cards are rendered at build time, because X gives up on slow ones; do not add `runtime = "edge"`. They come out as JPEGs under 100KB, because some chat apps won't show a big PNG.
+- The picture says what the page is about without the words, so an essay or tool gets its own. They are square JPEGs in `assets/share`, from the same set as `public/art`: use the recipe under Pictures, but square, with the subject filling most of the frame. Lift the background to `#0a0a0d`, trim, fit the subject in 566px and centre it on 630x630.
+- X prints the page title over the bottom left corner. Keep words out of the lowest 80px.
+- Look at a card at 500px wide before shipping it; that is how most people will see it.
+- A card's address changes only when its own `opengraph-image.tsx` or `twitter-image.tsx` changes, and apps keep old pictures by address. After redrawing a card, touch those files too.
 
 ## Code Splitting
 

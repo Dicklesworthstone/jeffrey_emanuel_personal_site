@@ -1,13 +1,13 @@
-import { renderShareCard, shareCardSize } from "@/lib/article-social-image";
+import { ENGINES, renderShareCard, shareCardSize } from "@/lib/article-social-image";
 
-export const alt = "Projects by Jeffrey Emanuel: open-source AI and development tools";
+export const alt = "Projects by Jeffrey Emanuel: products, industry engines and open-source tools";
 export const size = shareCardSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return renderShareCard({
     kicker: "Projects",
-    title: "Open-source tools for running AI coding agents",
-    works: true,
+    title: "Products, industry engines and open-source tools",
+    picture: ENGINES,
   });
 }

@@ -8,7 +8,7 @@ import {
 
 export const alt = "Writing article by Jeffrey Emanuel";
 export const size = shareCardSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export const generateStaticParams = () => markdownArticleCardSlugs.map((slug) => ({ slug }));
 

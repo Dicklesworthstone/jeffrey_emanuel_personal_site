@@ -2,7 +2,7 @@ import { renderInteractiveArticleCard, shareCardSize } from "@/lib/article-socia
 
 export const alt = "RaptorQ: The Black Magic of Liquid Data | Jeffrey Emanuel";
 export const size = shareCardSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return renderInteractiveArticleCard("raptorq");

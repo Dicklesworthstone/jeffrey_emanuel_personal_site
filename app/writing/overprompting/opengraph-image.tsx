@@ -2,7 +2,7 @@ import { renderInteractiveArticleCard, shareCardSize } from "@/lib/article-socia
 
 export const alt = "The Overprompting Trap | Jeffrey Emanuel";
 export const size = shareCardSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return renderInteractiveArticleCard("overprompting");

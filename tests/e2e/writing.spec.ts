@@ -66,14 +66,16 @@ test.describe("End-of-article offer", () => {
 
 test.describe("Share cards", () => {
   // Rendered on demand they took 3 to 8 seconds, and X gives up at about 4.
-  for (const path of ["/", "/consulting", "/writing/the_short_case_for_nvda", "/projects/cass"]) {
-    test(`${path} has cards that were rendered at build time`, async ({ page, request }) => {
+  for (const path of ["/", "/consulting", "/writing/the_short_case_for_nvda", "/writing/overprompting", "/projects/cass"]) {
+    test(`${path} has small cards that were rendered at build time`, async ({ page, request }) => {
       await page.goto(path);
       for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
         const url = new URL((await page.locator(selector).getAttribute("content"))!);
         const card = await request.get(url.pathname + url.search);
-        expect(card.headers()["content-type"]).toBe("image/png");
+        expect(card.headers()["content-type"]).toBe("image/jpeg");
         expect(card.headers()["x-nextjs-cache"]).toBe("HIT");
+        // Some chat apps show no preview for a picture above about 300KB.
+        expect((await card.body()).length).toBeLessThan(300_000);
       }
     });
   }

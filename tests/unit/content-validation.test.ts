@@ -33,9 +33,11 @@ import {
   siteGroups,
   liveSites,
   articleOffers,
+  getProjectSlugs,
 } from "@/lib/content";
 import { getNotableStargazers, STARGAZERS_SHOWN } from "@/components/notable-stargazers";
 import { articleCardSlugs } from "@/lib/article-social-image";
+import { projectCard } from "@/lib/project-social-image";
 import { GET as getSearchIndex } from "@/app/api/search/route";
 import { testLog } from "@/tests/utils/tldr-test-helpers";
 
@@ -913,5 +915,9 @@ describe("Search API Route Validation", () => {
     expect(Object.keys(articleOffers).toSorted()).toEqual(slugs);
     expect(articleCardSlugs.toSorted()).toEqual(slugs);
     for (const offer of Object.values(articleOffers)) expect(offerIds).toContain(offer);
+  });
+
+  test("every project page has a share card", () => {
+    for (const slug of getProjectSlugs()) expect(projectCard(slug), slug).toBeDefined();
   });
 });
