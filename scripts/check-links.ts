@@ -5,7 +5,8 @@
  * Checks every product, liveSites and liveDemos URL and every endorsement source URL
  * from lib/content.ts with a HEAD request (falling back to GET when a host
  * answers 405), prints a table, and exits 1 if any link returns 4xx/5xx or
- * fails at the network level. Runs weekly via .github/workflows/link-check.yml.
+ * fails at the network level. Bloomberg and Bankless answer 403 to scripts;
+ * open those two in a browser.
  *
  * Environment variables:
  * - LINK_CHECK_TIMEOUT_MS: Per-request timeout (default 10000)

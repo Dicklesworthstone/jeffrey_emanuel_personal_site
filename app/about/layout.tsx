@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About | Jeffrey Emanuel",
-  description: "From hedge funds to AI agent infrastructure. Background and career timeline.",
+  description:
+    "Ten years as a hedge fund analyst, an essay that contributed to Nvidia's $600B one-day drop, and 220+ open-source projects built with AI agents. The full career timeline.",
   alternates: {
     canonical: "/about",
   },

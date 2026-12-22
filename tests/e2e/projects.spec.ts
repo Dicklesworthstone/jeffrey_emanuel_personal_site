@@ -41,7 +41,7 @@ test.describe("Projects Page - Core Functionality", () => {
 
     // Check main heading
     await expect(
-      page.getByRole("heading", { name: /catalog of experiments/i, level: 1 })
+      page.getByRole("heading", { name: /industry engines and open-source tools/i, level: 1 })
     ).toBeVisible();
     console.log("[E2E] Main heading visible");
 
@@ -315,7 +315,7 @@ test.describe("Projects Page - Responsive Design", () => {
 
     // Page should still load
     await expect(
-      page.getByRole("heading", { name: /catalog/i, level: 1 })
+      page.getByRole("heading", { name: /open-source tools/i, level: 1 })
     ).toBeVisible();
 
     // Filters should be visible
@@ -331,7 +331,7 @@ test.describe("Projects Page - Responsive Design", () => {
     await page.goto("/projects");
 
     await expect(
-      page.getByRole("heading", { name: /catalog/i, level: 1 })
+      page.getByRole("heading", { name: /open-source tools/i, level: 1 })
     ).toBeVisible();
 
     console.log("[E2E] Tablet viewport test passed");
@@ -363,6 +363,12 @@ test.describe("Projects Page - Detail Pages", () => {
     ).toBeVisible();
 
     await expect(page.getByText(/SIMD-accelerated pattern matching/i)).toBeVisible();
+
+    await expect(page.getByRole("heading", { name: /^starred by$/i, level: 2 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /John Resig.*Created jQuery/i })).toHaveAttribute(
+      "href",
+      "https://github.com/jeresig"
+    );
     console.log("[E2E] Destructive command guard detail page verified");
   });
 });

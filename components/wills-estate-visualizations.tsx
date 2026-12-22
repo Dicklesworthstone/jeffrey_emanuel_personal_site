@@ -3027,15 +3027,6 @@ export function PricingComparisonViz() {
                 >
                   +
                 </button>
-                <motion.div
-                  key={`net-worth-bucket-${getNetWorthBucket(netWorth)}`}
-                  initial={prefersReducedMotion ? false : { opacity: 0.7, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={transition}
-                  className="rounded-full border border-amber-300/20 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-100"
-                >
-                  {getNetWorthBucket(netWorth)}
-                </motion.div>
               </div>
             </div>
 

@@ -170,7 +170,7 @@ function MathTooltipContent({ term, styles, Icon }: { term: JargonTerm; styles: 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 border-b border-white/5 pb-2">
-        <div className={cn("flex h-6 w-6 items-center justify-center rounded-lg", styles.headerIconBg, styles.headerIconText)}>
+        <div className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-lg", styles.headerIconBg, styles.headerIconText)}>
           <Icon className="h-3.5 w-3.5" />
         </div>
         <span className="font-bold text-white tracking-tight">{term.term}</span>
@@ -197,12 +197,12 @@ function MathSheetContent({ term, styles, Icon }: { term: JargonTerm; styles: To
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <div className={cn("flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br shadow-xl border", styles.sheetGradient, styles.sheetBorder)}>
+        <div className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-xl border", styles.sheetGradient, styles.sheetBorder)}>
           <Icon className={cn("h-7 w-7", styles.headerIconText)} />
         </div>
         <div>
           <h3 className="text-2xl font-black text-white tracking-tight">{term.term}</h3>
-          <p className={cn("text-sm font-medium uppercase tracking-widest", styles.headerIconText)}>{term.short}</p>
+          <p className={cn("mt-1 text-sm font-medium leading-snug", styles.headerIconText)}>{term.short}</p>
         </div>
       </div>
       

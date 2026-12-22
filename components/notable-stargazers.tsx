@@ -1,68 +1,54 @@
 import Image from "next/image";
-import stargazerJson from "@/lib/data/stargazer-intelligence.json";
-import { formatReach, type StargazerIntelligence } from "@/lib/stargazer-types";
+import { stargazersKnownFor } from "@/lib/content";
+import stargazerData from "@/lib/data/stargazer-intelligence.json";
+import type { StargazerIntelligence } from "@/lib/stargazer-types";
 import { cn } from "@/lib/utils";
 
-const intelligence = stargazerJson as unknown as StargazerIntelligence;
-
-const AVATAR = {
-  compact: { px: 32, className: "h-8 w-8", overlap: "-space-x-2" },
-  project: { px: 40, className: "h-10 w-10", overlap: "-space-x-3" },
-};
-
-interface NotableStargazersProps {
-  /** "compact" sits inline beside a link; "project" is the larger strip on a project page. */
-  variant?: keyof typeof AVATAR;
-  /** Repo key in stargazer-intelligence.json. Omit for the strip across all repos. */
-  repoSlug?: string;
-  maxItems?: number;
-  className?: string;
-}
+const { people, repoTotals, totalUniqueStargazers }: StargazerIntelligence = stargazerData;
 
 /**
- * Overlapping avatars of well-known people who starred the repos. A server
- * component, so it renders nothing at all (no script, no placeholder) while
- * the data file has no entries.
+ * The well-known people who starred one repository, or any of them, with the
+ * number of stargazers they are among.
  */
+export function getNotableStargazers(repo?: string) {
+  return {
+    total: repo ? (repoTotals[repo as keyof typeof repoTotals] ?? 0) : totalUniqueStargazers,
+    people: Object.entries(stargazersKnownFor).flatMap(([login, knownFor]) => {
+      const person = people.find((p) => p.login === login && (!repo || p.reposStarred.includes(repo)));
+      return person ? [{ login, knownFor, name: person.name, avatarUrl: person.avatarUrl }] : [];
+    }),
+  };
+}
+
+/** Names, faces and what each person is known for, linking to their GitHub profiles. */
 export default function NotableStargazers({
-  variant = "compact",
-  repoSlug,
-  maxItems = 5,
+  people: shown,
   className,
-}: NotableStargazersProps) {
-  const repo = repoSlug ? intelligence.byRepo[repoSlug] : undefined;
-  const stargazers = (repoSlug ? (repo?.topStargazers ?? []) : intelligence.topStargazers).slice(0, maxItems);
-  if (stargazers.length === 0) return null;
-
-  const total = repoSlug ? (repo?.totalCount ?? 0) : intelligence.totalUniqueStargazers;
-  const remaining = Math.max(0, total - stargazers.length);
-  const avatar = AVATAR[variant];
-
+}: {
+  people: ReturnType<typeof getNotableStargazers>["people"];
+  className?: string;
+}) {
   return (
-    <div className={cn("flex items-center gap-3", className)}>
-      <ul className={cn("flex", avatar.overlap)}>
-        {stargazers.map((person) => (
-          <li key={person.login} className="relative hover:z-10 focus-within:z-10">
-            <a
-              href={`https://github.com/${person.login}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={[person.name, person.company].filter(Boolean).join(", ")}
-              aria-label={`${person.name} from ${person.company || "GitHub"} - view profile (opens in a new tab)`}
-              className="block rounded-full ring-2 ring-slate-950 hover:ring-brand"
-            >
-              <Image
-                src={person.avatarUrl}
-                alt=""
-                width={avatar.px}
-                height={avatar.px}
-                className={cn("rounded-full", avatar.className)}
-              />
-            </a>
-          </li>
-        ))}
-      </ul>
-      {remaining > 0 && <span className="text-sm text-slate-400">+{formatReach(remaining)} more</span>}
-    </div>
+    <ul className={cn("grid gap-x-8 gap-y-5 sm:grid-cols-2", className)}>
+      {shown.map((person) => (
+        <li key={person.login}>
+          <a
+            href={`https://github.com/${person.login}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-3.5"
+          >
+            <Image src={person.avatarUrl} alt="" width={48} height={48} className="size-12 rounded-full bg-slate-800" />
+            <span>
+              <span className="block font-semibold leading-snug text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover:underline">
+                {person.name}
+              </span>
+              <span className="block text-[0.9375rem] leading-snug text-slate-400">{person.knownFor}</span>
+              <span className="sr-only"> (opens GitHub in a new tab)</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

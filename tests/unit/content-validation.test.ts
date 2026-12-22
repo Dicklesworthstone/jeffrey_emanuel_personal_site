@@ -34,6 +34,7 @@ import {
   liveSites,
   articleOffers,
 } from "@/lib/content";
+import { getNotableStargazers } from "@/components/notable-stargazers";
 import { articleCardSlugs } from "@/lib/article-social-image";
 import { GET as getSearchIndex } from "@/app/api/search/route";
 import { testLog } from "@/tests/utils/tldr-test-helpers";
@@ -460,6 +461,15 @@ describe("Hero Content Validation", () => {
     });
 
     testLog.testEnd("Open-source tools TLDR mapping", openSourceContent.tools.length);
+  });
+
+  test("the homepage has eight well-known stargazers to show", () => {
+    // An empty data file hides the strip without any error, as it did from July to December 2026.
+    const { people, total } = getNotableStargazers();
+    expect(people.length).toBeGreaterThanOrEqual(8);
+    expect(total).toBeGreaterThan(20_000);
+    expect(getNotableStargazers("destructive_command_guard").people.map((p) => p.login)).toContain("jeresig");
+    expect(getNotableStargazers("no_such_repository")).toEqual({ people: [], total: 0 });
   });
 
   test("the contribution year's days, dates and total agree", () => {

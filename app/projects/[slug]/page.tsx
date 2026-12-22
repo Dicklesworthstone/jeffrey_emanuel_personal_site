@@ -3,41 +3,11 @@ import { Metadata } from "next";
 import Link from "next/link";
 import CopyButton from "@/components/copy-button";
 import { JsonLd } from "@/components/json-ld";
-import NotableStargazers from "@/components/notable-stargazers";
+import NotableStargazers, { getNotableStargazers } from "@/components/notable-stargazers";
 import ProjectCard, { starsFromBadge } from "@/components/project-card";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
 import { getProjectBySlug, getProjectSlugs, type Project } from "@/lib/content";
-import stargazerIntelligenceJson from "@/lib/data/stargazer-intelligence.json";
-import type { StargazerIntelligence } from "@/lib/stargazer-types";
-import { formatDate } from "@/lib/utils";
-
-const stargazerIntelligence = stargazerIntelligenceJson as unknown as Partial<StargazerIntelligence>;
-
-/** Per-repo stargazer data, or null when the CI data has nothing to show for it. */
-function getRepoStargazerInfo(repoKey: string | undefined) {
-  if (!repoKey) return null;
-  const repo = stargazerIntelligence.byRepo?.[repoKey];
-  if (!repo || !Array.isArray(repo.topStargazers) || repo.topStargazers.length === 0) return null;
-  const lastUpdated =
-    typeof stargazerIntelligence.lastUpdated === "string" ? stargazerIntelligence.lastUpdated : "";
-  return { lastUpdated };
-}
-
-// Map project slugs to GitHub repo names used in stargazer-intelligence.json
-const SLUG_TO_REPO: Record<string, string> = {
-  "mcp-agent-mail": "mcp_agent_mail",
-  "beads-viewer": "beads_viewer",
-  "named-tmux-manager": "ntm",
-  "simultaneous-launch-button": "simultaneous_launch_button",
-  "cass-memory-system": "cass_memory_system",
-  "cass": "coding_agent_session_search",
-  "ultimate-bug-scanner": "ultimate_bug_scanner",
-  "meta-skill": "meta_skill",
-  "frankentui": "frankentui",
-  "beads-rust": "beads_rust",
-  "agentic-coding-flywheel-setup": "agentic_coding_flywheel_setup",
-  "destructive-command-guard": "destructive_command_guard",
-};
+import { formatStarCountFull } from "@/lib/format-stars";
 
 const KIND_LABEL: Record<Project["kind"], string> = {
   product: "Product",
@@ -105,8 +75,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
 
   const stars = starsFromBadge(project.badge);
   const details = project.details;
-  const stargazerRepoKey = SLUG_TO_REPO[slug];
-  const stargazerInfo = getRepoStargazerInfo(stargazerRepoKey);
+  const stargazers = getNotableStargazers(project.href.split("/").pop());
 
   const relatedProjects = details?.relatedProjects
     ?.map((relSlug) => getProjectBySlug(relSlug))
@@ -163,16 +132,13 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           <div className="space-y-12">
             <p className="text-pretty-pro max-w-2xl text-lg leading-relaxed text-slate-300">{project.description}</p>
 
-            {/* Only rendered when the CI data actually has entries for this repo */}
-            {stargazerInfo && (
+            {stargazers.people.length > 0 && (
               <div>
-                <SectionSubhead>Notable stargazers</SectionSubhead>
-                {stargazerInfo.lastUpdated && (
-                  <p className="mb-4 mt-1 text-sm text-slate-500">
-                    As of <time dateTime={stargazerInfo.lastUpdated}>{formatDate(stargazerInfo.lastUpdated)}</time>
-                  </p>
-                )}
-                <NotableStargazers variant="project" repoSlug={stargazerRepoKey} />
+                <SectionSubhead>Starred by</SectionSubhead>
+                <p className="mb-6 mt-3 leading-relaxed text-slate-400">
+                  {formatStarCountFull(stargazers.total)} people on GitHub, including:
+                </p>
+                <NotableStargazers people={stargazers.people} />
               </div>
             )}
 

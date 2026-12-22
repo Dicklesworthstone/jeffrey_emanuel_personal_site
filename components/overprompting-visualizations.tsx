@@ -682,7 +682,7 @@ export function QualityCurveViz() {
           </div>
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 text-right">
             <div className="text-slate-500">MODE</div>
-            <div className={cn("text-sm font-bold tracking-widest break-words", label.color)}>{label.text}</div>
+            <div className={cn("text-[0.8125rem] font-bold leading-7 tracking-normal", label.color)}>{label.text}</div>
           </div>
           <div className={cn("col-span-2 p-3 rounded-xl bg-white/[0.03] border border-white/5 text-center font-sans", label.color)}>
             {label.desc}

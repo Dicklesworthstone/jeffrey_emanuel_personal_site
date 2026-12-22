@@ -3,8 +3,9 @@ import { JsonLd } from "@/components/json-ld";
 import { catalog, type Project } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Projects | Jeffrey Emanuel",
-  description: "A catalog of experiments, open source tools, and products. The Agentic Coding Tooling Flywheel, Lumera Network, and more.",
+  title: "Projects: Industry Engines & AI Agent Tools | Jeffrey Emanuel",
+  description:
+    "Open-source engines for mining, accounting, forestry and other industries, the Agentic Coding Flywheel for running AI coding agents, and fast developer tools in Rust.",
   alternates: {
     canonical: "/projects",
   },

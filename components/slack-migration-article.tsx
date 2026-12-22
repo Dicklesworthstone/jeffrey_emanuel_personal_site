@@ -728,7 +728,7 @@ export function SlackMigrationArticle() {
               />
               <Image
                 src={illustration}
-                alt="Illustration depicting a migration from a Slack-style chat workspace to a self-hosted Mattermost server, driven by an AI agent pair"
+                alt="Two small robots guide a giant stone speech bubble, hung from a crane, down onto a plinth cut to fit it"
                 className="relative z-10 rounded-2xl md:rounded-3xl border border-white/10 shadow-2xl"
                 placeholder="blur"
               />

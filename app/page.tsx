@@ -6,6 +6,7 @@ import ContributionChart from "@/components/contribution-chart";
 import { SiteGroups, SiteTiles } from "@/components/featured-sites";
 import Hero from "@/components/hero";
 import { JsonLd } from "@/components/json-ld";
+import NotableStargazers, { getNotableStargazers } from "@/components/notable-stargazers";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
 import {
   alsoBuilding,
@@ -81,6 +82,9 @@ const LEAD_ESSAYS = ["/writing/the_short_case_for_nvda", "/writing/barra-factor-
 
 /** How many of the busiest repositories the sentence beside the tools names. */
 const BUSIEST_SHOWN = 5;
+
+const STARGAZERS_SHOWN = 8;
+const stargazers = getNotableStargazers();
 
 function ProductPanel({ product }: { product: Product }) {
   const { look } = product;
@@ -369,6 +373,10 @@ export default async function HomePage() {
             <p className="text-[0.9375rem] text-slate-500">GitHub stars, {formatDate(tldrToolStarsFetchedAt)}</p>
           )}
         </div>
+        <SectionSubhead as="h3" className="mb-8 mt-16 md:mt-20">
+          {formatStarCountFull(stargazers.total)} people have starred my projects, including
+        </SectionSubhead>
+        <NotableStargazers people={stargazers.people.slice(0, STARGAZERS_SHOWN)} className="lg:grid-cols-4" />
       </SectionShell>
 
       <SectionShell

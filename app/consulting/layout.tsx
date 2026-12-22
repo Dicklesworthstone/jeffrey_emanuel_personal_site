@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Consulting | Jeffrey Emanuel",
-  description: "Advising hedge funds and allocators on AI automation strategy, risk analysis, and workflow design.",
+  title: "AI Consulting for Hedge Funds & Investors | Jeffrey Emanuel",
+  description:
+    "A decade on the buy side at Balyasny, Millennium and other funds, now building with AI agents every day. Agent workflows, AI risk analysis, staff training and IC briefings.",
   alternates: {
     canonical: "/consulting",
   },

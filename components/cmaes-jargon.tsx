@@ -89,7 +89,7 @@ function SheetContent({ term }: { term: JargonTerm }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 shadow-lg">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 shadow-lg">
           <Lightbulb className="h-6 w-6 text-amber-400" />
         </div>
         <div>

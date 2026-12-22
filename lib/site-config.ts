@@ -10,7 +10,7 @@ export const siteConfig = {
   name: "Jeffrey Emanuel",
   title: "Jeffrey Emanuel: Agentic Coding Tooling, AI Infrastructure & Markets",
   description:
-    "Founder & CEO of Lumera Network. Creator of the Agentic Coding Tooling Flywheel, a self-reinforcing ecosystem of 14 tools (MCP Agent Mail, Beads Viewer, CASS, and more) that transform how AI coding agents collaborate. Builder of the FrankenSuite: clean-room Rust reimplementations of foundational software (SQLite, Redis, NumPy, SciPy, PyTorch, and more). 220+ open-source projects with 35,000+ GitHub stars.",
+    "Tools for AI coding agents, and what they build: products for investors, musicians and developers, 220+ open-source projects, and AI consulting for hedge funds.",
   email: "jeffreyemanuel@gmail.com",
   location: "",
   social: {

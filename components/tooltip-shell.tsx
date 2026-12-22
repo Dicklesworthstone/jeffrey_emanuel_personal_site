@@ -364,7 +364,8 @@ export function TooltipShell({
             onClose={handleClose}
             title={title}
           >
-            <div className={cn("pb-4", portalClassName)}>
+            {/* The scope class brings the article's page background, a shade off the sheet's. */}
+            <div className={cn("pb-4 !bg-transparent", portalClassName)}>
               {sheetContent}
             </div>
           </BottomSheet>,

@@ -154,6 +154,35 @@ export const consultingOfferings = [
 ] as const;
 
 /** Homepage open-source section. Each tool `id` is one of tldrFlywheelTools. */
+/**
+ * Well-known people who starred the repositories, by GitHub login, in the order
+ * shown. Only people listed here appear on the site, and only while
+ * lib/data/stargazer-intelligence.json still finds their star.
+ */
+export const stargazersKnownFor: Record<string, string> = {
+  jeresig: "Created jQuery",
+  wesm: "Created pandas",
+  ggerganov: "Created llama.cpp",
+  simonw: "Created Datasette",
+  samyk: "Security researcher, PoisonTap",
+  jlevy: "The Art of Command Line",
+  mckaywrigley: "Created Chatbot UI",
+  minimaxir: "Big List of Naughty Strings",
+  rstacruz: "Created NProgress",
+  antonbabenko: "Terraform AWS modules",
+  byt3bl33d3r: "Created CrackMapExec",
+  koala73: "Created World Monitor",
+  "transitive-bullshit": "Created Agentic",
+  cathrynlavery: "Founded BestSelf Co.",
+  PatrickJS: "Awesome Cursor Rules",
+  hesreallyhim: "Awesome Claude Code",
+  "code-yeongyu": "Created Oh My OpenAgent",
+  "Yeachan-Heo": "Created Oh My ClaudeCode",
+  prakhar1989: "Awesome Courses",
+  fxsjy: "Created jieba",
+  huacnlee: "Created AutoCorrect",
+};
+
 export const openSourceContent = {
   title: "The tools that make it possible are free",
   body: "I call them the Agentic Coding Flywheel: 14 tools that let coding agents message each other, remember past sessions and stay out of trouble. I run 10 or more agents at a time on them.",
@@ -870,7 +899,7 @@ export const projects: Project[] = [
   {
     name: "MCP Agent Mail",
     kind: "oss",
-    badge: "2,258 stars",
+    badge: "2,257 stars",
     href: "https://github.com/Dicklesworthstone/mcp_agent_mail",
     short: "Gmail for your coding agents. A coordination layer with messaging, file leases, and audit trails.",
     description:
@@ -1476,7 +1505,7 @@ export const projects: Project[] = [
   {
     name: "Pi Agent Rust",
     kind: "oss",
-    badge: "2,124 stars",
+    badge: "2,125 stars",
     href: "https://github.com/Dicklesworthstone/pi_agent_rust",
     short: "High-performance AI coding agent CLI with sub-100ms startup and native SSE streaming.",
     description:
@@ -1811,7 +1840,7 @@ export const projects: Project[] = [
   {
     name: "MCP Agent Mail Rust",
     kind: "oss",
-    badge: "338 stars",
+    badge: "339 stars",
     href: "https://github.com/Dicklesworthstone/mcp_agent_mail_rust",
     short: "High-performance Rust rewrite of MCP Agent Mail with a TUI, a web UI, and FrankenSearch integration.",
     description:
@@ -2634,6 +2663,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "Farzad Podcast",
     kind: "Podcast",
     category: "Nvidia & Markets",
+    date: "2025-03-18",
     blurb:
       "Over two hours on why I'm bullish on AI but skeptical that Nvidia can keep its margins. Also xAI, Tesla's FSD and humanoid robots.",
   },
@@ -2741,6 +2771,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "Steve Yegge (Medium)",
     kind: "Blog",
     category: "AI & Agents",
+    date: "2025-12-07",
     blurb:
       "Features my 'Rule of Five': agents that review their own work four or five times, a little more broadly each time, do their best work.",
   },
@@ -2750,6 +2781,7 @@ export const mediaItems: MediaItem[] = [
     outlet: "Steve Yegge (Medium)",
     kind: "Blog",
     category: "AI & Agents",
+    date: "2025-11-24",
     blurb:
       "Calls me 'a top-tier engineer, mathematician, AI researcher, and hedge-fund financier,' and covers how my MCP Agent Mail works with Beads.",
   },

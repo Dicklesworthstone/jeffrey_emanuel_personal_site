@@ -10,7 +10,7 @@ import {
   Float,
   MeshTransmissionMaterial,
   Environment,
-  ContactShadows,
+  Lightformer,
   PresentationControls,
   Line
 } from "@react-three/drei";
@@ -392,10 +392,13 @@ export function HeroCMAES() {
         shaderWarmup="both"
       >
         <PerspectiveCamera makeDefault position={[0, 0, 35]} fov={45} />
-        <Environment preset="night" />
+        {/* Drawn here rather than loaded: drei's presets fetch a 1.7 MB HDR from a third-party CDN. */}
+        <Environment resolution={128} frames={1}>
+          <Lightformer form="rect" intensity={1.6} color="#fff7ed" position={[0, 6, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 3, 1]} />
+          <Lightformer form="rect" intensity={1.8} color={COLORS.amber} position={[-6, 1, 3]} rotation={[0, Math.PI / 2, 0]} scale={[5, 2, 1]} />
+          <Lightformer form="rect" intensity={1.2} color={COLORS.red} position={[6, -2, 1]} rotation={[0, -Math.PI / 2, 0]} scale={[5, 2, 1]} />
+        </Environment>
         <ambientLight intensity={0.1} />
-        <pointLight position={[10, 10, 10]} intensity={2} color={COLORS.amber} />
-        <spotLight position={[-15, 20, 15]} angle={0.25} penumbra={1} intensity={3} color={COLORS.orange} />
         <Float
           speed={capabilities.prefersReducedMotion ? 0 : 2.5}
           rotationIntensity={capabilities.prefersReducedMotion ? 0 : 0.4}
@@ -646,48 +649,90 @@ function displayHeight(f: number) {
   return Math.log1p(Math.max(0, f)) * 0.45;
 }
 
+const TERRAIN_SIZE = 10;
+const TERRAIN_SEGMENTS = 140;
+/** Display height between two contour lines. */
+const CONTOUR_STEP = 0.4;
+
+/** The valley as a relief map: dark on the floor, paler up the walls, with contour lines. */
 function Landscape({ objective }: { objective: (x: number, y: number) => number }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const size = 10;
-  const segments = 100;
-  const geometry = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(size, size, segments, segments);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      pos.setZ(i, displayHeight(objective(x, y)));
+  const { surface, contours } = useMemo(() => {
+    const surface = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, TERRAIN_SEGMENTS, TERRAIN_SEGMENTS);
+    const pos = surface.attributes.position;
+    const heights = Array.from({ length: pos.count }, (_, i) => displayHeight(objective(pos.getX(i), pos.getY(i))));
+    const highest = Math.max(...heights);
+    const floor = new THREE.Color("#0c1424");
+    const wall = new THREE.Color("#4b5a75");
+    const color = new THREE.Color();
+    const colors = new Float32Array(pos.count * 3);
+    heights.forEach((height, i) => {
+      pos.setZ(i, height);
+      color.lerpColors(floor, wall, height / highest).toArray(colors, i * 3);
+    });
+    surface.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    surface.computeVertexNormals();
+
+    // d3 puts grid point (0, 0) at (0.5, 0.5), and closes each ring along the map's edge.
+    const side = TERRAIN_SEGMENTS + 1;
+    const onEdge = ([gx, gy]: number[]) => gx <= 0.5 || gy <= 0.5 || gx >= side - 0.5 || gy >= side - 0.5;
+    const levels = d3.range(CONTOUR_STEP, highest, CONTOUR_STEP);
+    const points: number[] = [];
+    for (const { value, coordinates } of d3.contours().size([side, side]).thresholds(levels)(heights)) {
+      for (const ring of coordinates.flat()) {
+        for (let i = 1; i < ring.length; i++) {
+          if (onEdge(ring[i - 1]) && onEdge(ring[i])) continue;
+          for (const [gx, gy] of [ring[i - 1], ring[i]]) {
+            const x = ((gx - 0.5) / TERRAIN_SEGMENTS - 0.5) * TERRAIN_SIZE;
+            const y = (0.5 - (gy - 0.5) / TERRAIN_SEGMENTS) * TERRAIN_SIZE;
+            points.push(x, y, value + 0.015);
+          }
+        }
+      }
     }
-    geo.computeVertexNormals();
-    return geo;
+    const contours = new THREE.BufferGeometry();
+    contours.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+    return { surface, contours };
   }, [objective]);
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(
+    () => () => {
+      surface.dispose();
+      contours.dispose();
+    },
+    [surface, contours]
+  );
 
   return (
-    <mesh ref={meshRef} geometry={geometry} receiveShadow>
-      <meshStandardMaterial
-        color="#111"
-        wireframe={false}
-        flatShading={false}
-        roughness={0.8}
-        metalness={0.2}
-      />
-      <gridHelper args={[size, 20, COLORS.slate, "rgba(255,255,255,0.05)"]} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.01]} />
-    </mesh>
+    <>
+      <mesh geometry={surface}>
+        <meshStandardMaterial vertexColors roughness={0.9} metalness={0} side={THREE.DoubleSide} />
+      </mesh>
+      <lineSegments geometry={contours}>
+        <lineBasicMaterial color={COLORS.white} transparent opacity={0.28} />
+      </lineSegments>
+    </>
   );
 }
 
 function PathLine({ points, color, objective }: { points: number[][], color: string, objective: (x: number, y: number) => number }) {
   // Points are expressed in the landscape's local frame (x, y, height) and the
   // parent group applies the same -90° X rotation as the terrain, so the path
-  // lies on the surface instead of in a perpendicular plane.
+  // lies on the surface instead of in a perpendicular plane. A step that crosses
+  // the valley flies straight over it; one along a wall follows the ground,
+  // which would otherwise swallow it.
   const linePoints = useMemo(() => {
     const pts: THREE.Vector3[] = [];
-    for (const p of points) {
-      if (p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) {
-        pts.push(new THREE.Vector3(p[0], p[1], 0.05 + displayHeight(objective(p[0], p[1]))));
+    for (const [x, y] of points) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const next = new THREE.Vector3(x, y, 0.05 + displayHeight(objective(x, y)));
+      const previous = pts[pts.length - 1];
+      const pieces = previous ? Math.max(1, Math.ceil(previous.distanceTo(next) / 0.2)) : 1;
+      for (let i = 1; i < pieces; i++) {
+        const p = previous.clone().lerp(next, i / pieces);
+        p.z = Math.max(p.z, 0.05 + displayHeight(objective(p.x, p.y)));
+        pts.push(p);
       }
+      pts.push(next);
     }
     return pts;
   }, [points, objective]);
@@ -738,12 +783,13 @@ export function ComparisonViz() {
     if (active === "cma") {
       const solver = new ProCMAES(2, start, 0.5);
       const h = [[...start]];
-      for (let i = 0; i < 40; i++) {
+      // By 60 generations 1 run in 1,000 is still behind gradient descent's 100 steps; at 40 it was 1 in 7.
+      for (let i = 0; i < 60; i++) {
         const samples = solver.sample();
         solver.update(samples, samples.map(s => objective(s[0], s[1])));
         h.push([...solver.mean]); setHistory([...h]);
         if (i > 5 && solver.sigma < 1e-4) break;
-        await new Promise(r => setTimeout(r, 50));
+        await new Promise(r => setTimeout(r, 35));
         if (!stillCurrent()) return;
       }
     } else {
@@ -816,17 +862,16 @@ export function ComparisonViz() {
         <div className="lg:w-2/3 h-[380px] sm:h-[500px] relative" role="img" aria-label={`3D landscape of the rotated valley with the ${active === "cma" ? "CMA-ES" : "gradient descent"} path. ${resultText}`}>
           <Canvas
             dpr={[1, 2]}
-            camera={{ position: [8, 8, 8], fov: 40 }}
-            // ContactShadows renders the scene into its own buffer as well.
-            shaderWarmup="both"
+            camera={{ position: [11, 11, 11], fov: 40 }}
             // Vertical swipes keep scrolling the page; only horizontal drags orbit.
             style={{ touchAction: "pan-y" }}
             onCreated={({ gl }) => { gl.domElement.style.touchAction = "pan-y"; }}
             frameloop={capabilities.prefersReducedMotion && !orbitEnabled ? "demand" : "always"}
           >
             <color attach="background" args={["#020204"]} />
-            <ambientLight intensity={0.5} />
-            <pointLight position={[10, 10, 10]} intensity={1} />
+            <ambientLight intensity={0.9} />
+            {/* Low and from the side, so one wall of the valley is lit and the other falls into shade. */}
+            <directionalLight position={[-6, 7, 8]} intensity={2.6} />
             <PresentationControls enabled={orbitEnabled} cursor={orbitEnabled} speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
               <group position={[0, -1, 0]}>
                 {/* Terrain and path share one rotated frame: local z (height) becomes world up. */}
@@ -836,8 +881,6 @@ export function ComparisonViz() {
                 </group>
               </group>
             </PresentationControls>
-            <Environment preset="night" />
-            <ContactShadows position={[0, -1.5, 0]} opacity={0.4} scale={20} blur={2} far={4.5} />
           </Canvas>
           <div className="absolute bottom-6 right-6 p-3 bg-black/60 backdrop-blur-xl border border-white/10 rounded-xl text-[10px] font-black uppercase text-slate-400 tracking-widest pointer-events-none">
             {orbitEnabled ? "3D view: drag to orbit" : "3D view: fixed angle on touch"}

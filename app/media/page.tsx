@@ -3,9 +3,9 @@ import { type MediaItem, mediaItems } from "@/lib/content";
 import { formatDate } from "@/lib/utils";
 
 const GROUPS: { title: string; kind: MediaItem["kind"] }[] = [
-  { title: "Podcasts", kind: "Podcast" },
-  { title: "News Articles", kind: "Article" },
-  { title: "Tech Blogs", kind: "Blog" },
+  { title: "Podcasts and TV", kind: "Podcast" },
+  { title: "News articles", kind: "Article" },
+  { title: "Tech blogs", kind: "Blog" },
   { title: "Profiles", kind: "Profile" },
 ];
 

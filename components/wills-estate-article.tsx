@@ -76,6 +76,9 @@ const SKILL_PAGE_HREF =
 const JSM_HOME_HREF = "https://jeffreys-skills.md/";
 const CLAUDE_DESKTOP_INSTALL_HREF = "https://claude.com/download";
 const CODEX_DESKTOP_HREF = "https://chatgpt.com/codex";
+const CLAUDE_TRAINING_SETTING_HREF =
+  "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings";
+const CHATGPT_TRAINING_SETTING_HREF = "https://help.openai.com/en/articles/7730893-data-controls-faq";
 
 const ARTICLE_SLUG = "wills-and-estate-planning";
 
@@ -556,7 +559,7 @@ export function WillsEstateArticle() {
               {[
                 {
                   icon: BookOpen,
-                  label: "201 files · 17 subagents · 45 templates",
+                  label: "200+ files · 17 subagents · 45 templates",
                   tone: "purple" as const,
                 },
                 {
@@ -1040,7 +1043,9 @@ export function WillsEstateArticle() {
                 </a>
                 . Sign in with the same account from step 1. This is the app
                 the agent lives in. It can open folders on your computer and
-                read the documents you drop into them.
+                read the documents you drop into them. Before you give it
+                any, turn off model training: in Claude under Settings, then
+                Privacy; in ChatGPT under Settings, then Data controls.
               </p>
             </li>
 
@@ -1589,25 +1594,39 @@ export function WillsEstateArticle() {
             <summary>Is my data private?</summary>
             <div className="sm-details-body">
               <p>
-                Your files stay on your computer. The agent reads documents
-                you explicitly point it at; it does not upload them to any
-                remote storage, and nothing the skill produces leaves your
-                folder unless you choose to send it.
+                It is as private as the AI company you use. The folder and
+                everything the skill writes stay on your computer. But the
+                agent has to read your documents to work with them, and
+                what it reads goes to Anthropic or OpenAI, along with your
+                questions and its answers. It works inside the folder you
+                give it, so leave out anything you would not send them.
               </p>
               <p className="mt-3">
-                What does go to Anthropic or OpenAI is the conversation
-                itself: your questions, the agent&apos;s responses, and
-                whatever the agent quotes from your files while reasoning.
-                On consumer subscriptions (Claude Max, GPT Pro), transcripts
-                are retained per each provider&apos;s published policy.
-                Training defaults and opt-outs differ between providers and
-                change over time; Anthropic does not train on Claude
-                Max/Pro conversations by default, while OpenAI&apos;s
-                consumer plans have historically opted users in unless you
-                turn training off in settings. Check your account&apos;s
-                privacy settings before doing sensitive work. Both
-                providers offer enterprise plans with zero-retention if
-                you need stronger guarantees.
+                On a personal plan (Claude Max, GPT Pro), either company
+                can use your conversations to train future models while one
+                setting is on. Turn it off before you start. In Claude it
+                is Settings, then Privacy, then{" "}
+                <a
+                  href={CLAUDE_TRAINING_SETTING_HREF}
+                  className="text-cyan-400 underline underline-offset-2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Help Improve our AI models
+                </a>
+                . In ChatGPT it is Settings, then Data controls, then{" "}
+                <a
+                  href={CHATGPT_TRAINING_SETTING_HREF}
+                  className="text-cyan-400 underline underline-offset-2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Improve the model for everyone
+                </a>
+                , which is on unless you change it. Each covers its
+                desktop coding app too. How long transcripts are kept is
+                set by each company&apos;s policy, and both offer business
+                plans with stricter terms.
               </p>
               <p className="mt-3">
                 For most readers planning for themselves, this is a
@@ -1786,8 +1805,8 @@ export function WillsEstateArticle() {
             <summary>Does it work on my phone?</summary>
             <div className="sm-details-body">
               <p>
-                Not today. Claude Code Desktop and Codex Desktop run on Mac
-                or Windows. There is no mobile app. You need a computer.
+                No, you need a Mac or Windows computer. The skill works on a
+                folder of documents there, through the desktop app.
               </p>
             </div>
           </details>

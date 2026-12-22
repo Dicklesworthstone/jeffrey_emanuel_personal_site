@@ -103,8 +103,8 @@ export default function ProjectsPage() {
       <SectionShell
         id="projects"
         eyebrow={`${catalog.length} projects`}
-        title="A catalog of experiments and products"
-        kicker="Explore the ecosystem of tools, protocols, and research papers I've built. Filter by category or browse the full grid."
+        title="Products, industry engines and open-source tools"
+        kicker="Everything I've built that you can use or read, from paid products to research. The products come first; filter the rest by category."
         headingLevel={1}
       >
         <SectionSubhead>Products you can use today</SectionSubhead>
