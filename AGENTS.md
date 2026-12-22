@@ -262,9 +262,8 @@ bun run test:e2e:gate
 # Iterating on a spec: same suite against the webpack dev server (reuses one on :3000)
 bunx playwright test --project=chromium tests/e2e/tldr.spec.ts
 
-# Opt-in projects the gate skips (see playwright.config.ts):
-bunx playwright test --project=diagnostics   # `_*.spec.ts` probes left from debugging sessions
-bunx playwright test --project=production    # post-deploy check of jeffreyemanuel.com
+# Opt-in, after a deploy: check jeffreyemanuel.com itself
+bunx playwright test --project=production
 ```
 
 `bun run test` (Vitest) does not run `tests/e2e/`. Nothing ran the Playwright suite before

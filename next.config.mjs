@@ -13,13 +13,10 @@ const nextConfig = {
   },
   outputFileTracingRoot: projectRoot,
   images: {
-    // The OG-preview proxy is same-origin but carries a `?url=` query, which
-    // next/image refuses unless the local path is explicitly allowed.
-    // Listing any pattern closes every other local path, so the pictures with
-    // string `src`s (products in lib/site-config.ts, sites and films in
-    // lib/content.ts) need one too.
+    // Listing any pattern closes every other local path to next/image, so each
+    // folder of pictures with string `src`s needs one (products in
+    // lib/site-config.ts, sites and films in lib/content.ts).
     localPatterns: [
-      { pathname: "/api/og-image" },
       { pathname: "/products/**", search: "" },
       { pathname: "/sites/**", search: "" },
     ],

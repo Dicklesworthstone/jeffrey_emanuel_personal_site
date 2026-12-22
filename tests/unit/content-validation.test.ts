@@ -35,7 +35,6 @@ import {
 import { WALL_PREVIEW, WALL_PREVIEW_PHONE } from "@/components/featured-sites";
 import { articleCardSlugs } from "@/lib/article-social-image";
 import { GET as getSearchIndex } from "@/app/api/search/route";
-import { isAllowedOgHost } from "@/app/api/og-image/route";
 import { testLog } from "@/tests/utils/tldr-test-helpers";
 
 // =============================================================================
@@ -923,16 +922,5 @@ describe("Search API Route Validation", () => {
     expect(Object.keys(articleOffers).toSorted()).toEqual(slugs);
     expect(articleCardSlugs.toSorted()).toEqual(slugs);
     for (const offer of Object.values(articleOffers)) expect(offerIds).toContain(offer);
-  });
-});
-
-// =============================================================================
-// OG IMAGE PROXY ALLOWLIST
-// =============================================================================
-
-describe("OG Image Proxy Allowlist", () => {
-  test("/api/og-image accepts listed hosts and rejects everything else", () => {
-    expect(isAllowedOgHost("agent-flywheel.com")).toBe(true);
-    expect(isAllowedOgHost("example.com")).toBe(false);
   });
 });

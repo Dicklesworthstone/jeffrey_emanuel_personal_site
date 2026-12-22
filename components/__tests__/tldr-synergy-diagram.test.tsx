@@ -3,11 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import TldrSynergyDiagram from "@/components/tldr-synergy-diagram";
 import { TldrFlywheelTool } from "@/lib/content";
 
-// Mock dependencies
-vi.mock("@/lib/colors", () => ({
-  getColorDefinition: () => ({ from: "red", to: "blue", rgb: "255,0,0" }),
-}));
-
 // Mock Data
 const mockTools: TldrFlywheelTool[] = [
   {

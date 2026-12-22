@@ -10,22 +10,15 @@ import { defineConfig, devices } from "@playwright/test";
 // that lacks its system libraries.
 const SKIP_WEBKIT = process.env.SKIP_WEBKIT === "true";
 
-// The browser projects below (the pre-push gate runs --project=chromium) skip
-// two kinds of spec that do not test the local change:
-// - `_*.spec.ts`: one-off probes left from debugging sessions; several end in
-//   expect(true).toBe(true) and one drives the live site. Run them on demand
-//   with --project=diagnostics.
-// - production-health.spec.ts: a post-deploy check of jeffreyemanuel.com. Run it
-//   with --project=production after a Vercel deploy.
+// The browser projects below skip production-health.spec.ts, a post-deploy check
+// of jeffreyemanuel.com. Run it with --project=production after a Vercel deploy.
 // The pre-push gate (`bun run test:e2e:gate`) builds first and sets
 // E2E_SERVER=production, so it tests what ships: `next start` serves the build,
 // and performance budgets (LCP, FCP) mean something. A plain `playwright test`
 // keeps the webpack dev server for iterating on specs.
 const PRODUCTION_SERVER = process.env.E2E_SERVER === "production";
 
-const DIAGNOSTIC_SPECS = /[\\/]_[^\\/]*\.spec\.ts$/;
 const PRODUCTION_SPECS = /production-health\.spec\.ts$/;
-const NON_GATE_SPECS = [DIAGNOSTIC_SPECS, PRODUCTION_SPECS];
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -53,39 +46,34 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: NON_GATE_SPECS,
+      testIgnore: PRODUCTION_SPECS,
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
     {
       name: "firefox",
-      testIgnore: NON_GATE_SPECS,
+      testIgnore: PRODUCTION_SPECS,
       use: { ...devices["Desktop Firefox"] },
     },
     // WebKit/Safari tests - skip if dependencies not installed
     // Install with: sudo npx playwright install-deps webkit
     ...(!SKIP_WEBKIT ? [{
       name: "webkit",
-      testIgnore: NON_GATE_SPECS,
+      testIgnore: PRODUCTION_SPECS,
       use: { ...devices["Desktop Safari"] },
     }] : []),
     /* Test against mobile viewports */
     {
       name: "Mobile Chrome",
-      testIgnore: NON_GATE_SPECS,
+      testIgnore: PRODUCTION_SPECS,
       use: { ...devices["Pixel 5"] },
     },
     // Mobile Safari - also requires WebKit
     ...(!SKIP_WEBKIT ? [{
       name: "Mobile Safari",
-      testIgnore: NON_GATE_SPECS,
+      testIgnore: PRODUCTION_SPECS,
       use: { ...devices["iPhone 12"] },
     }] : []),
-    /* Opt-in projects for the specs the gate skips (see NON_GATE_SPECS) */
-    {
-      name: "diagnostics",
-      testMatch: DIAGNOSTIC_SPECS,
-      use: { ...devices["Desktop Chrome"], channel: "chrome" },
-    },
+    /* Opt-in: the post-deploy check the other projects skip */
     {
       name: "production",
       testMatch: PRODUCTION_SPECS,
