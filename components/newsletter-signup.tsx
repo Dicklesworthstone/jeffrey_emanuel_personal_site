@@ -43,11 +43,12 @@ const NETWORK_FAILURE = {
   suggestEmail: true,
 };
 
+/** Longer than the 10 seconds app/api/newsletter/route.ts gives Buttondown, so its own answer arrives first. */
+const SIGNUP_TIMEOUT_MS = 20_000;
+
 interface NewsletterSignupProps {
   /** Optional CSS class name */
   className?: string;
-  /** Buttondown username/newsletter ID */
-  buttondownId?: string;
   /** Heading text */
   heading?: string;
   /** Description text */
@@ -62,7 +63,6 @@ interface NewsletterSignupProps {
 
 export function NewsletterSignup({
   className,
-  buttondownId = "jeffreyemanuel",
   heading = "Stay in the loop",
   description = "Get notified about new essays, projects, and tools. No spam, just signal.",
   compact = false,
@@ -106,7 +106,8 @@ export function NewsletterSignup({
         const response = await fetch("/api/newsletter", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, list: buttondownId }),
+          body: JSON.stringify({ email }),
+          signal: AbortSignal.timeout(SIGNUP_TIMEOUT_MS),
         });
 
         if (response.ok) {
@@ -120,7 +121,7 @@ export function NewsletterSignup({
           lightTap();
         }
       } catch {
-        // fetch itself rejected: offline, DNS, or a CORS-blocked response
+        // No answer: offline, or the server took too long
         setStatus("error");
         setErrorMessage(NETWORK_FAILURE.message);
         setErrorSuggestsEmail(NETWORK_FAILURE.suggestEmail);
@@ -129,7 +130,7 @@ export function NewsletterSignup({
         isSubmittingRef.current = false;
       }
     },
-    [email, buttondownId, status, lightTap, mediumTap]
+    [email, status, lightTap, mediumTap]
   );
 
   if (compact) {
@@ -142,7 +143,7 @@ export function NewsletterSignup({
           {status === "success" ? (
             <div role="status" className="flex items-center gap-2 text-brand">
               <Check className="h-4 w-4" aria-hidden="true" />
-              <span>You&apos;re subscribed!</span>
+              <span>Almost done! Check your inbox to confirm.</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex gap-2" aria-busy={status === "submitting"}>

@@ -81,8 +81,8 @@ async function visitArticle(page: Page, scenario: string) {
   await page.waitForLoadState("networkidle");
 }
 
-// Safari glides to the link (scroll-behavior: smooth), and a click sent
-// mid-glide lands between two entries, so wait until it holds still.
+// Figures loading above the list move it, and a click sent meanwhile lands
+// between two entries, so wait until it holds still.
 async function clickTocLink(page: Page, anchor: string) {
   const link = page.locator(`.sm-toc a[href="#${anchor}"]`);
   await link.scrollIntoViewIfNeeded();
@@ -254,20 +254,19 @@ test.describe("Wills & Estate Planning Article", () => {
     await expect(page).toHaveURL(/#faq$/);
 
     logStep(scenario, "assert header offset");
-    // The jump aims 12px below the header, and a ResizeObserver realigns it
-    // within TOC_JUMP_SETTLE_MS (2.5s) as lazy visualizations above it mount.
-    // On a production build a first sample can land mid-correction (~2px),
-    // so assert the settled position rather than the first frame.
+    // Where it comes to rest: the section slides up 32px as it appears, and
+    // hooks/use-section-links.ts puts it back when a figure above it loads.
     const headerOffset = () =>
       page.locator("#faq").evaluate((element) => {
         const header = document.querySelector("header");
         const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
         return element.getBoundingClientRect().top - headerBottom;
       });
-    await expect
-      .poll(headerOffset, { timeout: 4000 })
-      .toBeGreaterThanOrEqual(4);
-    expect(await headerOffset()).toBeLessThanOrEqual(64);
+    await expect(async () => {
+      const offset = await headerOffset();
+      expect(offset).toBeGreaterThanOrEqual(4);
+      expect(offset).toBeLessThanOrEqual(64);
+    }).toPass({ timeout: 4000 });
 
     // Playwright's phone Safari has no mouse wheel to scroll away with.
     if (!(isMobile && browserName === "webkit")) {
@@ -319,28 +318,26 @@ test.describe("Wills & Estate Planning Article", () => {
     runtime.assertClean();
   });
 
-  test("deliverables tree supports keyboard navigation and links back to the catalog", async ({ page }) => {
+  test("deliverables tree works from the keyboard and links back to the catalog", async ({ page }) => {
     const scenario = "deliverables-tree";
     const runtime = captureRuntimeErrors(page);
 
     await visitArticle(page, scenario);
-
+    await expectVisualizationLoaded(page, "deliverables-tree");
     const viz = page.locator('[data-viz="deliverables-tree"]');
-    await viz.scrollIntoViewIfNeeded();
 
-    const analysesFolder = viz.getByRole("treeitem", { name: /analyses\//i }).first();
-    await analysesFolder.focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(viz.getByRole("treeitem", { name: /current-document-audit\.md/i })).toHaveCount(0);
+    const analysesFolder = viz.getByRole("button", { name: /^analyses\/ 20 files$/ });
+    const analysisFile = viz.getByRole("button", { name: /^current-document-audit\.md/ });
+    await expect(analysisFile).toBeVisible();
 
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
+    await analysesFolder.press("Enter");
+    await expect(analysesFolder).toHaveAttribute("aria-expanded", "false");
+    await expect(analysisFile).toHaveCount(0);
+    await analysesFolder.press("Enter");
 
-    const firstAnalysisLeaf = viz.getByRole("treeitem", { name: /current-document-audit\.md/i });
-    await expect(firstAnalysisLeaf).toBeFocused();
-
-    await page.keyboard.press("Enter");
-    await expect(viz.getByRole("heading", { level: 4, name: /current document audit/i })).toBeVisible();
+    await analysisFile.press("Enter");
+    await expect(analysisFile).toHaveAttribute("aria-pressed", "true");
+    await expect(viz.getByRole("heading", { level: 4, name: "Current document audit" })).toBeVisible();
     await expect(viz.getByRole("link", { name: /view in skill catalog/i })).toHaveAttribute(
       "href",
       /jeffreys-skills\.md\/skills\/wills-and-estate-planning-skill/i,
@@ -349,7 +346,60 @@ test.describe("Wills & Estate Planning Article", () => {
     runtime.assertClean();
   });
 
-  test("the anti-pattern, stack and install figures and the FAQ hide nothing", async ({ page }) => {
+  test("deliverables tree filters show the files they found", async ({ page }) => {
+    await visitArticle(page, "deliverables-filters");
+    await expectVisualizationLoaded(page, "deliverables-tree");
+    const viz = page.locator('[data-viz="deliverables-tree"]');
+    const folders = viz.getByRole("button", { name: /^(intake|analyses|deliverables)\/ \d+ files?$/ });
+
+    // Closing a folder by hand must not hide what a later search finds in it.
+    await viz.getByRole("button", { name: /^analyses\/ 20 files$/ }).click();
+    await viz.getByRole("textbox").fill("titling-audit");
+    await expect(viz.getByRole("button", { name: /^titling-audit\.md/ })).toBeVisible();
+
+    await viz.getByRole("textbox").fill("");
+    await viz.getByRole("button", { name: /^Intake\b/ }).click();
+    await expect(folders).toHaveCount(1);
+    await expect(viz.getByRole("button", { name: /^intake-record\.md/ })).toBeVisible();
+  });
+
+  test("a file picked far down the tree stays put, with its details on screen", async ({ page }) => {
+    await visitArticle(page, "deliverables-in-place");
+    await expectVisualizationLoaded(page, "deliverables-tree");
+    const viz = page.locator('[data-viz="deliverables-tree"]');
+    const top = (name: RegExp) =>
+      viz.getByRole("button", { name }).evaluate((element) => element.getBoundingClientRect().top);
+
+    // On a phone the open file's details sit inside the list, above the next file picked.
+    await viz.getByRole("button", { name: /^asset-inventory\.md/ }).click();
+    const ledger = viz.getByRole("button", { name: /^implementation-ledger\.md/ });
+    await ledger.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    const before = await top(/^implementation-ledger\.md/);
+    await ledger.click();
+    await expect(ledger).toHaveAttribute("aria-pressed", "true");
+    expect(Math.abs((await top(/^implementation-ledger\.md/)) - before)).toBeLessThanOrEqual(40);
+    await expect(viz.getByText("deliverables/implementation-ledger.md")).toBeInViewport();
+
+    await viz.getByRole("button", { name: /Spotlight.*beneficiary-map\.md/i }).click();
+    await expect(viz.getByRole("button", { name: /^beneficiary-map\.md/ })).toBeInViewport();
+    await expect(viz.getByText("deliverables/beneficiary-map.md")).toBeInViewport();
+  });
+
+  test("a tier picked below the open one stays where it was", async ({ page }) => {
+    await visitArticle(page, "tier-in-place");
+    await expectVisualizationLoaded(page, "tier-triage");
+    const tiers = page.locator('[data-viz="tier-triage"]').getByRole("button", { name: /Tier [1-5]/ });
+    await tiers.nth(0).click();
+    const third = tiers.nth(2);
+    await third.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    const top = () => third.evaluate((element) => element.getBoundingClientRect().top);
+    const before = await top();
+    await third.click();
+    await page.waitForTimeout(600); // the cards' own transition
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(40);
+  });
+
+  test("the anti-pattern, stack, folder and install figures and the FAQ hide nothing", async ({ page }) => {
     const scenario = "nothing-collapsed";
     const runtime = captureRuntimeErrors(page);
 
@@ -358,6 +408,7 @@ test.describe("Wills & Estate Planning Article", () => {
     for (const [vizId, texts] of [
       ["anti-pattern-cards", [/pays whoever is on its beneficiary form/,/Signing a revocable trust does not fund it/]],
       ["stack", [/Running both catches more edge cases/, /full of facts nobody else can infer/]],
+      ["working-folder", [/Never the seed phrase/, "intake-record.md", "current-document-audit.md", "beneficiary-map.md"]],
     ] as const) {
       const viz = page.locator(`[data-viz="${vizId}"]`);
       await viz.scrollIntoViewIfNeeded();

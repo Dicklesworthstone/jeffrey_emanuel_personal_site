@@ -137,6 +137,19 @@ test.describe("Contents list of an essay", () => {
     await expect(heading).toBeInViewport();
   });
 
+  test("Back returns to where the reader was, with animations turned off too", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the list only stays open beside the text on wide screens");
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(essay);
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+    await page.locator("aside nav a").last().click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(2000);
+
+    await page.goBack();
+    await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY - 900))).toBeLessThanOrEqual(2);
+  });
+
   test("a link to a section shows its heading below the fixed header", async ({ page }) => {
     await page.goto(essay);
     // Once the web font is in, so that no line wraps differently after the jump.
@@ -149,6 +162,44 @@ test.describe("Contents list of an essay", () => {
     const header = (await page.locator("header").first().boundingBox())!;
     await page.waitForTimeout(500); // the smooth scroll may still be running
     expect(await headingTop()).toBeGreaterThanOrEqual(header.y + header.height);
+  });
+});
+
+test.describe("Section links in articles with figures", () => {
+  // Their figures load as they come near, and grow the page above the section.
+  for (const [slug, id] of [
+    ["wills-and-estate-planning", "tips"],
+    ["wills-and-estate-planning", "pattern"],
+    ["slack-mattermost-migration", "pattern"],
+  ] as const) {
+    test(`opening ${slug}#${id} shows that section, and it stays`, async ({ page }) => {
+      await page.goto(`/writing/${slug}#${id}`, { waitUntil: "networkidle" });
+      await page.waitForTimeout(1500); // time for a late figure to push it away
+      const top = await page.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top);
+      expect(top).toBeGreaterThanOrEqual(64); // the fixed header
+      expect(top).toBeLessThanOrEqual(170);
+    });
+  }
+
+  test("a link in the contents list lands on its section, and Back returns to the list", async ({ page }) => {
+    await page.goto("/writing/slack-mattermost-migration", { waitUntil: "networkidle" });
+    const link = page.locator('main a[href="#pattern"]').first();
+    // The list slides into place as it appears; a click sent meanwhile lands beside the link.
+    await link.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      const before = await link.boundingBox();
+      await page.waitForTimeout(150);
+      expect(await link.boundingBox()).toEqual(before);
+    }).toPass({ timeout: 5000 });
+    await link.click();
+    await expect(page).toHaveURL(/#pattern$/);
+    await page.waitForTimeout(1500);
+    const top = await page.locator("#pattern").evaluate((element) => element.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(64);
+    expect(top).toBeLessThanOrEqual(170);
+
+    await page.goBack();
+    await expect(link).toBeInViewport();
   });
 });
 

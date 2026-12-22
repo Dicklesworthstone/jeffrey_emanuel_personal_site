@@ -2,13 +2,7 @@
 
 import "./interactive-article-shared.css";
 import "./sm-article.css";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import illustration from "@/assets/wills_estate_post_illustration.webp";
@@ -27,6 +21,7 @@ import {
 import { MathTooltip } from "./math-tooltip";
 import { getJargon } from "@/lib/wills-estate-jargon";
 import { getScrollMetrics } from "@/lib/utils";
+import { useSectionLinks } from "@/hooks/use-section-links";
 // Dynamic, SSR-disabled visualizations wrapped in an error boundary
 // so a runtime failure in any single chart falls back to a friendly
 // placeholder rather than taking down the whole article.
@@ -259,106 +254,15 @@ function Sub({
   );
 }
 
-// Gap kept between the fixed site header and a jumped-to section's top edge.
-const TOC_JUMP_HEADER_GAP_PX = 12;
-// After a TOC jump, lazily-mounted visualizations above the target can swap
-// their skeleton for the real thing and grow the page, pushing the target
-// away. A ResizeObserver on the document re-aligns the anchor only when the
-// layout actually changed, for at most this long; any user scroll input
-// cancels it immediately (the old version re-scrolled blindly every 160 ms
-// for 2.4 s and hijacked the reader's own scrolling).
-const TOC_JUMP_SETTLE_MS = 2500;
-const TOC_JUMP_CANCEL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
-
-function getFixedHeaderHeight() {
-  const header = document.querySelector("header");
-  return header ? header.getBoundingClientRect().height : 88;
+function trackSectionLink(id: string) {
+  emitArticleEvent("toc_link_clicked", { anchor_id: id });
 }
 
 export function WillsEstateArticle() {
   const articleRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
-  const tocSettleCancelRef = useRef<(() => void) | null>(null);
-
-  const cancelTocSettle = useCallback(() => {
-    tocSettleCancelRef.current?.();
-    tocSettleCancelRef.current = null;
-  }, []);
-
-  useEffect(() => cancelTocSettle, [cancelTocSettle]);
-
-  const handleTocJump = (
-    event: ReactMouseEvent<HTMLAnchorElement>,
-    id: string,
-  ) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.shiftKey
-    ) {
-      return;
-    }
-
-    const anchor = document.getElementById(id);
-    if (!anchor) return;
-
-    event.preventDefault();
-    emitArticleEvent("toc_link_clicked", { anchor_id: id });
-    cancelTocSettle();
-
-    window.history.pushState(null, "", `#${id}`);
-
-    const targetOffset = () => getFixedHeaderHeight() + TOC_JUMP_HEADER_GAP_PX;
-    const alignAnchor = () => {
-      const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - targetOffset());
-      // `html { scroll-behavior: smooth }` would animate even a 20,000px jump
-      // (seconds of blurred motion); anything farther than a few screens
-      // jumps instantly, short hops keep the smooth glide.
-      const root = document.documentElement;
-      const farJump = Math.abs(top - window.scrollY) > window.innerHeight * 3;
-      const previous = root.style.scrollBehavior;
-      if (farJump) root.style.scrollBehavior = "auto";
-      window.scrollTo({ top, behavior: "auto" });
-      if (farJump) root.style.scrollBehavior = previous;
-    };
-    alignAnchor();
-
-    const realign = () => {
-      if (!anchor.isConnected) return;
-      const drift = anchor.getBoundingClientRect().top - targetOffset();
-      if (Math.abs(drift) > 8) alignAnchor();
-    };
-    let settleTimer: number | null = window.setTimeout(() => {
-      settleTimer = null;
-      realign();
-      cancel();
-    }, TOC_JUMP_SETTLE_MS);
-    // Re-align only when the document actually changes size (a viz mounting
-    // above the target); cheap and silent when nothing shifts.
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => realign())
-        : null;
-    resizeObserver?.observe(document.body);
-
-    const cancel = () => {
-      if (settleTimer !== null) {
-        window.clearTimeout(settleTimer);
-        settleTimer = null;
-      }
-      resizeObserver?.disconnect();
-      TOC_JUMP_CANCEL_EVENTS.forEach((name) => window.removeEventListener(name, cancel));
-      if (tocSettleCancelRef.current === cancel) tocSettleCancelRef.current = null;
-    };
-    TOC_JUMP_CANCEL_EVENTS.forEach((name) =>
-      window.addEventListener(name, cancel, { passive: true }),
-    );
-    tocSettleCancelRef.current = cancel;
-  };
+  useSectionLinks(articleRef, trackSectionLink);
 
   // One rAF-throttled passive scroll listener drives the progress bar and the
   // hero scroll cue through refs (no React state, no article re-render per
@@ -714,7 +618,6 @@ export function WillsEstateArticle() {
             attorney-client relationship.{" "}
             <a
               href="#faq"
-              onClick={(event) => handleTocJump(event, "faq")}
               className="text-cyan-400 underline underline-offset-2"
             >
               What that means in practice
@@ -848,47 +751,47 @@ export function WillsEstateArticle() {
             <p className="sm-subheading">Contents</p>
             <ol>
               <li>
-                <a href="#cost" onClick={(event) => handleTocJump(event, "cost")}>
+                <a href="#cost">
                   One weekend, roughly $120, instead of $3,000 to $20,000
                 </a>
               </li>
               <li>
-                <a href="#what-is-it" onClick={(event) => handleTocJump(event, "what-is-it")}>
+                <a href="#what-is-it">
                   What is an AI agent, and what is a skill?
                 </a>
               </li>
               <li>
-                <a href="#setup" onClick={(event) => handleTocJump(event, "setup")}>
+                <a href="#setup">
                   What you need (twenty minutes of setup)
                 </a>
               </li>
               <li>
-                <a href="#folder" onClick={(event) => handleTocJump(event, "folder")}>
+                <a href="#folder">
                   Using the skill: your working folder
                 </a>
               </li>
               <li>
-                <a href="#tips" onClick={(event) => handleTocJump(event, "tips")}>
+                <a href="#tips">
                   How to get the most out of it
                 </a>
               </li>
               <li>
-                <a href="#showcase" onClick={(event) => handleTocJump(event, "showcase")}>
+                <a href="#showcase">
                   What the skill actually does for you
                 </a>
               </li>
               <li>
-                <a href="#attorney" onClick={(event) => handleTocJump(event, "attorney")}>
+                <a href="#attorney">
                   When (and whether) to involve an attorney
                 </a>
               </li>
               <li>
-                <a href="#faq" onClick={(event) => handleTocJump(event, "faq")}>
+                <a href="#faq">
                   Questions you are about to ask
                 </a>
               </li>
               <li>
-                <a href="#pattern" onClick={(event) => handleTocJump(event, "pattern")}>
+                <a href="#pattern">
                   A pattern, not a product
                 </a>
               </li>
@@ -1953,7 +1856,6 @@ export function WillsEstateArticle() {
             one yourself is the{" "}
             <a
               href="#setup"
-              onClick={(event) => handleTocJump(event, "setup")}
               className="text-cyan-400 underline underline-offset-2"
             >
               twenty minutes of setup

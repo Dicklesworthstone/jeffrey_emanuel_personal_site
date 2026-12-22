@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Nested duplicate project directory
     "jeffreyemanuel-site/**",
+    // Playwright deletes and recreates these while it runs, which crashed lint
+    "test-results/**",
+    "playwright-report/**",
   ]),
   // Custom rule overrides
   {

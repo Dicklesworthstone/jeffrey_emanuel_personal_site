@@ -194,11 +194,16 @@
 html {
   min-height: 100%;
   height: auto;
-  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   text-rendering: optimizeLegibility;
   font-feature-settings: "kern", "liga";
   touch-action: manipulation;
+}
+
+/* Glide when a link on the page was clicked, and so has focus. A page opened
+   straight at a section jumps there instead of racing past everything above. */
+html:focus-within {
+  scroll-behavior: smooth;
 }
 
 body {

@@ -78,13 +78,14 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
         : 88;
       const offset = headerHeight + 12;
       const top = element.getBoundingClientRect().top + window.scrollY - offset;
+      // Before scrolling, so the Back button returns to where the reader was.
+      if (window.location.hash !== `#${id}`) {
+        window.history.pushState(null, "", `#${id}`);
+      }
       window.scrollTo({
         top,
         behavior: prefersReducedMotion ? "auto" : "smooth",
       });
-      if (window.location.hash !== `#${id}`) {
-        window.history.pushState(null, "", `#${id}`);
-      }
 
       // As with a native anchor, the next Tab continues from the section, so the
       // panel must not hand focus back to its toggle button as it closes.

@@ -23,15 +23,17 @@ import illustration from "@/assets/slack_migration_post_illustration.webp";
 import { MathTooltip } from "./math-tooltip";
 import { getJargon } from "@/lib/slack-migration-jargon";
 import { getScrollMetrics } from "@/lib/utils";
+import { useSectionLinks } from "@/hooks/use-section-links";
 import ErrorBoundary from "@/components/error-boundary";
 
 // Sized placeholders so the dynamic chunks don't shove the prose around when
-// they resolve. Heights approximate each viz's rendered height (phone / desktop).
+// they resolve. Each is the figure's height in Chrome at 390 and 768px wide, and
+// at 1024px where that differs; measure again after changing what a figure shows.
 const VIZ_MIN_HEIGHT = {
-  cost: "min-h-[58rem] md:min-h-[46rem]",
-  pipeline: "min-h-[106rem] md:min-h-[98rem]",
-  matrix: "min-h-[160rem] md:min-h-[130rem]",
-  cutover: "min-h-[92rem] md:min-h-[52rem]",
+  cost: "min-h-[68rem] md:min-h-[52rem]",
+  pipeline: "min-h-[159rem] md:min-h-[124rem]",
+  matrix: "min-h-[171rem] md:min-h-[138rem]",
+  cutover: "min-h-[85rem] md:min-h-[66rem] lg:min-h-[51rem]",
 } as const;
 type VizKey = keyof typeof VIZ_MIN_HEIGHT;
 
@@ -588,6 +590,7 @@ export function SlackMigrationArticle() {
   const articleRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
+  useSectionLinks(articleRef);
 
   // Scroll progress bar — written straight to the DOM from a rAF-throttled
   // passive listener, so scrolling never re-renders the article tree.

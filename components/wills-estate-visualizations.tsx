@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
@@ -22,7 +23,6 @@ import {
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
-  Compass,
   Eye,
   Feather,
   FileImage,
@@ -47,12 +47,9 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Target,
   Users,
   Wallet,
   FileCheck,
-  HeartPulse,
-  Waypoints,
 } from "lucide-react";
 
 function cn(...parts: Array<string | false | null | undefined>): string {
@@ -79,6 +76,22 @@ function useMediaQuery(query: string): boolean {
     () => (typeof window === "undefined" ? false : window.matchMedia(query).matches),
     () => false,
   );
+}
+
+/**
+ * Apply a state change without moving `anchor` on screen. Below `lg` a detail
+ * panel opens under its own row, so picking a later row closes a tall panel
+ * above it, and the row the reader just tapped used to leave the screen.
+ */
+function updateInPlace(anchor: HTMLElement | null, update: () => void) {
+  if (!anchor) {
+    update();
+    return;
+  }
+  const before = anchor.getBoundingClientRect().top;
+  flushSync(update);
+  const moved = anchor.getBoundingClientRect().top - before;
+  if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
 }
 
 // Below `lg` the side-by-side control/output layouts collapse into a stack;
@@ -293,16 +306,21 @@ export function TierTriageViz() {
   const detailPanelId = "tier-triage-detail-panel";
 
   const moveSelection = (nextIndex: number) => {
-    setSelectedIndex(nextIndex);
-    if (expandedIndex !== null) {
-      setExpandedIndex(nextIndex);
-    }
-    buttonRefs.current[nextIndex]?.focus();
+    const nextButton = buttonRefs.current[nextIndex];
+    updateInPlace(nextButton, () => {
+      setSelectedIndex(nextIndex);
+      if (expandedIndex !== null) {
+        setExpandedIndex(nextIndex);
+      }
+    });
+    nextButton?.focus();
   };
 
   const toggleExpanded = (index: number) => {
-    setSelectedIndex(index);
-    setExpandedIndex((current) => (current === index ? null : index));
+    updateInPlace(buttonRefs.current[index], () => {
+      setSelectedIndex(index);
+      setExpandedIndex((current) => (current === index ? null : index));
+    });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -462,7 +480,7 @@ export function TierTriageViz() {
                     type="button"
                     tabIndex={isSelected ? 0 : -1}
                     aria-expanded={isCardExpanded}
-                    aria-controls={detailPanelId}
+                    aria-controls={isCardExpanded ? detailPanelId : undefined}
                     onClick={() => toggleExpanded(index)}
                     onFocus={() => setSelectedIndex(index)}
                     onKeyDown={(event) => handleKeyDown(event, index)}
@@ -588,894 +606,6 @@ export function TierTriageViz() {
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function AxiomCoherenceViz() {
-  const prefersReducedMotion = useReducedMotion();
-  const transition = prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: "easeOut" as const };
-  const [mode, setMode] = useState<"coherent" | "incoherent">("coherent");
-  const [selectedSpokeId, setSelectedSpokeId] = useState("primary-residence");
-
-  type CoherenceSpoke = {
-    id: string;
-    label: string;
-    shortLabel: string;
-    control: string;
-    x: number;
-    y: number;
-    accent: TierAccentKey;
-    icon: ReactNode;
-    coherentNarrative: string;
-    incoherentNarrative: string;
-    subagent: string;
-    mismatch?: {
-      title: string;
-      axiom: string;
-      impact: string;
-    };
-  };
-
-  const spokes: CoherenceSpoke[] = [
-    {
-      id: "primary-residence",
-      label: "Primary residence",
-      shortLabel: "House",
-      control: "Titling / deed / trust ownership",
-      x: 50,
-      y: 15,
-      accent: "amber",
-      icon: <House className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "The house deed, the trust-funding plan, and the dispositive documents all point to the same survivor and the same backup path.",
-      incoherentNarrative: "The house is jointly titled with the wrong sibling, so survivorship overrides the will and the wrong person takes the property automatically.",
-      subagent: "funding-checklist-generator",
-      mismatch: {
-        title: "Joint tenancy with the wrong sibling",
-        axiom: "Axiom 7",
-        impact: "Titling overrides the will at death.",
-      },
-    },
-    {
-      id: "employer-retirement",
-      label: "401(k) / employer retirement",
-      shortLabel: "401(k)",
-      control: "Beneficiary form",
-      x: 75,
-      y: 25,
-      accent: "rose",
-      icon: <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "The employer plan’s beneficiary form matches the rest of the plan, so the administrator and the will tell the same story.",
-      incoherentNarrative: "The 401(k) still names an ex-spouse, so the plan administrator pays the wrong person before the will ever enters the conversation.",
-      subagent: "beneficiary-audit",
-      mismatch: {
-        title: "Ex-spouse still on the plan",
-        axiom: "Axiom 3",
-        impact: "Beneficiary designations override wills and trusts.",
-      },
-    },
-    {
-      id: "iras",
-      label: "IRAs",
-      shortLabel: "IRAs",
-      control: "Beneficiary form",
-      x: 82,
-      y: 50,
-      accent: "emerald",
-      icon: <Landmark className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "Each IRA uses the intended primary and contingent beneficiaries, so the retirement stack stays aligned.",
-      incoherentNarrative: "These IRAs stay coherent even in the broken preset, which makes the mismatched accounts easier to isolate and fix.",
-      subagent: "beneficiary-audit",
-    },
-    {
-      id: "life-insurance",
-      label: "Life insurance",
-      shortLabel: "Insurance",
-      control: "Beneficiary form",
-      x: 75,
-      y: 75,
-      accent: "sky",
-      icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "Policy owner, beneficiary, and contingent beneficiary all line up with the intended household outcome.",
-      incoherentNarrative: "This spoke remains coherent in the broken preset, illustrating that one good policy cannot rescue a contradictory overall plan.",
-      subagent: "beneficiary-audit",
-    },
-    {
-      id: "taxable-brokerage",
-      label: "Taxable brokerage",
-      shortLabel: "Brokerage",
-      control: "Titling / TOD / trust",
-      x: 50,
-      y: 85,
-      accent: "violet",
-      icon: <Wallet className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "The brokerage is titled the way the rest of the plan expects, so transfer mechanics and tax assumptions stay consistent.",
-      incoherentNarrative: "The brokerage remains coherent here, which is the point: not every spoke breaks, but the broken ones can still wreck the whole story.",
-      subagent: "beneficiary-audit",
-    },
-    {
-      id: "financial-poas",
-      label: "Financial POAs",
-      shortLabel: "Financial POA",
-      control: "Durable financial POA",
-      x: 25,
-      y: 75,
-      accent: "emerald",
-      icon: <FileCheck className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "The financial POA names the same decision-makers the rest of the incapacity package expects, with backups in the right order.",
-      incoherentNarrative: "The durable POA still works in the broken preset, which is why incoherence is dangerous: some documents look fine while others quietly override them.",
-      subagent: "anti-pattern-scanner",
-    },
-    {
-      id: "healthcare-poas",
-      label: "Healthcare POAs + living will + HIPAA",
-      shortLabel: "Healthcare",
-      control: "Healthcare proxy / living will / HIPAA",
-      x: 18,
-      y: 50,
-      accent: "sky",
-      icon: <HeartPulse className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "Healthcare authority, living-will instructions, and HIPAA permissions all route to the same people and the same backups.",
-      incoherentNarrative: "This healthcare spoke is still aligned, highlighting that a coherent incapacity package can coexist with a broken asset-transfer plan unless someone checks all of it together.",
-      subagent: "anti-pattern-scanner",
-    },
-    {
-      id: "digital-inventory",
-      label: "Digital inventory",
-      shortLabel: "Digital",
-      control: "Letter of instruction + digital-inventory.md",
-      x: 25,
-      y: 25,
-      accent: "rose",
-      icon: <Sparkles className="h-4 w-4" aria-hidden="true" />,
-      coherentNarrative: "The digital inventory points executors to email, password-manager, and crypto recovery locations without exposing any secret directly.",
-      incoherentNarrative: "The crypto wallet and seed-location pointer were never inventoried, so the asset may be practically unrecoverable even if everyone agrees who should inherit it.",
-      subagent: "anti-pattern-scanner",
-      mismatch: {
-        title: "Crypto seed not inventoried",
-        axiom: "Axiom 0 adjacent",
-        impact: "Unrecoverable digital assets do not care what the will intended.",
-      },
-    },
-  ];
-
-  const selectedSpoke = spokes.find((spoke) => spoke.id === selectedSpokeId) ?? spokes[0];
-  const isIncoherent = mode === "incoherent";
-  const selectedHasMismatch = isIncoherent && Boolean(selectedSpoke.mismatch);
-  const selectedStyles = TIER_LADDER_STYLES[selectedHasMismatch ? "rose" : selectedSpoke.accent];
-
-  const setModeAndSelection = (nextMode: "coherent" | "incoherent") => {
-    setMode(nextMode);
-
-    if (
-      nextMode === "incoherent" &&
-      !spokes.find((spoke) => spoke.id === selectedSpokeId)?.mismatch
-    ) {
-      setSelectedSpokeId("employer-retirement");
-    }
-  };
-
-  return (
-    <section aria-label="Axiom coherence: eight-spoke diagram showing plan coherence vs incoherence" className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#07111f] shadow-[0_24px_90px_rgba(0,0,0,0.25)] ring-1 ring-emerald-300/10">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.12),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(244,63,94,0.08),transparent_38%)]" />
-      <div className="relative space-y-6 p-5 md:p-7">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-emerald-100">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Axiom Coherence
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-semibold tracking-tight text-white md:text-[2rem]">
-                One story across every document, or a plan that quietly breaks
-              </h3>
-              <p className="max-w-3xl text-sm leading-7 text-slate-300 md:text-[15px]">
-                Toggle between a coherent plan and an incoherent one. The legal
-                documents do not fail because a sentence was ugly. They fail because
-                the controlling instruments point in different directions.
-              </p>
-            </div>
-          </div>
-
-          <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/25 p-1">
-            {(["coherent", "incoherent"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={mode === value}
-                onClick={() => setModeAndSelection(value)}
-                className={cn(
-                  "rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
-                  mode === value
-                    ? value === "coherent"
-                      ? "bg-emerald-400/20 text-emerald-50"
-                      : "bg-rose-400/20 text-rose-50"
-                    : "text-slate-400 hover:text-slate-200",
-                )}
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="rounded-[26px] border border-white/10 bg-black/20 p-4 md:p-5">
-            <div className="relative mx-auto aspect-square w-full max-w-[32rem]">
-              <svg
-                viewBox="0 0 100 100"
-                className="absolute inset-0 h-full w-full"
-                aria-hidden="true"
-              >
-                {spokes.map((spoke) => {
-                  const mismatched = isIncoherent && Boolean(spoke.mismatch);
-                  return (
-                    <motion.g key={spoke.id}>
-                      <motion.line
-                        x1="50"
-                        y1="50"
-                        x2={spoke.x}
-                        y2={spoke.y}
-                        stroke={mismatched ? "rgba(251, 113, 133, 0.9)" : "rgba(52, 211, 153, 0.55)"}
-                        strokeWidth={mismatched ? 1.6 : 1.25}
-                        strokeLinecap="round"
-                        animate={{
-                          strokeOpacity: mismatched ? 1 : 0.7,
-                          strokeWidth: mismatched ? 1.9 : 1.25,
-                        }}
-                        transition={transition}
-                      />
-                      <circle
-                        cx={spoke.x}
-                        cy={spoke.y}
-                        r={mismatched ? 2.5 : 2}
-                        fill={mismatched ? "rgba(251, 113, 133, 0.95)" : "rgba(52, 211, 153, 0.9)"}
-                      />
-                    </motion.g>
-                  );
-                })}
-              </svg>
-
-              <div className="absolute left-1/2 top-1/2 z-10 w-36 -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-white/12 bg-[#081525] px-4 py-5 text-center shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white">
-                  <Users className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <p className="mt-3 text-lg font-semibold text-white">You</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Your domicile, your intended recipients, your plan story.
-                </p>
-              </div>
-
-              {spokes.map((spoke) => {
-                const mismatched = isIncoherent && Boolean(spoke.mismatch);
-                const selected = selectedSpoke.id === spoke.id;
-                const styles = TIER_LADDER_STYLES[mismatched ? "rose" : spoke.accent];
-
-                return (
-                  <button
-                    key={spoke.id}
-                    type="button"
-                    onClick={() => setSelectedSpokeId(spoke.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedSpokeId(spoke.id);
-                      }
-                    }}
-                    style={{ left: `${spoke.x}%`, top: `${spoke.y}%` }}
-                    className={cn(
-                      "absolute z-20 w-28 -translate-x-1/2 -translate-y-1/2 rounded-[20px] border p-3 text-left shadow-[0_14px_32px_rgba(0,0,0,0.18)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f] sm:w-32 md:w-36",
-                      selected
-                        ? styles.activeCard
-                        : mismatched
-                          ? "border-rose-300/30 bg-rose-400/[0.08] hover:border-rose-300/45"
-                          : "border-white/10 bg-[#081525] hover:border-white/20 hover:bg-white/[0.04]",
-                    )}
-                  >
-                    {mismatched ? (
-                      <motion.div
-                        className="absolute inset-0 -z-10 rounded-[20px] bg-rose-500/18 blur-xl"
-                        animate={{ opacity: selected ? 1 : 0.75 }}
-                        transition={transition}
-                      />
-                    ) : null}
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <span className={cn("flex h-8 w-8 items-center justify-center rounded-2xl border", styles.iconWrap)}>
-                        {spoke.icon}
-                      </span>
-                      <span className={cn("rounded-full border px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.14em]", styles.badge)}>
-                        {mismatched ? "Break" : "Aligned"}
-                      </span>
-                    </div>
-                    <p className="text-sm font-semibold leading-5 text-white">{spoke.shortLabel}</p>
-                    <p className="mt-1 text-[11px] leading-4 text-slate-400">{spoke.control}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="rounded-[26px] border border-white/10 bg-black/20 p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/45">
-              Preset state
-            </p>
-            <p className="mt-2 text-xl font-semibold text-white">
-              {mode === "coherent" ? "Coherent" : "Incoherent"}
-            </p>
-            <p className="mt-2 text-sm leading-7 text-slate-300">
-              {mode === "coherent"
-                ? "Every controlling document points to the same people, in the same shares, under the same contingencies."
-                : "Three spokes now break the story: beneficiary override, titling override, and digital unrecoverability."}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {spokes
-                .filter((spoke) => !isIncoherent || spoke.mismatch)
-                .slice(0, isIncoherent ? 8 : 4)
-                .map((spoke) => {
-                  const mismatched = isIncoherent && Boolean(spoke.mismatch);
-                  const styles = TIER_LADDER_STYLES[mismatched ? "rose" : spoke.accent];
-                  return (
-                    <span
-                      key={spoke.id}
-                      className={cn("rounded-full border px-3 py-1 text-xs font-medium", styles.overlayBadge)}
-                    >
-                      {mismatched ? `${spoke.shortLabel} mismatch` : `${spoke.shortLabel} aligned`}
-                    </span>
-                  );
-                })}
-            </div>
-          </div>
-        </div>
-
-        <AnimatePresence initial={false} mode="wait">
-          <motion.div
-            key={`${mode}-${selectedSpoke.id}`}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-            transition={transition}
-            className={cn("rounded-[26px] border p-5 md:p-6", selectedStyles.detailPanel)}
-          >
-            <div className="grid gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className={cn("rounded-full border px-3 py-1 text-xs font-semibold", selectedStyles.badge)}>
-                    {selectedSpoke.label}
-                  </span>
-                  <span className="text-sm text-slate-300">{selectedSpoke.control}</span>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                  <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", selectedStyles.detailAccent)}>
-                    What this spoke is showing
-                  </p>
-                  <p className="mt-2 text-sm leading-7 text-slate-100">
-                    {isIncoherent
-                      ? selectedSpoke.incoherentNarrative
-                      : selectedSpoke.coherentNarrative}
-                  </p>
-                </div>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", selectedStyles.detailAccent)}>
-                      Catching subagent
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-200">
-                      <span className="font-mono text-cyan-200">{selectedSpoke.subagent}</span>
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", selectedStyles.detailAccent)}>
-                      Controlling document
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-200">{selectedSpoke.control}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", selectedStyles.detailAccent)}>
-                  Failure mode
-                </p>
-                {isIncoherent && selectedSpoke.mismatch ? (
-                  <div className="mt-3 space-y-3">
-                    <div className="rounded-2xl border border-rose-300/15 bg-rose-400/[0.08] p-3">
-                      <p className="text-sm font-semibold text-rose-50">{selectedSpoke.mismatch.title}</p>
-                      <p className="mt-1 text-sm leading-6 text-rose-100/85">{selectedSpoke.mismatch.impact}</p>
-                    </div>
-                    <p className="text-sm leading-6 text-slate-200">
-                      <span className="font-semibold text-white">{selectedSpoke.mismatch.axiom}</span> is the reason this breaks: the legally controlling instrument beats the story the will was trying to tell.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="mt-3 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.08] p-3">
-                    <p className="text-sm font-semibold text-emerald-50">No mismatch in this preset</p>
-                    <p className="mt-1 text-sm leading-6 text-slate-200">
-                      This spoke remains aligned, which is exactly why plan failure is hard to spot casually. One or two silent overrides are enough.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </section>
-  );
-}
-
-const ACCENT_FOCUS_RINGS: Record<TierAccentKey, string> = {
-  amber: "focus-visible:ring-amber-300/70",
-  sky: "focus-visible:ring-sky-300/70",
-  emerald: "focus-visible:ring-emerald-300/70",
-  violet: "focus-visible:ring-violet-300/70",
-  rose: "focus-visible:ring-rose-300/70",
-};
-
-export function IntakePhasesViz() {
-  const prefersReducedMotion = useReducedMotion();
-  const [focusedIndex, setFocusedIndex] = useState(0);
-  const [drilledIndex, setDrilledIndex] = useState(0);
-  const [scrollActiveIndex, setScrollActiveIndex] = useState<number | null>(null);
-  const [scrollSyncReady, setScrollSyncReady] = useState(false);
-  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  type IntakePhaseItem = {
-    id: string;
-    number: number;
-    name: string;
-    minutes: "5 min" | "10 min" | "15 min";
-    question: string;
-    artifact: string;
-    branch: string;
-    icon: ReactNode;
-    accent: TierAccentKey;
-  };
-
-  const intakePhases: IntakePhaseItem[] = [
-    {
-      id: "orientation",
-      number: 1,
-      name: "Orientation",
-      minutes: "5 min",
-      question: "Why are you doing this now, and what triggered it?",
-      artifact: "Orientation notes + disclaimer acknowledgment in intake-record.md",
-      branch: "If prior documents exist, route into existing-plan-audit; if timing is acute, escalate to urgent-bedside-signing.",
-      icon: <Compass className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "sky",
-    },
-    {
-      id: "people",
-      number: 2,
-      name: "People",
-      minutes: "10 min",
-      question: "Who are all the people the plan has to protect, exclude, or coordinate around?",
-      artifact: "People map appended to intake-record.md",
-      branch: "If minors, addiction, disability, estrangement, or non-citizen family facts appear, raise complexity overlays early.",
-      icon: <Users className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "amber",
-    },
-    {
-      id: "assets-liabilities",
-      number: 3,
-      name: "Assets & Liabilities",
-      minutes: "15 min",
-      question: "What do you own, what do you owe, and how is every meaningful asset titled?",
-      artifact: "Asset Inventory with titling notes, plus red-flag-triage.md if a critical mismatch appears",
-      branch: "If business interests, concentrated equity, crypto, or out-of-state real estate appear, bump later routing and specialty checks.",
-      icon: <Wallet className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "emerald",
-    },
-    {
-      id: "beneficiary-audit",
-      number: 4,
-      name: "Beneficiary Audit",
-      minutes: "10 min",
-      question: "What do the beneficiary forms, deeds, and contracts actually say right now?",
-      artifact: "beneficiary-form-audit.md, or a document-acquisition plan if the forms are missing",
-      branch: "If any account owner cannot produce the actual form, stop designing and queue document acquisition first.",
-      icon: <FileCheck className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "violet",
-    },
-    {
-      id: "family-dynamics",
-      number: 5,
-      name: "Family Dynamics",
-      minutes: "10 min",
-      question: "Where will the human conflict, contest risk, or vulnerability come from if nothing is clarified now?",
-      artifact: "red-flag-triage.md plus Letter of Wishes / Litigation Risk memo notes in the user’s own words",
-      branch: "If blended family, vulnerable heir, government-benefit exposure, or likely contest risk appears, load those overlays immediately.",
-      icon: <GitBranch className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "rose",
-    },
-    {
-      id: "goals-values",
-      number: 6,
-      name: "Goals & Values",
-      minutes: "15 min",
-      question: "What outcome would feel fair to you, even if the documents never used that exact wording?",
-      artifact: "Goals statement + Decision Ledger explaining why the plan choices were made",
-      branch: "If lumpy assets, charitable intent, behavior incentives, or fairness-not-equality themes appear, flag design-phase branch points.",
-      icon: <Target className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "amber",
-    },
-    {
-      id: "incapacity",
-      number: 7,
-      name: "Incapacity",
-      minutes: "10 min",
-      question: "Who decides when you cannot, and what instructions should bind them?",
-      artifact: "Incapacity package design + POA agent instructions",
-      branch: "If dementia fears, Ulysses-clause requests, or medical-agent disagreement appear, flag for state-specific attorney review.",
-      icon: <HeartPulse className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "sky",
-    },
-    {
-      id: "jurisdiction",
-      number: 8,
-      name: "Jurisdiction",
-      minutes: "5 min",
-      question: "Which state or country actually governs this plan, these assets, and these execution formalities?",
-      artifact: "Domicile Audit with ancillary-probate and situs notes",
-      branch: "If multiple states, recent moves, or foreign assets show up, trigger cross-state domicile and local-formality checks.",
-      icon: <MapPinned className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "emerald",
-    },
-    {
-      id: "wealth-tier-routing",
-      number: 9,
-      name: "Wealth-Tier Routing",
-      minutes: "5 min",
-      question: "Given the net worth and complexity overlays, what tier of planning does this household really need?",
-      artifact: "Tier-routing note feeding the Plan Report, Tax Exposure Analysis, and attorney handoff queue",
-      branch: "If the overlay stack bumps the client into a higher tier, upgrade the toolset before design starts.",
-      icon: <Waypoints className="h-4.5 w-4.5" aria-hidden="true" />,
-      accent: "violet",
-    },
-  ];
-
-  const activeIndex = scrollActiveIndex ?? focusedIndex;
-  const activePhase = intakePhases[activeIndex];
-  const drilledPhase = intakePhases[drilledIndex];
-  const activeStyles = TIER_LADDER_STYLES[activePhase.accent];
-  const drilledStyles = TIER_LADDER_STYLES[drilledPhase.accent];
-  const transition = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 280, damping: 28 };
-
-  useEffect(() => {
-    if (typeof document === "undefined" || typeof IntersectionObserver === "undefined") {
-      return;
-    }
-
-    const phaseRatios = new Map<number, number>();
-    let observer: IntersectionObserver | null = null;
-    let mutationObserver: MutationObserver | null = null;
-
-    const updateFromRatios = () => {
-      if (phaseRatios.size === 0) {
-        setScrollActiveIndex(null);
-        return;
-      }
-
-      const [bestPhase] = [...phaseRatios.entries()].sort(
-        (a, b) => b[1] - a[1] || b[0] - a[0],
-      )[0];
-
-      setScrollActiveIndex(bestPhase - 1);
-    };
-
-    const attachMarkers = () => {
-      const markers = [...document.querySelectorAll<HTMLElement>("[data-intake-phase]")].filter(
-        (node) => Number.isFinite(Number(node.dataset.intakePhase)),
-      );
-
-      if (markers.length === 0) {
-        return false;
-      }
-
-      observer?.disconnect();
-      phaseRatios.clear();
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const phaseNumber = Number(
-              (entry.target as HTMLElement).dataset.intakePhase,
-            );
-            if (!Number.isFinite(phaseNumber)) return;
-
-            if (entry.isIntersecting) {
-              phaseRatios.set(phaseNumber, entry.intersectionRatio || 0.01);
-            } else {
-              phaseRatios.delete(phaseNumber);
-            }
-          });
-
-          updateFromRatios();
-        },
-        {
-          rootMargin: "-34% 0px -44% 0px",
-          threshold: [0, 0.2, 0.35, 0.55, 0.8],
-        },
-      );
-
-      markers.forEach((marker) => observer?.observe(marker));
-      setScrollSyncReady(true);
-      return true;
-    };
-
-    if (!attachMarkers() && document.body) {
-      mutationObserver = new MutationObserver(() => {
-        if (attachMarkers()) {
-          mutationObserver?.disconnect();
-          mutationObserver = null;
-        }
-      });
-
-      mutationObserver.observe(document.body, { childList: true, subtree: true });
-    }
-
-    return () => {
-      observer?.disconnect();
-      mutationObserver?.disconnect();
-    };
-  }, []);
-
-  const moveFocus = (nextIndex: number) => {
-    setFocusedIndex(nextIndex);
-    buttonRefs.current[nextIndex]?.focus();
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      moveFocus((index + 1) % intakePhases.length);
-      return;
-    }
-
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      moveFocus((index - 1 + intakePhases.length) % intakePhases.length);
-      return;
-    }
-
-    if (event.key === "Home") {
-      event.preventDefault();
-      moveFocus(0);
-      return;
-    }
-
-    if (event.key === "End") {
-      event.preventDefault();
-      moveFocus(intakePhases.length - 1);
-      return;
-    }
-
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      setDrilledIndex(index);
-      setFocusedIndex(index);
-    }
-  };
-
-  return (
-    <section aria-label="Intake phases: nine-phase adaptive workflow" className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#07111f] shadow-[0_24px_90px_rgba(0,0,0,0.25)] ring-1 ring-sky-300/10">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.08),transparent_38%)]" />
-      <div className="relative space-y-6 p-5 md:p-7">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/20 bg-sky-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-sky-100">
-              <Waypoints className="h-3.5 w-3.5" aria-hidden="true" />
-              Intake Phases
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-semibold tracking-tight text-white md:text-[2rem]">
-                The nine-phase intake flow, synced to the Maya walkthrough
-              </h3>
-              <p className="max-w-3xl text-sm leading-7 text-slate-300 md:text-[15px]">
-                The skill does not jump straight to drafting. It moves through nine
-                phases in order, writing artifacts as facts harden and only escalating
-                tier or specialty logic when the earlier evidence actually supports it.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-300">
-                  <span className="text-sky-400">9</span> phases
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-300">
-                  <span className="text-emerald-400">~85</span> min total
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-300">
-                  <span className="text-amber-400">9</span> artifacts
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/45">
-              Narrative sync
-            </p>
-            <div className="mt-2 flex items-center gap-2">
-              <div className="flex gap-0.5" aria-hidden="true">
-                {intakePhases.map((_, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "h-1 w-3 rounded-full transition-colors duration-200",
-                      i === activeIndex ? "bg-sky-400" : i <= activeIndex ? "bg-sky-400/30" : "bg-white/10",
-                    )}
-                  />
-                ))}
-              </div>
-              <p className="text-sm font-medium text-white">
-                {scrollSyncReady && scrollActiveIndex !== null
-                  ? `Phase ${activePhase.number}`
-                  : "Manual mode"}
-              </p>
-            </div>
-            <p className="mt-1 text-xs leading-5 text-slate-400" role="status" aria-live="polite">
-              {scrollSyncReady
-                ? "Scroll-linked to the Maya narrative below."
-                : "Click or arrow-key into any phase node."}
-            </p>
-          </div>
-        </div>
-
-        <div className="relative">
-          <div className="pointer-events-none absolute left-12 right-12 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-white/15 to-transparent xl:block" />
-          <div role="tablist" aria-label="Intake phases" aria-orientation="horizontal" className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
-            {intakePhases.map((phase, index) => {
-              const isFocused = index === focusedIndex;
-              const isActive = index === activeIndex;
-              const isDrilled = index === drilledIndex;
-              const styles = TIER_LADDER_STYLES[phase.accent];
-
-              return (
-                <button
-                  key={phase.id}
-                  id={`intake-tab-${phase.id}`}
-                  ref={(node) => {
-                    buttonRefs.current[index] = node;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={isDrilled}
-                  aria-controls="intake-drill-panel"
-                  aria-label={`Phase ${phase.number}: ${phase.name} — ${phase.minutes}`}
-                  tabIndex={isFocused ? 0 : -1}
-                  aria-current={isActive ? "step" : undefined}
-                  onClick={() => {
-                    setFocusedIndex(index);
-                    setDrilledIndex(index);
-                    navigator.vibrate?.(8);
-                  }}
-                  onFocus={() => setFocusedIndex(index)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                  className={cn(
-                    "relative min-h-[3rem] cursor-pointer rounded-[22px] border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
-                    isActive
-                      ? cn(styles.activeCard, ACCENT_FOCUS_RINGS[phase.accent])
-                      : isDrilled
-                        ? cn("border-white/20 bg-white/[0.08] hover:bg-white/[0.10]", ACCENT_FOCUS_RINGS[phase.accent])
-                        : cn("border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]", !prefersReducedMotion && "hover:scale-[1.02] active:scale-[0.98]", ACCENT_FOCUS_RINGS[phase.accent]),
-                  )}
-                >
-                  <div className="mb-4 flex items-center justify-between gap-2">
-                    <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", styles.badge)}>
-                      {phase.number}
-                    </span>
-                    <span className={cn("flex h-9 w-9 items-center justify-center rounded-2xl border", styles.iconWrap)}>
-                      {phase.icon}
-                    </span>
-                  </div>
-                  <p className="text-sm font-semibold leading-5 text-white">{phase.name}</p>
-                  <p className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
-                    {phase.minutes}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {isActive ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-white">
-                        <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
-                        In view
-                      </span>
-                    ) : null}
-                    {isDrilled ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/20 px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-200">
-                        <span className="h-1.5 w-1.5 rounded-full bg-violet-400" aria-hidden="true" />
-                        Detail
-                      </span>
-                    ) : null}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-slate-500" aria-hidden="true">
-            <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" /> = scroll-linked
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-400" /> = detail open
-            </span>
-            <span className="inline sm:hidden">Tap any phase to explore</span>
-            <span className="hidden sm:inline">Arrow keys to navigate · Enter to drill</span>
-          </div>
-        </div>
-
-        <AnimatePresence initial={false} mode="wait">
-          <motion.div
-            id="intake-drill-panel"
-            role="tabpanel"
-            aria-labelledby={`intake-tab-${drilledPhase.id}`}
-            key={drilledPhase.id}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-            transition={transition}
-            className={cn("rounded-[26px] border p-5 md:p-6", drilledStyles.detailPanel)}
-          >
-            <div className="grid gap-5 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className={cn("rounded-full border px-3 py-1 text-xs font-semibold", drilledStyles.badge)}>
-                    Phase {drilledPhase.number}
-                  </span>
-                  <span className="text-sm text-slate-300">{drilledPhase.name}</span>
-                  <span className="text-sm text-slate-500">·</span>
-                  <span className="text-sm text-slate-300">{drilledPhase.minutes}</span>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                  <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", drilledStyles.detailAccent)}>
-                    Opening question
-                  </p>
-                  <p className="mt-2 text-base font-medium italic leading-7 text-slate-50">&ldquo;{drilledPhase.question}&rdquo;</p>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", drilledStyles.detailAccent)}>
-                      Typical artifact
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-200">{drilledPhase.artifact}</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", drilledStyles.detailAccent)}>
-                      Branch point
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-200">{drilledPhase.branch}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", activeStyles.detailAccent)}>
-                  What the scroll-linked highlighter is seeing
-                </p>
-                <div className="mt-3 space-y-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Narrative phase</p>
-                    <p className="mt-1 text-sm font-semibold text-white">
-                      Phase {activePhase.number} · {activePhase.name}
-                    </p>
-                    <p className="mt-1 text-sm leading-6 text-slate-300">
-                      {scrollActiveIndex !== null
-                        ? "This node is following the currently visible Maya marker in the article body."
-                        : "No intake-phase markers are currently visible, so the highlight falls back to your local selection."}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Drill panel</p>
-                    <p className="mt-1 text-sm font-semibold text-white">
-                      Phase {drilledPhase.number} · {drilledPhase.name}
-                    </p>
-                    <p className="mt-1 text-sm leading-6 text-slate-300">
-                      Click or keyboard into any node to inspect its opening question, artifact, and branch logic without losing the scroll sync.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
       </div>
     </section>
   );
@@ -2012,9 +1142,15 @@ function deliverablePath(leaf: DeliverableLeaf) {
   return `${leaf.folder}/${leaf.file}`;
 }
 
-// Below `lg`, an expanded folder shows this many rows before "Show all" (the
+// Below `lg`, an open folder shows this many rows before "Show all" (the
 // selected file is always kept visible so the inline detail panel has a home).
 const COMPACT_LEAF_CAP = 8;
+
+const ALL_FOLDERS_OPEN: Record<DeliverableFolder, boolean> = {
+  intake: true,
+  analyses: true,
+  deliverables: true,
+};
 
 export function DeliverablesTreeViz() {
   const prefersReducedMotion = useReducedMotion();
@@ -2023,19 +1159,13 @@ export function DeliverablesTreeViz() {
   const [modeFilter, setModeFilter] = useState<"all" | DeliverableMode>("all");
   const [query, setQuery] = useState("");
   const [selectedPath, setSelectedPath] = useState("deliverables/if-i-die-tomorrow.md");
-  // Below `lg` the tree stacks above/around the detail panel, so only the
-  // folder holding the default selection starts open; at `lg+` all three do.
-  const [expandedFolders, setExpandedFolders] = useState<Record<DeliverableFolder, boolean>>(() =>
-    isCompact
-      ? { intake: false, analyses: false, deliverables: true }
-      : { intake: true, analyses: true, deliverables: true },
-  );
+  const [expandedFolders, setExpandedFolders] = useState(ALL_FOLDERS_OPEN);
   const [showAllFolders, setShowAllFolders] = useState<Record<DeliverableFolder, boolean>>({
     intake: false,
     analyses: false,
     deliverables: false,
   });
-  const treeItemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const rowRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const transition = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 260, damping: 26 };
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -2091,152 +1221,37 @@ export function DeliverablesTreeViz() {
     [filteredLeaves, isCompact, showAllFolders, selectedLeafPath],
   );
   const spotlightLeaves = deliverableTreeLeaves.filter((leaf) => leaf.spotlight);
-  const visibleTreeIds = useMemo(
-    () =>
-      groupedLeaves.flatMap(({ folder, shownLeaves }) => [
-        `folder:${folder}`,
-        ...(expandedFolders[folder]
-          ? shownLeaves.map((leaf) => `leaf:${deliverablePath(leaf)}`)
-          : []),
-      ]),
-    [expandedFolders, groupedLeaves],
-  );
   const folderCounts = DELIVERABLE_FOLDERS.map(
     (folder) => deliverableTreeLeaves.filter((leaf) => leaf.folder === folder).length,
   );
   const totalsLabel = `${folderCounts.join(" + ")} = ${deliverableTreeLeaves.length}`;
 
-  const focusTreeItem = (itemId: string) => {
-    treeItemRefs.current[itemId]?.focus();
+  // A new filter reopens every folder: a match inside a closed one looks like no match.
+  const changeCategory = (category: "all" | DeliverableFolder) => {
+    setCategoryFilter(category);
+    setExpandedFolders(ALL_FOLDERS_OPEN);
+  };
+  const changeMode = (mode: "all" | DeliverableMode) => {
+    setModeFilter(mode);
+    setExpandedFolders(ALL_FOLDERS_OPEN);
+  };
+  const changeQuery = (text: string) => {
+    setQuery(text);
+    setExpandedFolders(ALL_FOLDERS_OPEN);
   };
 
-  const moveTreeFocus = (itemId: string, delta: number) => {
-    if (visibleTreeIds.length === 0) {
-      return;
-    }
-
-    const currentIndex = visibleTreeIds.indexOf(itemId);
-
-    if (currentIndex === -1) {
-      return;
-    }
-
-    const nextIndex =
-      (currentIndex + delta + visibleTreeIds.length) % visibleTreeIds.length;
-    focusTreeItem(visibleTreeIds[nextIndex]);
-  };
-
-  const setFolderExpanded = (
-    folder: DeliverableFolder,
-    nextExpanded?: boolean,
-  ) => {
-    setExpandedFolders((current) => ({
-      ...current,
-      [folder]:
-        nextExpanded === undefined ? !current[folder] : nextExpanded,
-    }));
-  };
-
-  const handleFolderKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    folder: DeliverableFolder,
-    leaves: DeliverableLeaf[],
-  ) => {
-    const itemId = `folder:${folder}`;
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      moveTreeFocus(itemId, 1);
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      moveTreeFocus(itemId, -1);
-      return;
-    }
-
-    if (event.key === "Home") {
-      event.preventDefault();
-      focusTreeItem(visibleTreeIds[0] ?? itemId);
-      return;
-    }
-
-    if (event.key === "End") {
-      event.preventDefault();
-      focusTreeItem(visibleTreeIds[visibleTreeIds.length - 1] ?? itemId);
-      return;
-    }
-
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      if (!expandedFolders[folder]) {
-        setFolderExpanded(folder, true);
-        return;
-      }
-
-      const firstLeaf = leaves[0];
-      if (firstLeaf) {
-        focusTreeItem(`leaf:${deliverablePath(firstLeaf)}`);
-      }
-      return;
-    }
-
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      if (expandedFolders[folder]) {
-        setFolderExpanded(folder, false);
-      }
-      return;
-    }
-
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      setFolderExpanded(folder);
-    }
-  };
-
-  const handleLeafKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    path: string,
-    folder: DeliverableFolder,
-  ) => {
-    const itemId = `leaf:${path}`;
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      moveTreeFocus(itemId, 1);
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      moveTreeFocus(itemId, -1);
-      return;
-    }
-
-    if (event.key === "Home") {
-      event.preventDefault();
-      focusTreeItem(visibleTreeIds[0] ?? itemId);
-      return;
-    }
-
-    if (event.key === "End") {
-      event.preventDefault();
-      focusTreeItem(visibleTreeIds[visibleTreeIds.length - 1] ?? itemId);
-      return;
-    }
-
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      focusTreeItem(`folder:${folder}`);
-      return;
-    }
-
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
+  // The spotlight cards sit below the whole list, so take the reader to the file.
+  const showInTree = (leaf: DeliverableLeaf) => {
+    const path = deliverablePath(leaf);
+    flushSync(() => {
+      setCategoryFilter("all");
+      setModeFilter("all");
+      changeQuery("");
       setSelectedPath(path);
-    }
+    });
+    const row = rowRefs.current[path];
+    row?.scrollIntoView({ block: "center" });
+    row?.focus({ preventScroll: true });
   };
 
   // The detail panel: inline under the selected file below `lg` (accordion),
@@ -2303,7 +1318,8 @@ export function DeliverablesTreeViz() {
   ) : null;
 
   return (
-    <section aria-label="Deliverables tree: 45-artifact folder structure with filtering" className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#07111f] shadow-[0_24px_90px_rgba(0,0,0,0.25)] ring-1 ring-violet-300/10">
+    // overflow-clip, not -hidden: `hidden` would stop the detail panel from sticking.
+    <section aria-label="Deliverables tree: 45-artifact folder structure with filtering" className="relative overflow-clip rounded-[28px] border border-white/10 bg-[#07111f] shadow-[0_24px_90px_rgba(0,0,0,0.25)] ring-1 ring-violet-300/10">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.12),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.08),transparent_38%)]" />
       <div className="relative space-y-6 p-5 md:p-7">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -2349,7 +1365,7 @@ export function DeliverablesTreeViz() {
               </span>
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => changeQuery(event.target.value)}
                 placeholder="Search files, snippets, modes, or subagents"
                 aria-describedby="deliverables-filter-count"
                 className="mt-2 w-full rounded-[8px] border border-white/10 bg-[#081525] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus-visible:border-violet-300/60 focus-visible:ring-2 focus-visible:ring-violet-300/70"
@@ -2374,7 +1390,7 @@ export function DeliverablesTreeViz() {
                       key={filter}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setCategoryFilter(filter)}
+                      onClick={() => changeCategory(filter)}
                       className={cn(
                         "inline-flex min-h-10 items-center rounded-[8px] border px-3 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                         active
@@ -2402,7 +1418,7 @@ export function DeliverablesTreeViz() {
                     key={filter.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setModeFilter(filter.id)}
+                    onClick={() => changeMode(filter.id)}
                     className={cn(
                       "inline-flex min-h-10 items-center rounded-[8px] border px-3 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                       active
@@ -2429,8 +1445,8 @@ export function DeliverablesTreeViz() {
                   my-estate-plan/
                 </p>
                 <p id="deliverables-filter-count" className="mt-1 text-sm text-slate-300" role="status" aria-live="polite">
-                  Showing <span className="font-semibold text-white">{filteredLeaves.length}</span> of{" "}
-                  <span className="font-semibold text-white">{deliverableTreeLeaves.length}</span> files
+                  <span className="font-semibold text-white">{filteredLeaves.length}</span> of{" "}
+                  <span className="font-semibold text-white">{deliverableTreeLeaves.length}</span> files match
                 </p>
               </div>
               <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300">
@@ -2439,25 +1455,20 @@ export function DeliverablesTreeViz() {
             </div>
 
             {groupedLeaves.length > 0 ? (
-              <div role="tree" aria-label="Estate planning deliverables folder tree" className="space-y-4">
+              <ul aria-label="Estate planning deliverables by folder" className="space-y-4">
                 {groupedLeaves.map(({ folder, leaves, shownLeaves, hiddenCount }) => {
                   const meta = DELIVERABLE_FOLDER_META[folder];
                   const groupId = `deliverables-tree-group-${folder}`;
                   const isFolderExpanded = expandedFolders[folder];
                   return (
-                    <div key={folder} className="rounded-[8px] border border-white/10 bg-white/[0.025] p-3">
+                    <li key={folder} className="rounded-[8px] border border-white/10 bg-white/[0.025] p-3">
                       <button
                         type="button"
-                        role="treeitem"
                         aria-expanded={isFolderExpanded}
-                        aria-level={1}
-                        aria-selected={selectedLeaf?.folder === folder}
-                        aria-owns={isFolderExpanded ? groupId : undefined}
-                        ref={(node) => {
-                          treeItemRefs.current[`folder:${folder}`] = node;
-                        }}
-                        onClick={() => setFolderExpanded(folder)}
-                        onKeyDown={(event) => handleFolderKeyDown(event, folder, shownLeaves)}
+                        aria-controls={isFolderExpanded ? groupId : undefined}
+                        onClick={() =>
+                          setExpandedFolders((current) => ({ ...current, [folder]: !current[folder] }))
+                        }
                         className="flex w-full min-h-[2.75rem] cursor-pointer items-center justify-between gap-3 rounded-[8px] border border-transparent px-2 py-2 text-left transition-all duration-150 hover:bg-white/[0.04] focus:outline-none focus-visible:border-white/15 focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]"
                       >
                         <span className="flex min-w-0 items-center gap-2 text-white">
@@ -2472,29 +1483,28 @@ export function DeliverablesTreeViz() {
                           <FolderTree className={cn("h-4 w-4 shrink-0", meta.accent)} aria-hidden="true" />
                           <span className="font-mono text-sm">{meta.title}</span>
                         </span>
-                        <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", meta.badge)}>
-                          {shownLeaves.length} of {leaves.length} shown
+                        <span className={cn("shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold", meta.badge)}>
+                          {leaves.length} {leaves.length === 1 ? "file" : "files"}
                         </span>
                       </button>
 
                       {isFolderExpanded ? (
-                        <div id={groupId} role="group" className="mt-3 space-y-2 border-l border-white/10 pl-3">
+                        <ul id={groupId} className="mt-3 space-y-2 border-l border-white/10 pl-3">
                           {shownLeaves.map((leaf) => {
                             const path = deliverablePath(leaf);
                             const selected = selectedLeafPath === path;
                             const modeSummary = summarizeDeliverableModes(leaf.modes);
                             return (
-                              <Fragment key={path}>
+                              <li key={path}>
                                 <button
                                   type="button"
-                                  role="treeitem"
-                                  aria-level={2}
-                                  aria-selected={selected}
+                                  aria-pressed={selected}
                                   ref={(node) => {
-                                    treeItemRefs.current[`leaf:${path}`] = node;
+                                    rowRefs.current[path] = node;
                                   }}
-                                  onClick={() => setSelectedPath(path)}
-                                  onKeyDown={(event) => handleLeafKeyDown(event, path, leaf.folder)}
+                                  onClick={(event) =>
+                                    updateInPlace(event.currentTarget, () => setSelectedPath(path))
+                                  }
                                   className={cn(
                                     "w-full min-h-[2.75rem] cursor-pointer rounded-[8px] border p-3 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
                                     selected
@@ -2518,10 +1528,10 @@ export function DeliverablesTreeViz() {
                                   </span>
                                 </button>
                                 {isCompact && selected ? detailPanel : null}
-                              </Fragment>
+                              </li>
                             );
                           })}
-                        </div>
+                        </ul>
                       ) : null}
 
                       {isFolderExpanded && hiddenCount > 0 ? (
@@ -2536,10 +1546,10 @@ export function DeliverablesTreeViz() {
                           <span className="text-slate-500">(+{hiddenCount})</span>
                         </button>
                       ) : null}
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             ) : (
               <div className="rounded-[8px] border border-white/10 bg-white/[0.03] p-6 text-center">
                 <p className="text-sm font-semibold text-white">No files match those filters.</p>
@@ -2550,10 +1560,13 @@ export function DeliverablesTreeViz() {
             )}
           </div>
 
+          {/* Follows the reader down the list, which is several screens tall. */}
           {!isCompact ? (
-            <AnimatePresence initial={false} mode="wait">
-              {detailPanel}
-            </AnimatePresence>
+            <div className="sticky top-24 self-start">
+              <AnimatePresence initial={false} mode="wait">
+                {detailPanel}
+              </AnimatePresence>
+            </div>
           ) : null}
         </div>
 
@@ -2564,14 +1577,7 @@ export function DeliverablesTreeViz() {
               <button
                 key={deliverablePath(leaf)}
                 type="button"
-                onClick={() => {
-                  setCategoryFilter("all");
-                  setModeFilter("all");
-                  setQuery("");
-                  setExpandedFolders((current) => ({ ...current, [leaf.folder]: true }));
-                  setShowAllFolders((current) => ({ ...current, [leaf.folder]: true }));
-                  setSelectedPath(deliverablePath(leaf));
-                }}
+                onClick={() => showInTree(leaf)}
                 className={cn(
                   "cursor-pointer rounded-[8px] border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07111f]",
                   !prefersReducedMotion && "hover:scale-[1.02] active:scale-[0.98]",
@@ -3561,56 +2567,56 @@ const WORKING_FOLDER_INPUT_FILES: WorkingFolderInputFile[] = [
     id: "tax-return",
     name: "2024-tax-return.pdf",
     status: "you already have this",
-    reason: "It anchors the household facts, state context, and income picture the drafts need to reflect accurately.",
+    reason: "Your household, home state and income, for every draft.",
     kind: "document",
   },
   {
     id: "retirement",
     name: "401k-statement.pdf",
     status: "5 min to find",
-    reason: "The skill uses this for the beneficiary audit, one of the most common ways estate plans quietly go wrong.",
+    reason: "Goes to whoever its beneficiary form names, whatever your will says.",
     kind: "document",
   },
   {
     id: "old-will",
     name: "will-2011.pdf",
     status: "you already have this",
-    reason: "An older will shows what you still want, what changed, and which stale assumptions need to be retired.",
+    reason: "Shows what you still want and what has changed.",
     kind: "document",
   },
   {
     id: "insurance",
     name: "life-insurance-policy.pdf",
     status: "5 min to find",
-    reason: "Insurance payout details shape the liquidity plan and reveal another place where beneficiary designations matter.",
+    reason: "How much cash there will be, and another beneficiary form to check.",
     kind: "document",
   },
   {
     id: "deed",
     name: "deed.pdf",
     status: "you already have this",
-    reason: "The deed tells the skill how the house is titled, which is central to probate-avoidance and trust-funding decisions.",
+    reason: "Shows how the house is titled, which affects probate and trusts.",
     kind: "document",
   },
   {
     id: "passport",
     name: "passport.jpg",
     status: "you already have this",
-    reason: "An ID image helps verify the exact legal name spelling that should carry through every draft and handoff note.",
+    reason: "The exact spelling of your legal name.",
     kind: "image",
   },
   {
     id: "bank-accounts",
     name: "bank-accounts.txt",
     status: "5 min to find",
-    reason: "A rough account list gives the attorney handoff packet a usable asset index instead of forcing someone to reconstruct it later.",
+    reason: "A rough list is enough, so nobody has to piece it together later.",
     kind: "secure",
   },
   {
     id: "crypto-wallets",
     name: "crypto-wallets.txt",
     status: "5 min to find",
-    reason: "Self-custody assets need explicit inventory and access notes so they do not disappear in an otherwise polished plan.",
+    reason: "Which wallets exist and where the recovery instructions are. Never the seed phrase.",
     kind: "secure",
   },
 ];
@@ -3659,25 +2665,8 @@ function renderWorkingFolderIcon(kind: WorkingFolderInputFile["kind"]): ReactNod
 export function WorkingFolderViz() {
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  // The two connector loops (below xl) only run while the viz is near the viewport.
+  // The two connector loops only run while the viz is near the viewport.
   const connectorsInView = useInView(sectionRef, { margin: "200px 0px 200px 0px" });
-  const [activeInputId, setActiveInputId] = useState(
-    WORKING_FOLDER_INPUT_FILES[0]?.id ?? "",
-  );
-  // Hover previews should not be announced; only click/keyboard selection is.
-  const [inputSelectionIntent, setInputSelectionIntent] = useState<"hover" | "explicit">("explicit");
-  const [expandedOutputId, setExpandedOutputId] = useState<string | null>(
-    WORKING_FOLDER_OUTPUT_FOLDERS[0]?.id ?? null,
-  );
-
-  const activeInput =
-    WORKING_FOLDER_INPUT_FILES.find((file) => file.id === activeInputId) ??
-    WORKING_FOLDER_INPUT_FILES[0];
-
-  const selectInput = (fileId: string, intent: "hover" | "explicit") => {
-    setActiveInputId(fileId);
-    setInputSelectionIntent(intent);
-  };
 
   const connectorAnimate =
     prefersReducedMotion || !connectorsInView
@@ -3749,82 +2738,44 @@ export function WorkingFolderViz() {
                     email, cloud storage, or a scanner app already.
                   </p>
                 </div>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
+                <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
                   {WORKING_FOLDER_INPUT_FILES.length} inputs
                 </span>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {WORKING_FOLDER_INPUT_FILES.map((file) => {
-                  const isActive = activeInputId === file.id;
-
-                  return (
-                    <button
-                      key={file.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onMouseEnter={() => selectInput(file.id, "hover")}
-                      onFocus={() => selectInput(file.id, "explicit")}
-                      onClick={() => selectInput(file.id, "explicit")}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          selectInput(file.id, "explicit");
-                        }
-                      }}
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {WORKING_FOLDER_INPUT_FILES.map((file) => (
+                  <li
+                    key={file.id}
+                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.035] px-3.5 py-3"
+                  >
+                    <span
                       className={cn(
-                        "flex min-h-[56px] w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950",
-                        isActive
-                          ? "border-cyan-300/50 bg-cyan-400/[0.12] text-white"
-                          : "border-white/10 bg-white/[0.035] text-slate-100 hover:border-white/20 hover:bg-white/[0.06]",
+                        "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border",
+                        file.kind === "secure"
+                          ? "border-emerald-300/25 bg-emerald-400/[0.12] text-emerald-200"
+                          : file.kind === "image"
+                            ? "border-fuchsia-300/25 bg-fuchsia-400/[0.12] text-fuchsia-200"
+                            : "border-sky-300/25 bg-sky-400/[0.12] text-sky-200",
                       )}
                     >
-                      <span
+                      {renderWorkingFolderIcon(file.kind)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-semibold text-white">{file.name}</p>
+                      <p
                         className={cn(
-                          "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border",
-                          file.kind === "secure"
-                            ? "border-emerald-300/25 bg-emerald-400/[0.12] text-emerald-200"
-                            : file.kind === "image"
-                              ? "border-fuchsia-300/25 bg-fuchsia-400/[0.12] text-fuchsia-200"
-                              : "border-sky-300/25 bg-sky-400/[0.12] text-sky-200",
+                          "mt-1 text-xs font-semibold",
+                          file.status === "you already have this" ? "text-emerald-200" : "text-amber-200",
                         )}
                       >
-                        {renderWorkingFolderIcon(file.kind)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-white">
-                          {file.name}
-                        </span>
-                        <span
-                          className={cn(
-                            "mt-1 inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.12em]",
-                            file.status === "you already have this"
-                              ? "border-emerald-300/25 bg-emerald-400/[0.10] text-emerald-100"
-                              : "border-amber-300/25 bg-amber-300/[0.10] text-amber-100",
-                          )}
-                        >
-                          {file.status}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                aria-live={inputSelectionIntent === "explicit" ? "polite" : "off"}
-                className="mt-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.08] p-4"
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">
-                  Why the skill uses this
-                </p>
-                <p className="mt-2 text-sm font-semibold text-white">
-                  {activeInput?.name}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-200">
-                  {activeInput?.reason}
-                </p>
-              </div>
+                        {file.status}
+                      </p>
+                      <p className="mt-1.5 text-sm leading-6 text-slate-300">{file.reason}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
 
@@ -3955,109 +2906,54 @@ export function WorkingFolderViz() {
                     What comes back
                   </p>
                   <p className="mt-1 text-xs leading-5 text-slate-400">
-                    Hover, tap, or focus any folder to inspect the packet. The
-                    full {deliverableTreeLeaves.length}-file tree is further down
-                    the article.
+                    A few files from each folder. All {deliverableTreeLeaves.length}{" "}
+                    are listed further down the article.
                   </p>
                 </div>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
+                <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
                   {WORKING_FOLDER_OUTPUT_FOLDERS.length} folders
                 </span>
               </div>
 
-              <div className="space-y-3">
+              <ul className="space-y-3">
                 {WORKING_FOLDER_OUTPUT_FOLDERS.map((folder) => {
-                  const isExpanded = expandedOutputId === folder.id;
-                  const hiddenFiles = folder.totalFiles - folder.files.length;
+                  const otherFiles = folder.totalFiles - folder.files.length;
 
                   return (
-                    <div key={folder.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-2">
-                      <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        aria-controls={`working-folder-output-${folder.id}`}
-                        onMouseEnter={() => setExpandedOutputId(folder.id)}
-                        onFocus={() => setExpandedOutputId(folder.id)}
-                        onClick={() => {
-                          setExpandedOutputId((current) =>
-                            current === folder.id ? null : folder.id,
-                          );
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            setExpandedOutputId((current) =>
-                              current === folder.id ? null : folder.id,
-                            );
-                          }
-                        }}
-                        className={cn(
-                          "flex min-h-[56px] w-full items-center gap-3 rounded-[18px] border px-3.5 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950",
-                          isExpanded
-                            ? "border-emerald-300/35 bg-emerald-400/[0.12]"
-                            : "border-white/5 bg-transparent hover:border-white/15 hover:bg-white/[0.05]",
-                        )}
-                      >
+                    <li key={folder.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+                      <div className="flex items-start gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/25 bg-emerald-400/[0.12] text-emerald-100">
                           <FolderOpen className="h-4.5 w-4.5" aria-hidden="true" />
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold text-white">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-white">
                             {folder.name}{" "}
                             <span className="font-normal text-slate-400">· {folder.totalFiles} files</span>
-                          </span>
-                          <span className="mt-1 block text-xs leading-5 text-slate-300">
-                            {folder.summary}
-                          </span>
-                        </span>
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-emerald-300">
-                          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                      </button>
+                          </p>
+                          <p className="mt-1 text-xs leading-5 text-slate-300">{folder.summary}</p>
+                        </div>
+                      </div>
 
-                      <AnimatePresence initial={false}>
-                        {isExpanded ? (
-                          <motion.div
-                            id={`working-folder-output-${folder.id}`}
-                            initial={
-                              prefersReducedMotion ? false : { opacity: 0, height: 0, y: -4 }
-                            }
-                            animate={{ opacity: 1, height: "auto", y: 0 }}
-                            exit={
-                              prefersReducedMotion ? undefined : { opacity: 0, height: 0, y: -4 }
-                            }
-                            transition={
-                              prefersReducedMotion
-                                ? { duration: 0 }
-                                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-                            }
-                            className="overflow-hidden px-2 pb-2 pt-3"
+                      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {folder.files.map((fileName) => (
+                          <li
+                            key={fileName}
+                            className="flex items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-400/[0.08] px-3 py-2 text-sm text-slate-100"
                           >
-                            <div className="rounded-[18px] border border-emerald-300/20 bg-emerald-400/[0.08] p-3.5">
-                              <ul className="space-y-2">
-                                {folder.files.map((fileName) => (
-                                  <li
-                                    key={fileName}
-                                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-slate-100"
-                                  >
-                                    <FileCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                                    <span className="truncate">{fileName}</span>
-                                  </li>
-                                ))}
-                                {hiddenFiles > 0 ? (
-                                  <li className="px-3 py-1 text-xs font-medium text-slate-400">
-                                    + {hiddenFiles} more in {folder.name}
-                                  </li>
-                                ) : null}
-                              </ul>
-                            </div>
-                          </motion.div>
-                        ) : null}
-                      </AnimatePresence>
-                    </div>
+                            <FileCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                            <span className="min-w-0 break-words">{fileName}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {otherFiles > 0 ? (
+                        <p className="mt-2 px-1 text-xs font-medium text-slate-400">
+                          + {otherFiles} more in {folder.name}
+                        </p>
+                      ) : null}
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
           </motion.div>
         </div>
@@ -4136,7 +3032,7 @@ export function StackViz() {
             { label: "401(k) statement", icon: <Landmark className="h-4 w-4" aria-hidden="true" /> },
             { label: "Insurance policy", icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" /> },
             { label: "Passport", icon: <Globe className="h-4 w-4" aria-hidden="true" /> },
-            { label: "Crypto seed", icon: <Lock className="h-4 w-4" aria-hidden="true" /> },
+            { label: "Crypto wallet list", icon: <Wallet className="h-4 w-4" aria-hidden="true" /> },
           ].map((item, index) => (
             <span
               key={item.label}
