@@ -88,13 +88,9 @@ export default function ContributionChart({ start, total, daily }: ContributionC
             aria-hidden="true"
             focusable="false"
           >
-            {/* The year in the site's spectrum, oldest day to newest. */}
-            <linearGradient id="contribution-year" gradientUnits="userSpaceOnUse" x1={0} x2={count} y1={0} y2={0}>
-              {[1, 2, 3, 4, 5, 6].map((stop) => (
-                <stop key={stop} offset={(stop - 1) / 5} style={{ stopColor: `var(--spectrum-${stop})` }} />
-              ))}
-            </linearGradient>
-            <path d={bars} fill="url(#contribution-year)" />
+            <path d={bars} className="fill-slate-500" />
+            {/* The day the caption is reading out. */}
+            <path d={`M${shown} ${max}V${max - daily[shown]}h.74V${max}z`} className="fill-brand" />
           </svg>
 
           <span

@@ -47,7 +47,7 @@ export default function StatsGrid({ stats, className }: { stats: Stat[]; classNa
                 <>
                   {parsed.prefix}
                   {parsed.number.toLocaleString("en-US")}
-                  <span className="text-brand">{parsed.suffix}</span>
+                  <span className="text-slate-500">{parsed.suffix}</span>
                 </>
               ) : (
                 stat.value

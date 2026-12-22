@@ -14,22 +14,23 @@ export const shareCardSize = { width: 1200, height: 630 };
 export type ShareCard = {
   kicker: string;
   title: string;
-  description: string;
+  description?: string;
   /** Fills the right-hand side, full height. Path from the repo root. */
   image?: { file: string; width: number };
+  /** The homepage picture across the foot of the card. The title moves up; there is no room for a description. */
+  works?: boolean;
 };
 
 export const PORTRAIT = { file: "assets/share-headshot.jpg", width: 400 };
-/** A few sites from the homepage wall. */
-export const WALL = { file: "assets/share-wall.jpg", width: 460 };
+/** public/art/works.webp at card width, as a JPEG because Satori can't read WebP. */
+const WORKS = { file: "assets/share-works.jpg", height: 400 };
 
-/** The dark theme's roles and its spectrum, from app/globals.css. */
+/** The dark theme's roles, from app/globals.css. */
 const COLOR = {
   canvas: "#0a0a0d",
   ink: "#f8f8fb",
   body: "#d0d0d9",
   brand: "#ff7a3d",
-  spectrum: "linear-gradient(90deg, #ffb02e, #ff6b4a 20%, #c77dff 42%, #6a96ff 62%, #22d3ee 82%, #4ade80)",
 };
 
 const asset = (file: string) => readFile(join(process.cwd(), file));
@@ -50,18 +51,31 @@ function titleSize(length: number, narrow: boolean): number {
   return length <= 30 ? 116 : length <= 48 ? 96 : 82;
 }
 
-export async function renderShareCard({ kicker, title, description, image }: ShareCard): Promise<ImageResponse> {
-  const mime = image?.file.endsWith(".png") ? "image/png" : "image/jpeg";
-  const imageSrc = image && `data:${mime};base64,${(await asset(image.file)).toString("base64")}`;
+const dataUrl = async (file: string) =>
+  `data:image/${file.endsWith(".png") ? "png" : "jpeg"};base64,${(await asset(file)).toString("base64")}`;
+
+export async function renderShareCard({ kicker, title, description, image, works }: ShareCard): Promise<ImageResponse> {
+  const imageSrc = image && (await dataUrl(image.file));
+  const worksSrc = works && (await dataUrl(WORKS.file));
 
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: COLOR.canvas, fontFamily: "Mona Sans" }}>
+        {worksSrc && (
+          // eslint-disable-next-line @next/next/no-img-element -- Satori, not a browser
+          <img
+            src={worksSrc}
+            alt=""
+            width={shareCardSize.width}
+            height={WORKS.height}
+            style={{ position: "absolute", left: 0, bottom: 0 }}
+          />
+        )}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            justifyContent: "space-between",
+            justifyContent: works ? "flex-start" : "space-between",
             flex: 1,
             padding: "48px 56px 60px",
           }}
@@ -70,11 +84,11 @@ export async function renderShareCard({ kicker, title, description, image }: Sha
             <span style={{ color: COLOR.ink }}>Jeffrey Emanuel</span>
             <span style={{ color: COLOR.brand }}>{kicker}</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: works ? 28 : 0 }}>
             <div
               style={{
                 fontWeight: 800,
-                fontSize: titleSize(title.length, Boolean(image)),
+                fontSize: works ? 70 : titleSize(title.length, Boolean(image)),
                 lineHeight: 1,
                 letterSpacing: "-0.04em",
                 color: COLOR.ink,
@@ -83,21 +97,25 @@ export async function renderShareCard({ kicker, title, description, image }: Sha
             >
               {title.replaceAll("'", "’")}
             </div>
-            <div style={{ marginTop: 28, fontSize: 31, lineHeight: 1.35, color: COLOR.body, textWrap: "pretty" }}>
-              {description.replaceAll("'", "’")}
-            </div>
+            {description && (
+              <div style={{ marginTop: 28, fontSize: 31, lineHeight: 1.35, color: COLOR.body, textWrap: "pretty" }}>
+                {description.replaceAll("'", "’")}
+              </div>
+            )}
           </div>
         </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            bottom: 0,
-            width: shareCardSize.width - (image?.width ?? 0),
-            height: 14,
-            background: COLOR.spectrum,
-          }}
-        />
+        {!works && (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              bottom: 0,
+              width: shareCardSize.width - (image?.width ?? 0),
+              height: 14,
+              background: COLOR.brand,
+            }}
+          />
+        )}
         {image && imageSrc && (
           // eslint-disable-next-line @next/next/no-img-element -- Satori, not a browser
           <img src={imageSrc} alt="" width={image.width} height={shareCardSize.height} style={{ objectFit: "cover" }} />

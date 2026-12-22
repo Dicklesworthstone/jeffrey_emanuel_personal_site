@@ -1,21 +1,14 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import DemoShowcase from "@/components/demo-showcase";
 import FlywheelVisualization from "@/components/flywheel-visualization";
 import GitHubHeartbeat from "@/components/github-heartbeat";
 import ProjectCard from "@/components/project-card";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
-import {
-  featuredSites,
-  flywheelDescription,
-  getProjectPicture,
-  products,
-  projects,
-  projectSites,
-  type Project,
-} from "@/lib/content";
+import { flywheelDescription, products, projects, type Project } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { id: string; label: string; matches: (project: Project) => boolean }[] = [
@@ -45,46 +38,38 @@ const SCROLL_ROW =
 
 function ProductRow() {
   return (
-    <ul className="mt-5 grid gap-3 sm:gap-4 lg:grid-cols-3">
+    <ul className="mt-5 grid gap-x-10 gap-y-10 lg:grid-cols-2">
       {products.map((product) => (
-        <li
-          key={product.id}
-          className="dark flex flex-col rounded-2xl p-6 text-white"
-          style={{ background: product.look.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
-        >
-          <h3 className="text-lg font-bold">{product.name}</h3>
-          <p className="text-[0.9375rem] text-white/85">{product.audience}</p>
-          <p className="text-balance-pro mt-4 font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.025em]">
-            {product.headline}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-auto lg:pt-7">
+        <li key={product.id} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-7">
+          <span className="self-start overflow-hidden rounded-xl bg-art">
+            <Image
+              src={product.art}
+              alt=""
+              width={1536}
+              height={1024}
+              sizes="(min-width: 640px) 224px, 128px"
+            />
+          </span>
+          <div className="flex flex-col">
+            <h3 className="text-lg font-bold leading-snug text-slate-100">{product.name}</h3>
+            <p className="mt-0.5 leading-snug text-slate-400">{product.headline}</p>
+            <p className="mt-2 font-semibold leading-snug text-slate-200">{product.price}</p>
             <a
               href={product.href}
               target="_blank"
               rel="noopener"
               data-cta={`projects-product-${product.id}`}
-              className="btn-solid"
-              style={{ background: product.look.button, color: product.look.buttonText }}
+              className="btn-solid mt-4 self-start"
             >
               {product.cta}
               <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
             </a>
-            <span className="font-semibold">{product.price}</span>
           </div>
         </li>
       ))}
     </ul>
   );
 }
-
-/** Projects with a picture first, in the homepage wall's order; the rest as written in lib/content.ts. */
-const wallPosition = (project: Project) => {
-  const position = featuredSites.findIndex((site) => site.id === projectSites[project.name]);
-  return position === -1 ? featuredSites.length : position;
-};
-const INDEX = projects
-  .map((project) => ({ project, picture: getProjectPicture(project) }))
-  .sort((a, b) => wallPosition(a.project) - wallPosition(b.project));
 
 export default function ProjectsPage() {
   const [filterId, setFilterId] = useState("all");
@@ -107,8 +92,8 @@ export default function ProjectsPage() {
   // A project has to match the category and any one of the selected tags.
   const visibleProjects = useMemo(() => {
     const filter = FILTERS.find(({ id }) => id === filterId) ?? FILTERS[0];
-    return INDEX.filter(
-      ({ project }) =>
+    return projects.filter(
+      (project) =>
         filter.matches(project) && (selectedTags.size === 0 || project.tags.some((tag) => selectedTags.has(tag)))
     );
   }, [filterId, selectedTags]);
@@ -124,7 +109,7 @@ export default function ProjectsPage() {
         kicker="Explore the ecosystem of tools, protocols, and research papers I've built. Filter by category or browse the full grid."
         headingLevel={1}
       >
-        <SectionSubhead>Three products you can use today</SectionSubhead>
+        <SectionSubhead>Four products you can use today</SectionSubhead>
         <ProductRow />
 
         <SectionSubhead className="mt-14 md:mt-16">Every project</SectionSubhead>
@@ -214,9 +199,9 @@ export default function ProjectsPage() {
           id="projects-grid"
           className="mt-5 grid gap-x-10 border-b border-slate-700 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {visibleProjects.map(({ project, picture }) => (
+          {visibleProjects.map((project) => (
             <li key={project.name}>
-              <ProjectCard project={project} picture={picture} />
+              <ProjectCard project={project} />
             </li>
           ))}
         </ul>

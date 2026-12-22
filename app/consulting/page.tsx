@@ -132,8 +132,7 @@ export default function ConsultingPage() {
           {PROCESS.map((step, index) => (
             <li key={step.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] sm:block">
               <span
-                className="row-span-2 font-display text-6xl font-extrabold leading-[0.85] tracking-[-0.04em] sm:text-8xl"
-                style={{ color: `var(--spectrum-${index + 1})` }}
+                className="row-span-2 font-display text-4xl font-extrabold leading-[0.85] tracking-[-0.04em] text-brand sm:text-5xl"
                 aria-hidden="true"
               >
                 {index + 1}

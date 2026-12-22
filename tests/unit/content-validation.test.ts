@@ -28,11 +28,9 @@ import {
   tldrFlywheelTools,
   siteConfig,
   featuredSites,
-  projectSites,
   siteFields,
   articleOffers,
 } from "@/lib/content";
-import { WALL_PREVIEW, WALL_PREVIEW_PHONE } from "@/components/featured-sites";
 import { articleCardSlugs } from "@/lib/article-social-image";
 import { GET as getSearchIndex } from "@/app/api/search/route";
 import { testLog } from "@/tests/utils/tldr-test-helpers";
@@ -475,8 +473,8 @@ describe("Hero Content Validation", () => {
 // =============================================================================
 
 describe("Products Validation", () => {
-  test("every product links to its own https domain and ships its screenshot", () => {
-    expect(products.map((p) => p.id)).toEqual(["jeffreys-skills", "midas-edge", "quartertone"]);
+  test("every product links to its own https domain and ships its picture", () => {
+    expect(products.map((p) => p.id)).toEqual(["jeffreys-skills", "midas-edge", "accretive", "quartertone"]);
 
     products.forEach((product) => {
       for (const href of [product.href, product.secondary.href]) {
@@ -487,8 +485,7 @@ describe("Products Validation", () => {
         expect(url.search).toBe("");
       }
       expect(product.price.length).toBeGreaterThan(0);
-      expect(product.image.alt.length).toBeGreaterThan(10);
-      expect(existsSync(join(process.cwd(), "public", product.image.src)), product.image.src).toBe(true);
+      expect(existsSync(join(process.cwd(), "public", product.art)), product.art).toBe(true);
     });
   });
 });
@@ -633,32 +630,16 @@ describe("Featured Sites Validation", () => {
       expect(site.url).toBeDefined();
       expect(isValidUrl(site.url)).toBe(true);
       expect(siteFields.map((field) => field.id)).toContain(site.field);
-      const picture = join(process.cwd(), "public", "sites", `${site.id}.webp`);
-      expect(existsSync(picture), `missing ${picture}`).toBe(true);
     });
 
     testLog.testEnd("Featured sites validation", featuredSites.length * 5);
   });
 
-  test("the wall's rows come out even, collapsed and expanded", () => {
-    // A large tile takes four cells. Ragged ends would show as holes in the wall.
-    const cells = (sites: typeof featuredSites) => sites.reduce((sum, site) => sum + (site.large ? 4 : 1), 0);
-    for (const columns of [2, 3, 5, 6]) {
-      expect(cells(featuredSites.slice(0, WALL_PREVIEW)) % columns, `collapsed at ${columns}`).toBe(0);
-      expect(cells(featuredSites) % columns, `expanded at ${columns}`).toBe(0);
-    }
-    // Phones show fewer, always in two columns.
-    expect(cells(featuredSites.slice(0, WALL_PREVIEW_PHONE)) % 2).toBe(0);
-    // The preview has to show the range: every field, before anyone clicks.
-    expect(new Set(featuredSites.slice(0, WALL_PREVIEW).map((site) => site.field)).size).toBe(siteFields.length);
-  });
-
-  test("the project index's pictures point at real projects and real sites", () => {
-    const projectNames = projects.map((project) => project.name);
-    const siteIds = featuredSites.map((site) => site.id);
-    Object.entries(projectSites).forEach(([name, siteId]) => {
-      expect(projectNames, `no project called ${name}`).toContain(name);
-      expect(siteIds, `no featured site ${siteId}`).toContain(siteId);
+  test("every field on the homepage index has sites and its picture", () => {
+    siteFields.forEach((field) => {
+      expect(featuredSites.some((site) => site.field === field.id), `no sites in ${field.id}`).toBe(true);
+      const picture = join(process.cwd(), "public", "art", `${field.id}.webp`);
+      expect(existsSync(picture), `missing ${picture}`).toBe(true);
     });
   });
 

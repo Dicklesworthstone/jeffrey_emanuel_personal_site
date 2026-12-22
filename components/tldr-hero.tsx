@@ -36,9 +36,7 @@ export function TldrHero({ className, id }: TldrHeroProps) {
         style={{ fontSize: "clamp(2.75rem, 6.2vw, 5.25rem)" }}
       >
         {hero.title}{" "}
-        <span className="block">
-          <span className="text-spectrum">{hero.subtitle}</span>
-        </span>
+        <span className="block text-slate-500">{hero.subtitle}</span>
       </h1>
       <p className="text-pretty-pro mt-6 max-w-2xl text-lg leading-relaxed text-slate-400 md:text-xl">
         {hero.description}

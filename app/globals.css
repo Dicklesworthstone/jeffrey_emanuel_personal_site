@@ -38,14 +38,12 @@
   So in light mode `bg-slate-900` renders white and `text-white` renders near
   black — write markup in the dark vocabulary and let the tokens flip.
 
-  The neutrals are close to black and white on purpose: the colour on this site
-  comes from the work itself (screenshots, films, data). `brand` (with
-  `brand-strong` for hover and `on-brand` for text on a filled brand surface)
-  flips per theme like the neutrals and marks what you can act on. The stock
-  accents (sky, violet, emerald, amber, ...) do not flip and are for things that
-  need several distinguishable hues at once: the fields on the homepage wall,
-  chart series, per-tool colours, and the interactive articles. Never write
-  `light:bg-white` or `light:text-black` (they resolve to ink/paper).
+  The site is ink on canvas with one orange. `brand` (with `brand-strong` for
+  hover and `on-brand` for text on a filled brand surface) flips per theme like
+  the neutrals and marks what you can act on, or the one thing being pointed at.
+  The stock accents (sky, violet, emerald, amber, ...) do not flip and belong
+  only to the interactive articles. Never write `light:bg-white` or
+  `light:text-black` (they resolve to ink/paper).
 
   `@theme inline` makes utilities reference the role variable directly
   (`background-color: var(--site-bg-canvas)`) instead of a `:root`-level
@@ -76,6 +74,8 @@
   --color-brand: var(--site-brand);
   --color-brand-strong: var(--site-brand-strong);
   --color-on-brand: var(--site-on-brand);
+  /* Ground of the illustrations in public/art, in both themes: the dark canvas, so there they have no edges. */
+  --color-art: #0a0a0d;
   /* Headings: `font-display` is the same Mona Sans as the interface, set wide. */
   --font-display: var(--font-sans);
   --font-display--font-variation-settings: "wdth" 112;
@@ -177,10 +177,10 @@
   --radius-sm: 0.25rem;    /* 4px - chips, kbd */
   --radius-md: 0.375rem;   /* 6px - inputs */
   --radius-lg: 0.625rem;   /* 10px - buttons */
-  --radius-xl: 0.75rem;    /* 12px - small cards, wall tiles */
+  --radius-xl: 0.75rem;    /* 12px - small cards */
   --radius-2xl: 1rem;      /* 16px - cards */
   --radius-3xl: 1.5rem;    /* 24px - large panels */
-  --radius-full: 9999px;   /* avatars, filter chips */
+  --radius-full: 9999px;   /* avatars */
 }
 
 /*
@@ -565,9 +565,14 @@ main {
     background: var(--site-bg-surface);
   }
 
-  /* Same button on a coloured panel; the caller supplies its two colours. */
+  /* Filled, but in ink: for several equal actions side by side (the products). */
+  .btn-solid {
+    background: var(--site-text-heading);
+    color: var(--site-bg-canvas);
+  }
+
   .btn-solid:hover {
-    filter: brightness(0.92);
+    background: var(--site-text-body);
   }
 
   /* Compact size for the header bar (still 44px tall on touch layouts). */
@@ -809,53 +814,6 @@ select:focus-visible {
 }
 
 /*
-  The spectrum: for a phrase in a page's main heading, the year of
-  contributions, and sets of things that each need a hue (star counts, flywheel
-  tools). The stops are lighter on dark and deeper on light so the letters keep
-  3:1 (large text) at every point along it.
-*/
-:root,
-.dark {
-  --spectrum-1: #ffb02e;
-  --spectrum-2: #ff6b4a;
-  --spectrum-3: #c77dff;
-  --spectrum-4: #6a96ff;
-  --spectrum-5: #22d3ee;
-  --spectrum-6: #4ade80;
-}
-.light {
-  --spectrum-1: #c26a00;
-  --spectrum-2: #d63a14;
-  --spectrum-3: #9333ea;
-  --spectrum-4: #2563eb;
-  --spectrum-5: #0e7f98;
-  --spectrum-6: #15803d;
-}
-
-.text-spectrum {
-  background: linear-gradient(
-    95deg,
-    var(--spectrum-1),
-    var(--spectrum-2) 20%,
-    var(--spectrum-3) 42%,
-    var(--spectrum-4) 62%,
-    var(--spectrum-5) 82%,
-    var(--spectrum-6)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Room for the descender, which a tight line-height would clip out of the paint area. */
-  padding-bottom: 0.12em;
-}
-@media (forced-colors: active) {
-  .text-spectrum {
-    background: none;
-    color: CanvasText;
-  }
-}
-
-/*
   A block of solid orange, the same in both themes. Pair it with `light`
   (`className="light band-hot"`), which re-resolves the ramp inside it; these
   overrides then turn every ink and the brand itself near-black. 7.4:1 for the
@@ -876,24 +834,6 @@ select:focus-visible {
   --site-focus-ring: #1a0800;
   background: #ff7a3d;
   color: #1a0800;
-}
-
-/* Caption backing on the homepage wall: readable over any picture, light or dark. */
-.tile-scrim {
-  background: linear-gradient(to top, rgba(6, 6, 9, 0.92), rgba(6, 6, 9, 0.78) 50%, rgba(6, 6, 9, 0));
-}
-
-/* Tiles arriving on the wall after a filter or "Show all". */
-@keyframes tile-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tile-in {
-    animation: tile-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 }
 
 /* The contribution chart draws itself once, left to right, the way the

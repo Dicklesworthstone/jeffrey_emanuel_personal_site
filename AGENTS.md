@@ -177,7 +177,7 @@ The interactive articles use Three.js + React Three Fiber (the homepage no longe
 
 ### Visual System
 
-`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: the homepage shows the full range of the work, never one niche; the colour comes from real pictures of it on near-black or near-white; heavy Mona Sans headings; one orange `brand` for anything you can act on; and one filled `btn-primary` per section for the action that earns money.
+`docs/component-architecture.md` has the layout, type, colour, button and analytics conventions. In short: the homepage shows the full range of the work, never one niche; calm pages of ink on near-black or near-white with a single orange `brand`; heavy Mona Sans headings; one illustrated set of pictures in `public/art`, never screenshots or other projects' graphics; and one filled `btn-primary` per section for the action that earns money.
 
 ### Content Management
 

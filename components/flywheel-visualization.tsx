@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { flywheelDescription, flywheelTools, type FlywheelTool } from "@/lib/content";
 import { formatStarCountFull } from "@/lib/format-stars";
 import tldrToolStars from "@/lib/data/tldr-tool-stars.json";
-import { cn, spectrumHue } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 // Star total from the same snapshot /tldr uses, so the two pages cannot drift.
 // Only numeric entries are tool stars; the file also carries a `fetchedAt` string.
@@ -31,8 +31,6 @@ const positions = new Map(
     return [tool.id, { x: at(Math.cos(angle)), y: at(Math.sin(angle)) }];
   })
 );
-
-const hues = new Map(flywheelTools.map((tool, index) => [tool.id, spectrumHue(index, flywheelTools.length)]));
 
 /** Each pair of connected tools once, whichever side declares the connection. */
 const connections = [
@@ -156,9 +154,12 @@ export default function FlywheelVisualization() {
                   d={path}
                   fill="none"
                   vectorEffect="non-scaling-stroke"
-                  strokeWidth={lit ? 2.5 : 1.5}
-                  style={{ stroke: hues.get(lit && activeId ? activeId : from) }}
-                  className={cn("transition-opacity duration-150", lit || (activeId ? "opacity-15" : "opacity-60"))}
+                  strokeWidth={lit ? 2.5 : 1.25}
+                  className={cn(
+                    "transition-opacity duration-150",
+                    lit ? "stroke-brand" : "stroke-slate-600",
+                    activeId && !lit && "opacity-40"
+                  )}
                 />
               );
             })}
@@ -177,22 +178,16 @@ export default function FlywheelVisualization() {
                 onClick={() => setSelectedId((current) => (current === tool.id ? null : tool.id))}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setHoveredId(tool.id)}
                 onPointerLeave={() => setHoveredId(null)}
-                style={
-                  {
-                    left: `${positions.get(tool.id)?.x}%`,
-                    top: `${positions.get(tool.id)?.y}%`,
-                    "--hue": hues.get(tool.id),
-                  } as CSSProperties
-                }
+                style={{ left: `${positions.get(tool.id)?.x}%`, top: `${positions.get(tool.id)?.y}%` }}
                 className={cn(
                   "absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 text-xs font-bold transition-colors duration-150 sm:h-12 sm:w-16 sm:text-sm",
-                  activeId && !isActive && !isLinked
-                    ? "border-slate-700 bg-slate-950 text-slate-500"
-                    : "border-(--hue) text-white",
-                  // The hue tints the canvas rather than filling the node, so the label keeps its contrast in both themes.
                   isActive
-                    ? "bg-[color-mix(in_oklab,var(--hue)_30%,var(--site-bg-canvas))]"
-                    : "bg-slate-950"
+                    ? "border-brand bg-brand text-on-brand"
+                    : isLinked
+                      ? "border-brand bg-slate-950 text-white"
+                      : activeId
+                        ? "border-slate-700 bg-slate-950 text-slate-500"
+                        : "border-slate-600 bg-slate-950 text-white"
                 )}
               >
                 {tool.shortName}

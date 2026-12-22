@@ -2,7 +2,7 @@
 
 import { useRef, useMemo, useState, useCallback, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
-import { cn, spectrumHue } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { formatStarCount } from "@/lib/format-stars";
 import type { TldrFlywheelTool } from "@/lib/content";
 
@@ -183,11 +183,6 @@ export function TldrSynergyDiagram({
   const coreTools = useMemo(
     () => tools.filter((t) => t.category === "core"),
     [tools]
-  );
-
-  const hues = useMemo(
-    () => Object.fromEntries(coreTools.map((tool, index) => [tool.id, spectrumHue(index, coreTools.length)])),
-    [coreTools]
   );
 
   // Calculate node positions in a circle
@@ -410,9 +405,9 @@ export function TldrSynergyDiagram({
                 <path
                   key={`${conn.from}-${conn.to}`}
                   d={getCurvedPath(conn.fromPos, conn.toPos)}
-                  style={{ stroke: hues[highlighted && hoveredNode ? hoveredNode : conn.from] }}
-                  strokeWidth={highlighted ? 2.5 : 1.5}
-                  opacity={highlighted ? 1 : hoveredNode ? 0.15 : 0.6}
+                  className={highlighted ? "stroke-brand" : "stroke-slate-600"}
+                  strokeWidth={highlighted ? 2.5 : 1.25}
+                  opacity={hoveredNode && !highlighted ? 0.4 : 1}
                 />
               );
             })}
@@ -499,19 +494,16 @@ export function TldrSynergyDiagram({
                   className="stroke-brand opacity-0 group-focus-visible:opacity-100"
                 />
 
-                {/* Filled with the canvas, so the rim and the lines stop at the node's edge. The hue
-                    only tints it, so the label keeps its contrast in both themes. */}
+                {/* Filled with the canvas, so the rim and the lines stop at the node's edge. */}
                 <circle
                   cx={pos.x}
                   cy={pos.y}
                   r={NODE_RADIUS}
-                  style={{
-                    stroke: hues[tool.id],
-                    fill: isHovered
-                      ? `color-mix(in oklab, ${hues[tool.id]} 30%, var(--site-bg-canvas))`
-                      : "var(--site-bg-canvas)",
-                  }}
-                  strokeWidth={isHovered || isConnected ? 3 : 2}
+                  className={cn(
+                    isHovered || isConnected ? "stroke-brand" : "stroke-slate-600",
+                    isHovered ? "fill-brand" : "fill-slate-950"
+                  )}
+                  strokeWidth="2"
                 />
 
                 {/* Tool label */}
@@ -519,7 +511,10 @@ export function TldrSynergyDiagram({
                   x={pos.x}
                   y={pos.y + 5}
                   textAnchor="middle"
-                  className="pointer-events-none fill-slate-100 text-[15px] font-bold"
+                  className={cn(
+                    "pointer-events-none text-[15px] font-bold",
+                    isHovered ? "fill-on-brand" : "fill-slate-100"
+                  )}
                 >
                   {tool.shortName}
                 </text>

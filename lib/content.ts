@@ -40,8 +40,6 @@ export const heroStats: Stat[] = [
 
 export const heroContent = {
   title: "I build tools for AI agents, then use them to build everything else.",
-  /** The part of `title` set in the spectrum gradient. Must appear in it verbatim. */
-  titleAccent: "everything else",
   intro:
     "I'm Jeffrey Emanuel. After about a decade as a hedge fund analyst, I write the software that lets a crowd of AI agents work as one team. Then I point them at whatever I'm curious about: databases, robots, sheet music, freight trains, Einstein.",
   primaryCta: {
@@ -175,8 +173,8 @@ export const openSourceContent = {
 } as const;
 
 /**
- * Work with no site of its own yet, run together as one paragraph under the
- * homepage wall. Public repositories only.
+ * Work with no site of its own yet, run together as one sentence under the
+ * homepage index of sites. Public repositories only.
  */
 export const alsoBuilding = [
   { label: "the Lean 4 theorem prover", href: "https://github.com/Dicklesworthstone/franken_lean" },
@@ -199,9 +197,7 @@ export const alsoBuilding = [
 ] as const;
 
 /**
- * Narrated math explainers on YouTube, rendered with FrankenManim. Stills live
- * at public/sites/films/<id>.webp; titles match the videos'. The first is shown
- * large (its still is 1280x720, the others 800x450), so six fill a 3x3 grid.
+ * Narrated math explainers on YouTube, rendered with FrankenManim. Titles match the videos'.
  */
 export const mathFilms = {
   channel: "https://www.youtube.com/@JeffsMathExplainers",
@@ -374,49 +370,42 @@ export function getEndorsementsByTag(tag: string): Endorsement[] {
 // FEATURED SITES
 // ============================================================================
 
-/** The fields the homepage wall can be filtered by, in chip order. Colours are the chip and tile dots. */
+/** The rows of the homepage index, in order. The first is open on arrival; the agent tools themselves come last. */
 export const siteFields = [
-  { id: "agents", label: "AI agents", color: "#22d3ee" },
-  { id: "systems", label: "Systems", color: "#4ade80" },
-  { id: "models", label: "AI and math", color: "#a78bfa" },
-  { id: "simulation", label: "Robots and life", color: "#fb923c" },
-  { id: "science", label: "Science", color: "#60a5fa" },
-  { id: "money", label: "Business", color: "#facc15" },
-  { id: "making", label: "Music and home", color: "#fb7185" },
+  { id: "simulation", label: "Robots and life" },
+  { id: "science", label: "Science" },
+  { id: "making", label: "Music and home" },
+  { id: "money", label: "Business" },
+  { id: "systems", label: "Databases and systems" },
+  { id: "models", label: "AI and math" },
+  { id: "agents", label: "The agent tools" },
 ] as const;
 
 export type SiteField = (typeof siteFields)[number]["id"];
 
 export interface FeaturedSite {
-  /** Also names its picture: public/sites/<id>.webp, 4:3, taken from the site itself. */
   id: string;
   title: string;
-  /** One line, short enough to sit on a small tile. */
+  /** What it is, in one short line. */
   tagline: string;
   url: string;
   field: SiteField;
-  /** Takes four cells on the wall. Its picture is 1200x900; the others are 800x600. */
-  large?: boolean;
 }
 
-/**
- * Every site I run, in the order the homepage wall shows them. The first 18
- * are visible before "Show all" (the first 9 on phones), so they carry the
- * range: keep the fields mixed there. Four large tiles in the first 18 and one
- * after keep the rows complete at 2, 3, 5 and 6 columns.
- */
+/** Every site I run. The homepage groups them by field, in this order within each. */
 export const featuredSites: FeaturedSite[] = [
-  { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Robots balancing, walking and carrying in a simulated kitchen", url: "https://frankenrobotics.com", field: "simulation", large: true },
+  { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Robots balancing, walking and carrying in a simulated kitchen", url: "https://frankenrobotics.com", field: "simulation" },
   { id: "frankensqlite", title: "FrankenSQLite", tagline: "SQLite, rewritten in Rust", url: "https://frankensqlite.com", field: "systems" },
   { id: "phage-explorer", title: "Phage Explorer", tagline: "Viruses, explored in 3D", url: "https://phage-explorer.org", field: "science" },
-  { id: "classic-patents", title: "Classic Patents", tagline: "Landmark patents restored, explained and simulated in 3D", url: "https://classic-patents.com", field: "science", large: true },
+  { id: "classic-patents", title: "Classic Patents", tagline: "Landmark patents restored, explained and simulated in 3D", url: "https://classic-patents.com", field: "science" },
   { id: "dcg", title: "DCG", tagline: "Blocks destructive commands", url: "https://dcg-tool.com", field: "agents" },
   { id: "quartertone", title: "QuarterTone", tagline: "Old scores, newly engraved", url: "https://quartertone.ai/", field: "making" },
   { id: "mcpagentmail", title: "MCP Agent Mail", tagline: "Email for AI agents", url: "https://mcpagentmail.com", field: "agents" },
-  { id: "frankenlife", title: "FrankenLife", tagline: "Artificial life you can watch, replay and check", url: "https://frankenlife.org", field: "simulation", large: true },
+  { id: "frankenlife", title: "FrankenLife", tagline: "Artificial life you can watch, replay and check", url: "https://frankenlife.org", field: "simulation" },
   { id: "frankentorch", title: "FrankenTorch", tagline: "PyTorch's API, in Rust", url: "https://frankentorch.com", field: "models" },
-  { id: "frankensim", title: "FrankenSim", tagline: "Physics simulation in Rust, live in the browser", url: "https://frankensim.org", field: "simulation", large: true },
+  { id: "frankensim", title: "FrankenSim", tagline: "Physics simulation in Rust, live in the browser", url: "https://frankensim.org", field: "simulation" },
   { id: "midas-edge", title: "Midas Edge", tagline: "Was that return really you?", url: "https://midas-edge.com/", field: "money" },
+  { id: "accretive", title: "Accretive", tagline: "Company research with its evidence attached", url: "https://accretive.finance/landing", field: "money" },
   { id: "franken-textiles", title: "FrankenTextiles", tagline: "Clothes sewn in simulation", url: "https://franken-textiles.com", field: "making" },
   { id: "asimposium", title: "ASImposium", tagline: "Science by AI agents", url: "https://asimposium.org", field: "science" },
   { id: "annus-mirabilis", title: "Annus Mirabilis", tagline: "Einstein's 1905, explained", url: "https://annus-mirabilis.com", field: "science" },
@@ -424,7 +413,7 @@ export const featuredSites: FeaturedSite[] = [
   { id: "franken-networkx", title: "FrankenNetworkX", tagline: "NetworkX, in native Rust", url: "https://franken-networkx.com", field: "models" },
   { id: "jazzchords", title: "JazzChords", tagline: "A studio for jazz harmony", url: "https://jazzchords.org", field: "making" },
   { id: "franken-surveillance", title: "Franken Surveillance", tagline: "Cheap cameras, one room", url: "https://franken-surveillance.com", field: "making" },
-  { id: "frankenmining", title: "FrankenMining", tagline: "Every number in the mine, with its evidence", url: "https://frankenmining.com", field: "money", large: true },
+  { id: "frankenmining", title: "FrankenMining", tagline: "Every number in the mine, with its evidence", url: "https://frankenmining.com", field: "money" },
   { id: "agent-flywheel", title: "Agent Flywheel", tagline: "Set up the whole stack", url: "https://agent-flywheel.com", field: "agents" },
   { id: "frankenmermaid", title: "FrankenMermaid", tagline: "Diagrams from plain text", url: "https://frankenmermaid.com", field: "systems" },
   { id: "scriptbots", title: "ScriptBots", tagline: "Creatures evolving live", url: "https://scriptbots.org", field: "simulation" },
@@ -2116,58 +2105,6 @@ export const projects: Project[] = [
   },
 ];
 
-/** Projects with a picture on the homepage wall: project name to `featuredSites` id. */
-export const projectSites: Record<string, string> = {
-  "Rust ScriptBots": "scriptbots",
-  "CMA-ES Explainer": "cmaes",
-  "Coding Agent Session Search": "cass",
-  "Agentic Flywheel Setup": "agent-flywheel",
-  "MCP Agent Mail": "mcpagentmail",
-  "Named Tmux Manager": "ntm",
-  "Letter Learning Game": "letter-learning",
-  "Jazz Chord Progression Editor": "jazzchords",
-  "Phage Explorer": "phage-explorer",
-  "Brenner Bot": "brennerbot",
-  "Destructive Command Guard": "dcg",
-  "JeffreysPrompts.com": "jeffreysprompts",
-  FrankenTUI: "frankentui",
-  "Remote Compilation Helper": "rch",
-  ASupersync: "asupersync",
-  FrankenSQLite: "frankensqlite",
-  FrankenTerm: "frankenterm",
-  FrankenSearch: "frankensearch",
-  FrankenPandas: "frankenpandas",
-  FrankenNumPy: "franken-numpy",
-  FrankenSciPy: "frankenscipy",
-  FrankenTorch: "frankentorch",
-  FrankenMermaid: "frankenmermaid",
-  FrankenNetworkX: "franken-networkx",
-  FrankenWhisper: "franken-whisper",
-  FrankenOCR: "franken-ocr",
-  FrankenMarkdown: "franken-markdown",
-  FrankenSim: "frankensim",
-  FrankenGit: "frankengit",
-  FrankenGraphDB: "frankengraphdb",
-  FrankenTTS: "frankentts",
-  "Classic Patents": "classic-patents",
-  ASImposium: "asimposium",
-  FrankenRobotics: "frankenrobotics",
-  FrankenLife: "frankenlife",
-  "Annus Mirabilis": "annus-mirabilis",
-  FrankenTextiles: "franken-textiles",
-  FrankenAccounting: "frankenaccounting",
-  FrankenMining: "frankenmining",
-  "Franken Surveillance": "franken-surveillance",
-  "Eidetic Engine": "eidetic-engine",
-  "Smeared Life": "smearedlife",
-};
-
-/** Screenshot of the project's own site, if it has one. */
-export function getProjectPicture(project: Project): string | undefined {
-  const site = projectSites[project.name];
-  return site && `/sites/${site}.webp`;
-}
-
 // =============================================================================
 // AGENTIC CODING TOOLING FLYWHEEL
 // =============================================================================
@@ -2512,18 +2449,18 @@ export type TimelineItem = {
 
 export const careerTimeline: TimelineItem[] = [
   {
-    title: "Senior Analyst",
-    org: "Balyasny Asset Management L.P.",
-    period: "Aug 2020 – Dec 2021",
-    location: "New York",
-    body: "Generalist long/short equity role at a multi-manager platform, covering both longs and shorts across sectors.",
-  },
-  {
     title: "Founder & CEO",
     org: "Lumera Network (formerly Pastel Network)",
     period: "Dec 2021 – Present",
     location: "New York / Remote",
     body: "Building a Cosmos-based L1 focused on long-term storage, AI verification, and cross-chain interoperability.",
+  },
+  {
+    title: "Senior Analyst",
+    org: "Balyasny Asset Management L.P.",
+    period: "Aug 2020 – Dec 2021",
+    location: "New York",
+    body: "Generalist long/short equity role at a multi-manager platform, covering both longs and shorts across sectors.",
   },
   {
     title: "Analyst",

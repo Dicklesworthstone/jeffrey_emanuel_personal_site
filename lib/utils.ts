@@ -6,17 +6,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * The hue of item `index` of `count` arranged in a circle: the six spectrum
- * stops in app/globals.css spread evenly around it, each blending into the next.
- */
-export function spectrumHue(index: number, count: number): string {
-  const position = (index / count) * 6;
-  const stop = Math.floor(position);
-  const share = Math.round((position - stop) * 100);
-  return `color-mix(in oklab, var(--spectrum-${stop + 1}), var(--spectrum-${((stop + 1) % 6) + 1}) ${share}%)`;
-}
-
-/**
  * Format a date string (YYYY-MM-DD) to "Month Day, Year"
  * safely handling timezones to avoid hydration mismatch.
  * Treats the input date as UTC.
