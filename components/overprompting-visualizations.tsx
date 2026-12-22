@@ -222,6 +222,7 @@ const VOLUME_KEPT_PER_CUT = 0.4;
 
 function ManifoldMesh({ level, frozen, high, shadows }: { level: number; frozen: boolean; high: boolean; shadows: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
+  const lasersRef = useRef<THREE.Group>(null);
   const materialRef = useRef<ComponentRef<typeof MeshTransmissionMaterial>>(null);
 
   // Define clipping planes (the material holds the same array; the frame loop mutates it through the ref)
@@ -253,6 +254,13 @@ function ManifoldMesh({ level, frozen, high, shadows }: { level: number; frozen:
       const targetDist = isActive ? 0.4 + Math.sin(t + i) * 0.05 : 3.0;
       // Reduced motion: jump straight to the target instead of easing over frames.
       plane.constant = frozen ? targetDist : plane.constant + (targetDist - plane.constant) * 0.1;
+
+      // Set here because a child's own frame callback runs before this one: with
+      // on-demand frames, each laser would be drawn where its plane used to be.
+      const laser = lasersRef.current?.children[i];
+      if (!laser) continue;
+      laser.position.copy(plane.normal).multiplyScalar(-plane.constant);
+      laser.lookAt(_laserTarget.copy(laser.position).add(plane.normal));
     }
   });
 
@@ -277,35 +285,27 @@ function ManifoldMesh({ level, frozen, high, shadows }: { level: number; frozen:
       </mesh>
 
       {/* Visualizing the Slicers (Laser Planes) */}
-      {planes.map((plane, i) => (
-        <PlaneVisualizer key={i} plane={plane} isActive={i < level} />
-      ))}
+      <group ref={lasersRef}>
+        {planes.map((_, i) => (
+          <LaserPlane key={i} isActive={i < level} />
+        ))}
+      </group>
     </group>
   );
 }
 
-// Hoisted: one shared edge geometry for every laser plane, and scratch vectors for the frame loop.
+// Hoisted: one shared edge geometry for every laser plane, and a scratch vector for the frame loop.
 let planeEdgesGeometry: THREE.EdgesGeometry | null = null;
 function getPlaneEdges() {
   if (!planeEdgesGeometry) planeEdgesGeometry = new THREE.EdgesGeometry(new THREE.PlaneGeometry(4, 4));
   return planeEdgesGeometry;
 }
-const _planePos = new THREE.Vector3();
-const _planeLook = new THREE.Vector3();
+const _laserTarget = new THREE.Vector3();
 
-function PlaneVisualizer({ plane, isActive }: { plane: THREE.Plane; isActive: boolean }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-
-  useFrame(() => {
-    if (!meshRef.current) return;
-    _planePos.copy(plane.normal).multiplyScalar(-plane.constant);
-    meshRef.current.position.copy(_planePos);
-    _planeLook.copy(_planePos).add(plane.normal);
-    meshRef.current.lookAt(_planeLook);
-  });
-
+/** How one cut looks; ManifoldMesh keeps it on its clipping plane. */
+function LaserPlane({ isActive }: { isActive: boolean }) {
   return (
-    <mesh ref={meshRef} visible={true}>
+    <mesh>
       <planeGeometry args={[4, 4]} />
       {/* Emissive material for Bloom effect */}
       <meshBasicMaterial
@@ -494,7 +494,7 @@ export function ConstraintViz() {
             type="button"
             onClick={() => setLevel(0)}
             disabled={level === 0}
-            className="op-btn-secondary min-h-11 w-12 flex items-center justify-center flex-grow md:flex-grow-0"
+            className="op-btn-secondary !px-0 min-h-11 w-12 flex items-center justify-center flex-grow md:flex-grow-0"
               aria-label="Reset"
             >
               <RotateCcw className="w-3 h-3" aria-hidden="true" />

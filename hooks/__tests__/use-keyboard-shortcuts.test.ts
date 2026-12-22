@@ -112,6 +112,17 @@ describe("useKeyboardShortcuts", () => {
     expect(onOpenHelpMock).toHaveBeenCalled();
   });
 
+  it("toggles the theme once when T is held down", () => {
+    const onToggleTheme = vi.fn();
+    renderHook(() => useKeyboardShortcuts({ onToggleTheme }));
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "t", bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "t", bubbles: true, repeat: true }));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "t", bubbles: true, repeat: true }));
+
+    expect(onToggleTheme).toHaveBeenCalledOnce();
+  });
+
   it("navigates on number keys (1-9)", () => {
     renderHook(() => useKeyboardShortcuts({}));
 

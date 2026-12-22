@@ -27,6 +27,18 @@ describe("calculateReadingTime", () => {
     // But since we can't see the internal text, let's assume if image test passes (which was 3 vs 2), this is likely fine.
   });
 
+  it("counts the code and prose after a less-than sign", () => {
+    // The "<" in "i < n" used to swallow everything up to the next ">", which
+    // took 14 minutes off one essay.
+    const text = "for (i = 0; i < n; i++) {\n  total += i\n}\nThen the *essay* goes on -> here.";
+    expect(calculateReadingTime(text).words).toBe(text.split(/\s+/).length);
+  });
+
+  it("does not count HTML tags", () => {
+    const text = 'Some <a href="https://example.com" class="link">linked words</a> and a<br/> break';
+    expect(calculateReadingTime(text).words).toBe(6);
+  });
+
   it("handles images", () => {
     const text = "Start ![alt text](image.jpg) End";
     // Should be "Start End" -> 2 words.

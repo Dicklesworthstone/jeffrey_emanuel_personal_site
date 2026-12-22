@@ -37,6 +37,8 @@ interface HeroFactorLabel {
 
 interface FactorContribution {
   name: string;
+  /** Glossary key behind the name's tooltip. */
+  jargon: string;
   val: number;
   color: string;
 }
@@ -313,11 +315,11 @@ export function ReturnDecomposition() {
   const data = STOCKS[activeStock];
   const factors = useMemo<FactorContribution[]>(
     () => [
-      { name: "Market", val: data.market, color: COLORS.blue },
-      { name: "Momentum", val: data.momentum, color: COLORS.cyan },
-      { name: "Value", val: data.value, color: COLORS.amber },
-      { name: "Growth", val: data.growth, color: COLORS.emerald },
-      { name: "Idiosyncratic", val: data.specific, color: COLORS.purple },
+      { name: "Market", jargon: "beta", val: data.market, color: COLORS.blue },
+      { name: "Momentum", jargon: "momentum", val: data.momentum, color: COLORS.cyan },
+      { name: "Value", jargon: "value", val: data.value, color: COLORS.amber },
+      { name: "Growth", jargon: "growth", val: data.growth, color: COLORS.emerald },
+      { name: "Idiosyncratic", jargon: "idiosyncratic-risk", val: data.specific, color: COLORS.purple },
     ],
     [data]
   );
@@ -383,7 +385,7 @@ export function ReturnDecomposition() {
                 {factors.map((f) => (
                   <div key={f.name} className="group">
                     <div className="flex justify-between text-xs font-mono uppercase mb-2">
-                      <BarraJargon term={f.name === "Idiosyncratic" ? "idiosyncratic-risk" : f.name.toLowerCase()}>
+                      <BarraJargon term={f.jargon}>
                         <span className="text-slate-500 group-hover:text-slate-300 transition-colors">{f.name} Contribution</span>
                       </BarraJargon>
                       <span className={f.val >= 0 ? "text-emerald-400" : "text-rose-400"}>{(f.val * 100).toFixed(1)}%</span>
@@ -500,7 +502,9 @@ export function PodSimulator() {
                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 flex items-center justify-center bg-rose-950/40 backdrop-blur-md px-4 pointer-events-none">
                   <div className="text-center max-w-full">
                      <div className="text-4xl sm:text-6xl font-black text-rose-500 drop-shadow-2xl break-words">TERMINATED</div>
-                     <div className="text-xs font-mono text-rose-200 mt-2 uppercase tracking-[0.3em] sm:tracking-[0.5em]">Capital Wiped Out</div>
+                     <div className="text-xs font-mono text-rose-200 mt-2 uppercase tracking-[0.3em] sm:tracking-[0.5em]">
+                        {lpLoss >= 100 ? "Capital Wiped Out" : "Drawdown Limit Breached"}
+                     </div>
                   </div>
                </motion.div>
              )}

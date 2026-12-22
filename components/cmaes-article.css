@@ -90,7 +90,7 @@
   box-shadow: 0 0 20px var(--cma-amber);
 }
 
-/* Editorial Content */
+/* Editorial Content. Any class with "text-" in it, text-pretty included, opts a paragraph out. */
 .cmaes-scope.rq-body p:not([class*="text-"]):not(.text-sm):not(.text-base) {
   font-size: clamp(1.35rem, 2.8vw, 1.875rem);
   line-height: 1.65;
@@ -98,6 +98,17 @@
   margin-bottom: 3rem;
   max-width: 68ch;
   font-weight: 400;
+}
+
+/* In the text's own serif: the first letter is an "I", which a heavy sans turns into a bar. */
+.cmaes-scope .rq-drop-cap::first-letter {
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--cma-amber);
+  float: left;
+  margin-right: 0.75rem;
+  margin-top: 0.25rem;
+  line-height: 0.8;
 }
 
 .cmaes-scope.rq-body strong {
@@ -200,7 +211,12 @@
     margin: 3rem -1rem;
     width: calc(100% + 2rem);
   }
-  
+
+  .cmaes-scope .rq-drop-cap::first-letter {
+    font-size: 3.25rem;
+    margin-right: 0.5rem;
+  }
+
   .cmaes-scope .rq-viz-header {
     padding: 1.5rem;
   }

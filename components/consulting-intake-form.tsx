@@ -45,6 +45,9 @@ type Outcome =
   | { kind: "sent"; replyTo: string }
   | { kind: "draft"; handedOff: boolean; subject: string; body: string };
 
+/** Longer than the server's own 10 s limit, so only a dead connection gets here. */
+const SEND_TIMEOUT_MS = 20_000;
+
 /** True only once the server confirms that the email went out. */
 async function sendInquiry(inquiry: Inquiry, website: string): Promise<boolean> {
   try {
@@ -52,6 +55,7 @@ async function sendInquiry(inquiry: Inquiry, website: string): Promise<boolean> 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...inquiry, website }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
     return response.ok;
   } catch {

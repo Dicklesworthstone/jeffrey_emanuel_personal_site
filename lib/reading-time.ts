@@ -11,7 +11,7 @@
 const WORDS_PER_MINUTE = 200;
 
 interface ReadingTimeResult {
-  /** Reading time in minutes (rounded) */
+  /** Reading time in minutes (rounded up) */
   minutes: number;
   /** Word count */
   words: number;
@@ -27,8 +27,10 @@ export function calculateReadingTime(content: string): ReadingTimeResult {
   // Strip markdown/HTML tags
   // Note: Using simple regexes without nested quantifiers to avoid ReDoS
   const plainText = content
-    // Remove HTML tags
-    .replace(/<[^>]*>/g, "")
+    // Remove HTML tags. A tag has a name and ends on its own line; a bare "<" in
+    // code or prose is a less-than sign, and must not swallow everything up to
+    // the next ">".
+    .replace(/<\/?[a-z][^<>\n]*>/gi, "")
     // Remove markdown images: ![alt](url) - handles one level of nested parens
     .replace(/!\[[^\]]*\]\((?:[^)(]+|\([^)(]*\))*\)/g, "")
     // Remove markdown links (keep link text): [text](url)

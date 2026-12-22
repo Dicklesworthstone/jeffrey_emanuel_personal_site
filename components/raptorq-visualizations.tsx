@@ -322,43 +322,32 @@ interface MatrixRow {
 
 const MAX_MATRIX_ROWS = 8;
 
+/**
+ * Pivot column by packet index, for the packets that told us something new.
+ * Packets are eliminated in the order they arrived, so whether one was
+ * independent of those before it never changes when later ones come in.
+ */
+function findPivots(rows: MatrixRow[]): Map<number, number> {
+  const basis: { col: number; data: number[] }[] = [];
+  const pivots = new Map<number, number>();
+  rows.forEach((row, index) => {
+    let data = row.data;
+    for (const known of basis) {
+      if (data[known.col] === 1) data = data.map((bit, j) => bit ^ known.data[j]);
+    }
+    const col = data.indexOf(1);
+    if (col === -1) return;
+    basis.push({ col, data });
+    pivots.set(index, col);
+  });
+  return pivots;
+}
+
 export function MatrixViz() {
   const [rows, setRows] = useState<MatrixRow[]>([]);
-  const [rank, setRank] = useState(0);
-  const [pivots, setPivots] = useState<{ row: number; col: number }[]>([]);
   const unknowns = 4;
-
-  const analyzeRank = useCallback(
-    (currentRows: MatrixRow[]) => {
-      // Each working row remembers the packet it came from, so pivot labels
-      // still land on the right packet after elimination swaps rows around.
-      const matrix = currentRows.map((r, i) => ({ id: i, v: [...r.data] }));
-      let pivotRow = 0;
-      const foundPivots: { row: number; col: number }[] = [];
-      for (
-        let col = 0;
-        col < unknowns && pivotRow < matrix.length;
-        col++
-      ) {
-        let sel = pivotRow;
-        while (sel < matrix.length && matrix[sel].v[col] === 0) sel++;
-        if (sel < matrix.length) {
-          [matrix[sel], matrix[pivotRow]] = [matrix[pivotRow], matrix[sel]];
-          foundPivots.push({ row: matrix[pivotRow].id, col });
-          for (let i = 0; i < matrix.length; i++) {
-            if (i !== pivotRow && matrix[i].v[col] === 1) {
-              for (let j = col; j < unknowns; j++)
-                matrix[i].v[j] ^= matrix[pivotRow].v[j];
-            }
-          }
-          pivotRow++;
-        }
-      }
-      setRank(pivotRow);
-      setPivots(foundPivots);
-    },
-    [unknowns]
-  );
+  const pivots = useMemo(() => findPivots(rows), [rows]);
+  const rank = pivots.size;
 
   const addEquation = useCallback(() => {
     if (rows.length >= MAX_MATRIX_ROWS) return;
@@ -368,16 +357,10 @@ export function MatrixViz() {
     if (rowData.reduce((s, v) => s + v, 0) === 0)
       rowData[Math.floor(Math.random() * unknowns)] = 1;
     const newRow: MatrixRow = { data: rowData, id: `row-${Date.now()}-${rows.length}` };
-    const newRows = [...rows, newRow];
-    setRows(newRows);
-    analyzeRank(newRows);
-  }, [rows, unknowns, analyzeRank]);
+    setRows([...rows, newRow]);
+  }, [rows, unknowns]);
 
-  const reset = useCallback(() => {
-    setRows([]);
-    setRank(0);
-    setPivots([]);
-  }, []);
+  const reset = useCallback(() => setRows([]), []);
 
   const full = rows.length >= MAX_MATRIX_ROWS;
 
@@ -419,7 +402,7 @@ export function MatrixViz() {
           ) : (
             <div className="inline-flex flex-col" role="list" aria-label="Received packets as GF(2) equations">
               {rows.map((row, rIdx) => {
-                const pivot = pivots.find((p) => p.row === rIdx);
+                const pivotCol = pivots.get(rIdx);
                 return (
                   <div key={row.id} role="listitem" className="flex items-center gap-4 md:gap-8 mb-4 md:mb-6 group relative whitespace-nowrap">
                     <div className="flex gap-2 md:gap-3 p-2 md:p-3 bg-white/[0.02] rounded-2xl md:rounded-[1.25rem] border border-white/5 shadow-2xl backdrop-blur-xl transition-all group-hover:border-white/10 group-hover:bg-white/[0.04]" aria-label={`Packet ${rIdx + 1}: [${row.data.join(", ")}]`}>
@@ -427,7 +410,7 @@ export function MatrixViz() {
                         // Highlight the pivot column only where this packet
                         // actually has a 1 (after reduction the pivot may sit
                         // on a column the original row does not touch).
-                        const isPivot = pivot?.col === cIdx && val === 1;
+                        const isPivot = pivotCol === cIdx && val === 1;
                         return (
                           <div
                             key={cIdx}
@@ -443,9 +426,9 @@ export function MatrixViz() {
                         Packet {rIdx + 1}
                       </span>
                       <span
-                        className={`text-[9px] md:text-[10px] font-mono uppercase tracking-[0.15em] ${pivot ? "text-cyan-400 font-bold" : "text-red-400"}`}
+                        className={`text-[9px] md:text-[10px] font-mono uppercase tracking-[0.15em] ${pivotCol !== undefined ? "text-cyan-400 font-bold" : "text-red-400"}`}
                       >
-                        {pivot ? `Information Pivot · x${pivot.col + 1}` : "Linear Dependency"}
+                        {pivotCol !== undefined ? `Information Pivot · x${pivotCol + 1}` : "Linear Dependency"}
                       </span>
                     </div>
                   </div>
@@ -1150,26 +1133,57 @@ interface PeelingLink {
   target: PeelingNode | string;
 }
 
-type PeelPhase = "loading" | "ready" | "stalled" | "done";
+/** "stalled": packets are left but none has degree 1. "exhausted": none are left at all. */
+type PeelPhase = "loading" | "ready" | "stalled" | "exhausted" | "done";
 
+type PeelingSimulation = Simulation<PeelingNode, PeelingLink>;
+
+const peelingRadius = (n: PeelingNode) => (n.type === "src" ? 20 : 14);
+
+/** Symbols left, packets right, each side in two staggered columns so circles don't touch. */
 function layoutStatic(nodes: PeelingNode[], w: number, h: number) {
-  const srcs = nodes.filter((n) => n.type === "src");
-  const pkts = nodes.filter((n) => n.type === "pkt");
-  srcs.forEach((n, i) => {
-    n.x = w * 0.28;
-    n.y = (h * (i + 1)) / (srcs.length + 1);
-  });
-  pkts.forEach((n, i) => {
-    n.x = w * 0.72;
-    n.y = (h * (i + 1)) / (pkts.length + 1);
-  });
+  const place = (type: PeelingNode["type"], columns: [number, number]) =>
+    nodes
+      .filter((n) => n.type === type)
+      .forEach((n, i, side) => {
+        n.x = w * columns[i % 2];
+        n.y = (h * (i + 1)) / (side.length + 1);
+      });
+  place("src", [0.15, 0.35]);
+  place("pkt", [0.65, 0.85]);
+}
+
+/** Scales the forces to the box, so the graph fills it at any width: symbols left, packets right. */
+function fitForces(d3: D3, simulation: PeelingSimulation, links: PeelingLink[], w: number, h: number) {
+  const spacing = Math.sqrt((w * h) / simulation.nodes().length);
+  simulation
+    .force(
+      "link",
+      d3
+        .forceLink<PeelingNode, PeelingLink>(links)
+        .id((n) => n.id)
+        .distance(spacing * 1.5)
+        .strength(0.1)
+    )
+    .force("charge", d3.forceManyBody().strength(-3 * spacing))
+    .force("collide", d3.forceCollide<PeelingNode>((n) => peelingRadius(n) + 5))
+    .force("x", d3.forceX<PeelingNode>((n) => w * (n.type === "src" ? 0.3 : 0.7)).strength(0.2))
+    .force("y", d3.forceY(h / 2).strength(0.05));
+}
+
+function keepInFrame(nodes: PeelingNode[], w: number, h: number) {
+  for (const n of nodes) {
+    const edge = peelingRadius(n) + 2;
+    n.x = Math.min(w - edge, Math.max(edge, n.x));
+    n.y = Math.min(h - edge, Math.max(edge, n.y));
+  }
 }
 
 export function PeelingViz() {
   const svgRef = useRef<SVGSVGElement>(null);
   const nodesRef = useRef<PeelingNode[]>([]);
   const linksRef = useRef<PeelingLink[]>([]);
-  const simRef = useRef<Simulation<PeelingNode, PeelingLink> | null>(null);
+  const simRef = useRef<PeelingSimulation | null>(null);
   const d3Ref = useRef<D3 | null>(null);
   const [graphState, setGraphState] = useState<{
     nodes: PeelingNode[];
@@ -1185,18 +1199,47 @@ export function PeelingViz() {
   }, []);
   const [phase, setPhase] = useState<PeelPhase>("loading");
   const { capabilities } = useDeviceCapabilities();
-  const staticRef = useRef(capabilities.tier === "low");
+  // Weak devices and reduced motion get a fixed layout instead of a moving simulation.
+  const isStatic = capabilities.tier === "low" || capabilities.prefersReducedMotion;
+  const staticRef = useRef(isStatic);
   useEffect(() => {
-    staticRef.current = capabilities.tier === "low";
-  }, [capabilities.tier]);
+    staticRef.current = isStatic;
+  }, [isStatic]);
 
   const evaluatePhase = useCallback(() => {
     const nodes = nodesRef.current;
     const srcs = nodes.filter((n) => n.type === "src");
-    const allSolved = srcs.length > 0 && srcs.every((n) => n.solved);
-    const hasPivot = nodes.some((n) => n.type === "pkt" && n.deg === 1);
-    setPhase(allSolved ? "done" : hasPivot ? "ready" : "stalled");
+    const degrees = nodes.filter((n) => n.type === "pkt").map((n) => n.deg);
+    if (srcs.length > 0 && srcs.every((n) => n.solved)) setPhase("done");
+    else if (degrees.includes(1)) setPhase("ready");
+    else setPhase(degrees.some((deg) => deg > 1) ? "stalled" : "exhausted");
   }, []);
+
+  /** Fits the graph as it now stands into the box: at the start, after a peel, on resize. */
+  const arrange = useCallback(
+    (alpha: number) => {
+      const svg = svgRef.current;
+      const d3 = d3Ref.current;
+      if (!svg || !d3 || nodesRef.current.length === 0) return;
+      const w = svg.clientWidth || 600;
+      const h = svg.clientHeight || 400;
+      const simulation = simRef.current;
+      if (simulation) {
+        // Packets that have been used up are no longer drawn, so they no longer push.
+        simulation.nodes(nodesRef.current.filter((n) => n.type === "src" || n.deg > 0));
+        fitForces(d3, simulation, linksRef.current, w, h);
+        simulation.on("tick", () => {
+          keepInFrame(simulation.nodes(), w, h);
+          syncGraphState();
+        });
+        simulation.alpha(alpha).restart();
+      } else {
+        layoutStatic(nodesRef.current, w, h);
+      }
+      syncGraphState();
+    },
+    [syncGraphState]
+  );
 
   const initGraph = useCallback(() => {
     import("d3").then((d3) => {
@@ -1205,10 +1248,10 @@ export function PeelingViz() {
       if (!svg) return;
       const w = svg.clientWidth || 600;
       const h = svg.clientHeight || 400;
-      const isStatic = staticRef.current;
 
-      const K = isStatic ? 8 : 12;
-      const M = isStatic ? 12 : 18;
+      const isSmall = staticRef.current || w < 480;
+      const K = isSmall ? 8 : 12;
+      const M = isSmall ? 12 : 18;
 
       const nodes: PeelingNode[] = [];
       const links: PeelingLink[] = [];
@@ -1227,25 +1270,12 @@ export function PeelingViz() {
       nodesRef.current = nodes;
       linksRef.current = links;
 
-      if (isStatic) {
-        // Low tier: fixed two-column layout, no force simulation.
-        layoutStatic(nodes, w, h);
-        simRef.current = null;
-        syncGraphState();
-      } else {
-        simRef.current = d3
-          .forceSimulation<PeelingNode>(nodes)
-          .force(
-            "link",
-            d3.forceLink<PeelingNode, PeelingLink>(links).id((d) => d.id).distance(110)
-          )
-          .force("charge", d3.forceManyBody().strength(-500))
-          .force("center", d3.forceCenter(w / 2, h / 2))
-          .on("tick", syncGraphState);
-      }
+      simRef.current?.stop();
+      simRef.current = staticRef.current ? null : d3.forceSimulation<PeelingNode, PeelingLink>();
+      arrange(1);
       evaluatePhase();
     });
-  }, [evaluatePhase, syncGraphState]);
+  }, [arrange, evaluatePhase]);
 
   const containerRef = useIntersectionInit(
     useCallback(() => {
@@ -1258,19 +1288,7 @@ export function PeelingViz() {
 
   useElementResize(
     containerRef,
-    useCallback(() => {
-      const svg = svgRef.current;
-      const d3 = d3Ref.current;
-      if (!svg || !d3 || nodesRef.current.length === 0) return;
-      const w = svg.clientWidth || 600;
-      const h = svg.clientHeight || 400;
-      if (simRef.current) {
-        simRef.current.force("center", d3.forceCenter(w / 2, h / 2)).alpha(0.3).restart();
-      } else {
-        layoutStatic(nodesRef.current, w, h);
-        syncGraphState();
-      }
-    }, [syncGraphState])
+    useCallback(() => arrange(0.3), [arrange])
   );
 
   const step = useCallback(() => {
@@ -1311,11 +1329,9 @@ export function PeelingViz() {
       const sid = typeof l.source === "string" ? l.source : l.source.id;
       return sid !== sourceId;
     });
-    pivot.deg = 0;
-    simRef.current?.alpha(0.5).restart();
-    syncGraphState();
+    arrange(0.5);
     evaluatePhase();
-  }, [evaluatePhase, syncGraphState]);
+  }, [arrange, evaluatePhase]);
 
   const resetViz = useCallback(() => {
     simRef.current?.stop();
@@ -1338,7 +1354,9 @@ export function PeelingViz() {
           ? solvedCount === 0
             ? "Ripple is empty before the first peel: no degree-1 packet arrived. This is a stopping set (2-core). Reset to draw a new graph."
             : `Ripple is empty: ${solvedCount}/${srcCount} solved, every remaining packet has degree ≥ 2. This is a stopping set (2-core) — pure peeling is stuck; RaptorQ would inactivate a symbol here.`
-          : `${solvedCount}/${srcCount} solved · ${rippleCount} degree-1 packet${rippleCount === 1 ? "" : "s"} in the ripple · ${remainingPkts} packets left. Click "Peel Step".`;
+          : phase === "exhausted"
+            ? `Every packet is used up with ${solvedCount}/${srcCount} solved. No packet covered the rest, so the receiver has to wait for more. Reset to draw a new graph.`
+            : `${solvedCount}/${srcCount} solved · ${rippleCount} degree-1 packet${rippleCount === 1 ? "" : "s"} in the ripple · ${remainingPkts} packets left. Click "Peel Step".`;
 
   return (
     <div ref={containerRef} className="rq-viz-container" id="viz-peeling">
@@ -1386,7 +1404,7 @@ export function PeelingViz() {
           {nodes.map((n) => (
             <g key={n.id} transform={`translate(${n.x}, ${n.y})`}>
               <circle
-                r={n.type === "src" ? 20 : 14}
+                r={peelingRadius(n)}
                 fill={
                   n.type === "src"
                     ? n.solved

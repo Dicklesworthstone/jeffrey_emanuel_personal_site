@@ -852,10 +852,10 @@ export function ComparisonViz() {
             type="button"
             onClick={run}
             disabled={isRunning}
-            className="w-full rq-btn-action min-h-11 !py-4 flex items-center justify-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#020204]"
+            className="w-full rq-btn-action min-h-11 !p-4 flex items-center justify-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#020204]"
           >
             {isRunning ? "Running Analysis..." : "Execute Simulation"}
-            <Play className="w-5 h-5 fill-current group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <Play className="w-5 h-5 shrink-0 fill-current group-hover:scale-110 transition-transform" aria-hidden="true" />
           </button>
           <p className="mt-6 text-xs font-mono text-slate-400 leading-relaxed mb-0" aria-live="polite">{resultText}</p>
         </div>

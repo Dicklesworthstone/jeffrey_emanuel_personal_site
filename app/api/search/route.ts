@@ -23,7 +23,7 @@ export async function GET() {
       .replace(/`{3}[\s\S]*?`{3}/g, "") // Remove code blocks entirely (usually not what users search for)
       .replace(/!\[[^\]]*\]\((?:[^)(]+|\([^)(]*\))*\)/g, "") // Remove images
       .replace(/\[([^\]]+)\]\(.*?\)/g, "$1") // Keep link text, remove URL
-      .replace(/<[^>]*>/g, "") // Remove HTML tags
+      .replace(/<\/?[a-z][^<>\n]*>/gi, "") // Remove HTML tags, but not the text after a "<" sign
       .replace(/#{1,6}\s/g, "") // Remove headings markers
       .replace(/(\*\*|__)(.*?)\1/g, "$2") // Remove bold
       .replace(/\*(.*?)\*/g, "$1") // Remove italic

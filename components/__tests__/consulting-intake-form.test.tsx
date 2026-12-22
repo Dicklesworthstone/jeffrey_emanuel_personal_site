@@ -18,7 +18,7 @@ describe("ConsultingIntakeForm sending directly", () => {
     render(<ConsultingIntakeForm sendsDirectly />);
     fillAndSubmit("Send inquiry");
 
-    expect(await screen.findByRole("heading", { name: "Your message is on its way" })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Your message is on its way" })).toHaveFocus());
     expect(screen.getByText("pat@example.com")).toBeInTheDocument();
     expect(send.mock.calls[0][0]).toBe("/api/consulting");
     expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({ name: "Pat Example", message: "Read our filings" });
@@ -29,7 +29,7 @@ describe("ConsultingIntakeForm sending directly", () => {
     render(<ConsultingIntakeForm sendsDirectly />);
     fillAndSubmit("Send inquiry");
 
-    expect(await screen.findByRole("heading", { name: /didn't send/ })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("heading", { name: /didn't send/ })).toHaveFocus());
     expect(screen.getByText(/Read our filings/)).toBeInTheDocument();
 
     // Buttons, not links: click tracking records a link's address, and this one holds the message.

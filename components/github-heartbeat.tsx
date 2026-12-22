@@ -35,7 +35,7 @@ function describeEvent({ type, payload }: GitHubEvent): string | null {
     case "PushEvent": {
       const commit = payload.commits?.at(-1)?.message.split("\n")[0];
       // GitHub no longer sends commit messages here, so the branch usually has to do.
-      return commit || (payload.ref ? `Pushed to ${payload.ref.replace("refs/heads/", "")}` : "Pushed code");
+      return commit || (payload.ref ? `Pushed to ${payload.ref.replace(/^refs\/(heads|tags)\//, "")}` : "Pushed code");
     }
     case "PullRequestEvent":
       return payload.action ? `PR ${payload.action}` : "PR activity";
@@ -44,7 +44,9 @@ function describeEvent({ type, payload }: GitHubEvent): string | null {
     case "ForkEvent":
       return "Repo forked";
     case "CreateEvent":
-      return payload.ref_type === "branch" ? `Created ${payload.ref}` : "Created repo";
+      // A new repository has no ref; otherwise it's a branch or a release tag.
+      if (!payload.ref) return "Created repo";
+      return payload.ref_type === "tag" ? `Tagged ${payload.ref}` : `Created ${payload.ref}`;
     default:
       return null;
   }

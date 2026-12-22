@@ -25,14 +25,14 @@ export default function ServiceWorkerRegistration() {
             // Check for updates
             registration.addEventListener("updatefound", () => {
               const newWorker = registration.installing;
-              if (newWorker) {
+              // On a first visit there is no older version, so nothing to
+              // announce. Asked here and not once the worker is installed: by
+              // then it may have claimed this page and look like the older one.
+              const replacesOlder = registration.active !== null;
+              if (newWorker && replacesOlder) {
                 newWorker.addEventListener("statechange", () => {
-                  if (
-                    newWorker.state === "installed" &&
-                    navigator.serviceWorker.controller
-                  ) {
-                    // New content available: an older worker was controlling
-                    // the page, so the chunks in memory may predate this build.
+                  if (newWorker.state === "installed") {
+                    // The chunks in memory may predate this build.
                     setUpdateReady(true);
                   }
                 });

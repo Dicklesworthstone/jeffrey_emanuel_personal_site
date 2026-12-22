@@ -173,6 +173,10 @@ export default function BottomSheet({
             : { type: "spring", stiffness: 400, damping: 40 }
         }
         drag="y"
+        // Without this, framer-motion also starts a drag from anywhere in the
+        // content, so selecting text there could dismiss the sheet. The parts that
+        // do start one need touch-none, or the browser takes the swipe for a scroll.
+        dragListener={false}
         dragControls={dragControls}
         dragConstraints={{ top: 0, bottom: 0 }}
         dragElastic={{ top: 0, bottom: 0.5 }}
@@ -196,8 +200,7 @@ export default function BottomSheet({
         {/* Drag handle */}
         {showDragHandle && (
           <div
-            className="flex justify-center py-3 cursor-grab active:cursor-grabbing"
-            onPointerDown={(e) => dragControls.start(e)}
+            className="flex touch-none justify-center py-3 cursor-grab active:cursor-grabbing"
             data-testid="drag-handle"
           >
             <div className="h-1 w-12 rounded-full bg-slate-600" />
@@ -206,7 +209,7 @@ export default function BottomSheet({
 
         {/* Header */}
         {title && (
-          <div className="flex items-center justify-between border-b border-slate-700 pb-3 pl-6 pr-3">
+          <div className="flex touch-none items-center justify-between border-b border-slate-700 pb-3 pl-6 pr-3">
             <h2 id={titleId} className="font-display text-xl font-semibold leading-tight tracking-tight text-slate-100">
               {title}
             </h2>

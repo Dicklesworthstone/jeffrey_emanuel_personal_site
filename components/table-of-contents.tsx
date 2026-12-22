@@ -14,9 +14,9 @@ interface TableOfContentsProps {
  * Floating table of contents with scroll-spy functionality.
  * Shows current section and provides quick navigation.
  *
- * Layout: the article column is `max-w-3xl` centered inside `max-w-5xl`, so
- * its right edge sits at `50% + 24rem`. The fixed sidebar is anchored to
- * `50% + 26rem` and only shown from the 2xl breakpoint (1536px), where
+ * Layout: the text column is `max-w-2xl` and centered, so its right edge sits
+ * at `50% + 21rem`. The fixed sidebar is anchored to `50% + 26rem` and only
+ * shown from the 2xl breakpoint (1536px), where
  * `50% + 26rem + 16rem = 1440px` still fits inside the viewport. Between
  * 1280px and 1535px a right-anchored sidebar would overlap the text, so those
  * widths use the floating toggle + panel instead.
@@ -29,35 +29,30 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  // Scroll-spy: track which heading is currently in view
-  const visibleIds = useRef<Set<string>>(new Set());
-
+  // Scroll-spy: the current section is the one whose heading was the last to pass
+  // a line 30% down the window. The observed area reaches far above the window, so
+  // a heading keeps counting while it is anywhere above that line; watching only
+  // the window left the wrong section marked after scrolling back up or jumping.
   useEffect(() => {
     if (headings.length === 0) return;
     if (typeof IntersectionObserver === "undefined") return;
 
-    visibleIds.current.clear();
+    const passedIds = new Set<string>();
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            visibleIds.current.add(entry.target.id);
+            passedIds.add(entry.target.id);
           } else {
-            visibleIds.current.delete(entry.target.id);
+            passedIds.delete(entry.target.id);
           }
         });
 
-        // Find the first heading that is currently visible
-        const visibleHeading = headings.find((h) => visibleIds.current.has(h.id));
-        if (visibleHeading) {
-          setActiveId(visibleHeading.id);
-        }
+        const current = headings.findLast((h) => passedIds.has(h.id)) ?? headings[0];
+        setActiveId(current.id);
       },
-      {
-        rootMargin: "-100px 0px -70% 0px",
-        threshold: 0,
-      }
+      { rootMargin: "1000000px 0px -70% 0px" }
     );
 
     // Observe all headings
@@ -90,6 +85,12 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
       if (window.location.hash !== `#${id}`) {
         window.history.pushState(null, "", `#${id}`);
       }
+
+      // As with a native anchor, the next Tab continues from the section, so the
+      // panel must not hand focus back to its toggle button as it closes.
+      previousFocusRef.current = null;
+      element.tabIndex = -1;
+      element.focus({ preventScroll: true });
       setIsOpen(false);
     },
     [prefersReducedMotion]
@@ -129,6 +130,17 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
     previousFocusRef.current = null;
     if (previous && previous.isConnected) previous.focus();
   }, [isOpen]);
+
+  // The panel is modal, so Tab goes round inside it instead of into the page behind.
+  const keepTabInside = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") return;
+    const stops = event.currentTarget.querySelectorAll<HTMLElement>("a, button");
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (document.activeElement !== (event.shiftKey ? first : last)) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  };
 
   // Don't render if no headings
   if (headings.length === 0) return null;
@@ -188,6 +200,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
               role="dialog"
               aria-modal="true"
               aria-label="Table of contents"
+              onKeyDown={keepTabInside}
             >
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-semibold text-slate-100">Contents</p>

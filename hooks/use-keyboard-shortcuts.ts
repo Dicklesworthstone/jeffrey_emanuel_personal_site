@@ -79,6 +79,9 @@ export function useKeyboardShortcuts({
       // Don't trigger single-key shortcuts with modifiers (except ?)
       if (event.ctrlKey || event.metaKey || event.altKey) return;
 
+      // Holding a key down is one press, or a held T flashes light and dark.
+      if (event.repeat) return;
+
       // Visitor opted out of single-key shortcuts (see the shortcuts modal).
       if (!singleKeyEnabled) return;
 

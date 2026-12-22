@@ -11,7 +11,7 @@ source: "GitHub"
 
 *Written on April 1st, 2025*
 
-![Illustration](https://raw.githubusercontent.com/Dicklesworthstone/llm_introspection_compression_and_metacognition/main/llm_introspection_illustration.webp)
+![Illustration | 1536x902](https://raw.githubusercontent.com/Dicklesworthstone/llm_introspection_compression_and_metacognition/main/llm_introspection_illustration.webp)
 
 ## Introduction: Two Intertwined Problems
 

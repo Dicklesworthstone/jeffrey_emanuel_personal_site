@@ -5,6 +5,7 @@ import {
   useCallback,
   useRef,
   useEffect,
+  useLayoutEffect,
   useId,
   useSyncExternalStore,
   type CSSProperties,
@@ -22,6 +23,11 @@ import BottomSheet from "@/components/bottom-sheet";
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
+
+// Pixels. The width is the tooltip's own w-80.
+const TOOLTIP_WIDTH = 320;
+const TRIGGER_GAP = 12;
+const EDGE_GAP = 16;
 
 interface TooltipShellProps {
   /** The content to show as the trigger */
@@ -84,22 +90,34 @@ export function TooltipShell({
 
     const rect = triggerRef.current.getBoundingClientRect();
     const offsetWidth = triggerRef.current.offsetWidth;
-    const position: "top" | "bottom" = rect.top < 240 ? "bottom" : "top";
-    
+
+    // Above the word if it fits there, otherwise on whichever side has more room.
+    // scrollHeight, because it stays the full height while maxHeight is in force.
+    const height = (tooltipRef.current?.scrollHeight ?? 0) + 2; // both borders
+    const roomAbove = rect.top - TRIGGER_GAP - EDGE_GAP;
+    const roomBelow = window.innerHeight - rect.bottom - TRIGGER_GAP - EDGE_GAP;
+    const position = height <= roomAbove || roomAbove >= roomBelow ? "top" : "bottom";
+    const room = position === "top" ? roomAbove : roomBelow;
+
     // Center tooltip on trigger but keep within screen bounds
-    const tooltipWidth = 320;
-    let left = rect.left + offsetWidth / 2 - tooltipWidth / 2;
-    left = Math.max(16, Math.min(left, window.innerWidth - tooltipWidth - 16));
+    let left = rect.left + offsetWidth / 2 - TOOLTIP_WIDTH / 2;
+    left = Math.max(EDGE_GAP, Math.min(left, window.innerWidth - TOOLTIP_WIDTH - EDGE_GAP));
 
-    const verticalStyle =
-      position === "top"
-        ? { bottom: window.innerHeight - rect.top + 12 }
-        : { top: rect.bottom + 12 };
-
-    setTooltipLayout({ position, style: { left, ...verticalStyle } });
+    setTooltipLayout({
+      position,
+      style: {
+        left,
+        ...(position === "top"
+          ? { bottom: window.innerHeight - rect.top + TRIGGER_GAP }
+          : { top: rect.bottom + TRIGGER_GAP }),
+        // Too tall for either side: scroll inside instead of running off the screen.
+        ...(height > room && { maxHeight: room, overflowY: "auto" }),
+      },
+    });
   }, [isMobile]);
 
-  useEffect(() => {
+  // Before paint, so the tooltip never shows in the wrong place first.
+  useLayoutEffect(() => {
     if (isOpen && !isMobile) {
       window.addEventListener("scroll", updatePosition, { passive: true });
       window.addEventListener("resize", updatePosition);
@@ -131,10 +149,6 @@ export function TooltipShell({
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
-
-  useEffect(() => {
-    if (isOpen) updatePosition();
-  }, [isOpen, updatePosition]);
 
   const handleMouseEnter = useCallback(() => {
     const touchEnvironment =
@@ -313,11 +327,7 @@ export function TooltipShell({
                     ? { duration: 0.12 }
                     : { type: "spring", stiffness: 400, damping: 30 }
                 }
-                className={cn(
-                  "fixed z-[10000] w-80 max-w-[calc(100vw-2rem)]",
-                  "rounded-2xl border border-white/10 bg-slate-900/95 p-5 shadow-2xl backdrop-blur-2xl",
-                  portalClassName
-                )}
+                className="fixed z-[10000] w-80 max-w-[calc(100vw-2rem)] overscroll-contain rounded-2xl border border-white/10 bg-slate-900/95 p-5 shadow-2xl backdrop-blur-2xl"
                 style={tooltipLayout.style}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
@@ -349,7 +359,9 @@ export function TooltipShell({
                     background: `linear-gradient(to right, ${themeColor}40, ${themeColor}, ${themeColor}40)` 
                   }}
                 />
-                {tooltipContent}
+                {/* The scope class styles a whole article, position and background
+                    included, so it goes inside the panel and never on it. */}
+                <div className={cn("!bg-transparent", portalClassName)}>{tooltipContent}</div>
               </motion.div>
             )}
           </AnimatePresence>,

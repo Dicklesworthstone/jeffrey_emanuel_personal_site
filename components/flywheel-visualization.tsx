@@ -51,6 +51,21 @@ const connections = [
 const areConnected = (a: string, b: string) =>
   connections.some(({ from, to }) => (from === a && to === b) || (from === b && to === a));
 
+/**
+ * Every tool the diagram joins to this one, in this tool's own words where it has
+ * some and otherwise in the other tool's, so the list matches the lines that light up.
+ */
+const integrationsOf = (tool: FlywheelTool) =>
+  [
+    ...tool.connectsTo,
+    ...flywheelTools.filter(({ id }) => !tool.connectsTo.includes(id) && areConnected(tool.id, id)).map(({ id }) => id),
+  ].flatMap((id) => {
+    const other = toolById.get(id);
+    if (!other) return [];
+    const text = tool.connectionDescriptions[id] ?? other.connectionDescriptions[tool.id] ?? "Integration";
+    return [{ id, shortName: other.shortName, text }];
+  });
+
 function ToolDetail({ tool, onClose }: { tool: FlywheelTool; onClose?: () => void }) {
   return (
     <>
@@ -87,15 +102,12 @@ function ToolDetail({ tool, onClose }: { tool: FlywheelTool; onClose?: () => voi
 
       <h4 className="mt-5 text-sm font-semibold text-slate-100">Integrates with</h4>
       <dl className="mt-2 text-sm leading-snug">
-        {tool.connectsTo.map((targetId) => {
-          const target = toolById.get(targetId);
-          return target ? (
-            <div key={targetId} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-t border-slate-700 py-2">
-              <dt className="font-semibold text-slate-300">{target.shortName}</dt>
-              <dd className="text-slate-400">{tool.connectionDescriptions[targetId] || "Integration"}</dd>
-            </div>
-          ) : null;
-        })}
+        {integrationsOf(tool).map(({ id, shortName, text }) => (
+          <div key={id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-t border-slate-700 py-2">
+            <dt className="font-semibold text-slate-300">{shortName}</dt>
+            <dd className="text-slate-400">{text}</dd>
+          </div>
+        ))}
       </dl>
 
       <p className="mt-3 flex flex-wrap gap-x-5 text-[0.9375rem]">

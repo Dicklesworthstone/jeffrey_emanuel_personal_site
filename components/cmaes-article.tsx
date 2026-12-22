@@ -230,7 +230,7 @@ export function CMAESArticle() {
       {/* Scroll Progress */}
       <div
         ref={progressBarRef}
-        className="rq-progress-bar !bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]"
+        className="rq-progress-bar !bg-none !bg-amber-500"
         style={{ transform: "scaleX(0)" }}
         aria-hidden="true"
       />
@@ -276,7 +276,7 @@ export function CMAESArticle() {
       {/* ========== INTRO ========== */}
       <article>
         <EC>
-          <p className="rq-drop-cap !text-amber-500/90">
+          <p className="rq-drop-cap">
             In modern machine learning, <J t="objective-function">optimization</J> almost automatically implies <strong className="text-white">gradients</strong>. Adam, Adafactor, Lion, and SGD are all variants of the same concept: moving parameters downhill along a cheaply computed gradient.
           </p>
           <p>
@@ -345,7 +345,7 @@ export function CMAESArticle() {
             <SelectionWalkthrough />
           </ErrorBoundary>
 
-          <p className="mt-12 text-pretty">
+          <p className="mt-12">
             The initially spherical Gaussian gradually transforms into a rotated and stretched <J t="covariance-matrix">ellipsoid</J>. This shape aligns with the valleys and ridges of the objective function, implicitly learning the local <J t="hessian">Hessian</J> without calculating derivatives.
           </p>
         </EC>
@@ -429,7 +429,7 @@ export function CMAESArticle() {
             <ComparisonViz />
           </ErrorBoundary>
 
-          <p className="mt-12 text-pretty">
+          <p className="mt-12">
             By the fifth generation, the covariance <M t="C" /> typically evolves beyond its initial state. Its eigenvectors align with directions where the objective varies gently, allowing the distribution to navigate narrow valleys effectively. This process approximates the local curvature without requiring a formal Hessian or explicit gradients.
           </p>
         </EC>
@@ -482,7 +482,7 @@ export function CMAESArticle() {
             <NoiseRobustnessViz />
           </ErrorBoundary>
 
-          <p className="mt-12 text-pretty">
+          <p className="mt-12">
             Gradient-based methods often struggle with noise because they depend on single-point estimates. CMA-ES leverages its entire population to filter out jitter, identifying the underlying global structure through the noise.
           </p>
         </EC>

@@ -321,6 +321,6 @@ I view the ACIP as a pragmatic bit of prompt engineering that users and companie
 
 If you'd like to check out the latest version of the ACIP and any new versions that might come out in the future, check out the GitHub repo for the project [here](https://github.com/Dicklesworthstone/acip). I also plan on including the ACIP as an feature within my [Ultimate MCP Server](https://github.com/Dicklesworthstone/ultimate_mcp_server) project in the near future, so that all tool usage requests can be optionally protected using an ACIP preamble. 
 
-| ![Your LLM Protected](https://raw.githubusercontent.com/Dicklesworthstone/fmd_blog_posts/refs/heads/main/blog_08_supplementary_illustration.webp) 
+| ![Your LLM Protected \| 1024x1024](https://raw.githubusercontent.com/Dicklesworthstone/fmd_blog_posts/refs/heads/main/blog_08_supplementary_illustration.webp) 
 |:--:| 
 | *Your LLM After Being Protected by ACIP* |

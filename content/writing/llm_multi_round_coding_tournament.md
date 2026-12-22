@@ -9,7 +9,7 @@ source: "GitHub"
 
 *Written on 3/22/2025 by Jeffrey Emanuel*
 
-![LLM Tournament](https://raw.githubusercontent.com/Dicklesworthstone/llm_multi_round_coding_tournament/main/llm_tournament_illustration.webp)
+![LLM Tournament | 1792x1024](https://raw.githubusercontent.com/Dicklesworthstone/llm_multi_round_coding_tournament/main/llm_tournament_illustration.webp)
 
 ## The Simple Version
 

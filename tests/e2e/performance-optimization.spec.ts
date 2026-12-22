@@ -296,6 +296,37 @@ test.describe("Performance Optimization - No Visual Regressions", () => {
   });
 });
 
+test.describe("Update prompt", () => {
+  test.skip(process.env.E2E_SERVER !== "production", "the service worker is only registered in a production build");
+
+  // On a busy phone the first worker can claim the page before the page hears
+  // that it was installed. First-time visitors were then offered an update.
+  for (const { visitor, active, prompts } of [
+    { visitor: "first-time", active: false, prompts: 0 },
+    { visitor: "returning", active: true, prompts: 1 },
+  ]) {
+    test(`a ${visitor} visitor sees it ${prompts} times after a new worker is installed`, async ({ page }) => {
+      await page.addInitScript((active) => {
+        const installing = Object.assign(new EventTarget(), { state: "installed" });
+        const registration = Object.assign(new EventTarget(), { installing, active: active ? {} : null });
+        const register = async () => {
+          setTimeout(() => {
+            registration.dispatchEvent(new Event("updatefound"));
+            installing.dispatchEvent(new Event("statechange"));
+            // Leaves the prompt time to appear, wrongly or not, before it is looked for.
+            setTimeout(() => (document.documentElement.dataset.workerInstalled = "true"), 300);
+          }, 100);
+          return registration;
+        };
+        Object.defineProperty(navigator, "serviceWorker", { value: { controller: installing, register } });
+      }, active);
+      await page.goto("/consulting");
+      await expect(page.locator("html[data-worker-installed]")).toBeAttached();
+      await expect(page.getByText("A newer version of this site is ready.")).toHaveCount(prompts);
+    });
+  }
+});
+
 test.describe("Performance Optimization - Mobile Viewport", () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true });
 
