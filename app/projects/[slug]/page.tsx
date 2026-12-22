@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import CopyButton from "@/components/copy-button";
 import { JsonLd } from "@/components/json-ld";
-import NotableStargazers, { getNotableStargazers } from "@/components/notable-stargazers";
+import NotableStargazers, { getNotableStargazers, STARGAZERS_SHOWN } from "@/components/notable-stargazers";
 import ProjectCard, { starsFromBadge } from "@/components/project-card";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
 import { getProjectBySlug, getProjectSlugs, type Project } from "@/lib/content";
@@ -138,7 +138,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 <p className="mb-6 mt-3 leading-relaxed text-slate-400">
                   {formatStarCountFull(stargazers.total)} people on GitHub, including:
                 </p>
-                <NotableStargazers people={stargazers.people} />
+                <NotableStargazers people={stargazers.people.slice(0, STARGAZERS_SHOWN)} />
               </div>
             )}
 

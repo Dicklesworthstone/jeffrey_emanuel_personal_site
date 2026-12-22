@@ -10,7 +10,8 @@
  * it stops and leaves the old file alone.
  *
  * The site only shows people listed in `stargazersKnownFor` (lib/content.ts).
- * The run ends by naming the notable people who aren't listed yet.
+ * The run ends by naming the notable people who aren't listed yet, then others
+ * whose bio says they made or run something.
  */
 
 import { Octokit } from "@octokit/rest";
@@ -26,8 +27,10 @@ const MIN_REPO_STARS = 50;
 /** Someone counts as notable with either of these. */
 const NOTABLE_FOLLOWERS = 5_000;
 const NOTABLE_OWN_STARS = 30_000;
-/** Below this, nobody's own repositories are looked up. */
-const MIN_FOLLOWERS = 500;
+/** Below this, someone's own repositories and bio are only looked up if the site already lists them. */
+const MIN_FOLLOWERS = 150;
+/** Founders and maintainers often miss both bars, because their work belongs to an organization. Their bios say so. */
+const NOTABLE_BIO = /creat(or|ed)|founde[rd]|author|maintain|ceo\b|cto\b|core (dev|team)/i;
 
 const PARALLEL = 8;
 const PROFILE_BATCH = 20;
@@ -55,6 +58,7 @@ const PROFILES_QUERY = `query ($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on User {
       login
+      bio
       following { totalCount }
       repositories(first: 5, ownerAffiliations: OWNER, isFork: false, orderBy: {field: STARGAZERS, direction: DESC}) {
         nodes { name stargazerCount }
@@ -66,7 +70,7 @@ const PROFILES_QUERY = `query ($ids: [ID!]!) {
 type Count = { totalCount: number };
 type Repo = { name: string; stargazerCount: number };
 type User = { id: string; login: string; name: string | null; avatarUrl: string; followers: Count };
-type Profile = { login: string; following: Count; repositories: { nodes: Repo[] } };
+type Profile = { login: string; bio: string | null; following: Count; repositories: { nodes: Repo[] } };
 type StargazersPage = {
   repository: {
     stargazers: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: User[] };
@@ -143,7 +147,10 @@ async function main() {
     }
   });
 
-  const candidates = [...everyone.values()].filter(({ user }) => user.followers.totalCount >= MIN_FOLLOWERS);
+  const isListed = (user: User) => user.login in stargazersKnownFor;
+  const candidates = [...everyone.values()].filter(
+    ({ user }) => user.followers.totalCount >= MIN_FOLLOWERS || isListed(user)
+  );
   console.log(`${everyone.size} people. Looking closer at ${candidates.length}...`);
   const profiles = new Map<string, Profile>();
   const batches = Array.from({ length: Math.ceil(candidates.length / PROFILE_BATCH) }, (_, i) =>
@@ -154,13 +161,13 @@ async function main() {
     for (const profile of nodes) if (profile) profiles.set(profile.login, profile);
   });
 
-  const notable = candidates
+  const ranked = candidates
     .flatMap(({ user, reposStarred }) => {
       const profile = profiles.get(user.login);
       return profile ? [{ user, profile, reposStarred, score: prominence(user, profile) }] : [];
     })
-    .filter(({ user, score }) => score >= 1 || user.login in stargazersKnownFor)
     .sort((a, b) => b.score - a.score);
+  const notable = ranked.filter(({ user, score }) => score >= 1 || isListed(user));
   if (notable.length === 0) throw new Error("Found nobody notable, which can't be right. Kept the old file.");
 
   const intelligence: StargazerIntelligence = {
@@ -177,11 +184,20 @@ async function main() {
   writeFileSync(OUTPUT_FILE, `${JSON.stringify(intelligence, null, 2)}\n`);
   console.log(`Wrote ${OUTPUT_FILE}: ${notable.length} notable people.`);
 
-  const unlisted = notable.filter(({ user }) => !(user.login in stargazersKnownFor));
+  const missing = Object.keys(stargazersKnownFor).filter((login) => !notable.some(({ user }) => user.login === login));
+  if (missing.length > 0) console.log(`\nListed, but no star found, so not shown: ${missing.join(", ")}`);
+
+  const unlisted = notable.filter(({ user }) => !isListed(user));
   if (unlisted.length > 0) console.log("\nNot in stargazersKnownFor, so not shown on the site:");
   for (const { user, profile } of unlisted) {
     const best = profile.repositories.nodes.slice(0, 3).map((repo) => `${repo.name} (${repo.stargazerCount})`);
     console.log(`  ${user.login}, ${user.name ?? "no name"}, ${user.followers.totalCount} followers: ${best.join(", ")}`);
+  }
+
+  console.log("\nWorth a look, going by their bio:");
+  for (const { user, profile, score } of ranked) {
+    if (score >= 1 || isListed(user) || !NOTABLE_BIO.test(profile.bio ?? "")) continue;
+    console.log(`  ${user.login}, ${user.name ?? "no name"}: ${profile.bio?.replace(/\s+/g, " ").trim()}`);
   }
 }
 

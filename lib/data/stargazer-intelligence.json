@@ -361,7 +361,466 @@
         "mcp_agent_mail",
         "swiss_army_llama"
       ]
+    },
+    {
+      "login": "elie222",
+      "name": "Elie Steinbock",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/3090527?s=96&u=6cf70a882423f683b5fa93cf02b43a50b05c482e&v=4",
+      "reposStarred": [
+        "agentic_coding_flywheel_setup",
+        "bulk_transcribe_youtube_videos_from_playlist",
+        "mcp_agent_mail"
+      ]
+    },
+    {
+      "login": "omarsar",
+      "name": "Elvis Saravia",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/7049564?s=96&u=7758a0de91f89e284623d7816d5e0114845a19da&v=4",
+      "reposStarred": [
+        "beads_viewer",
+        "llm_aided_ocr",
+        "mcp_agent_mail"
+      ]
+    },
+    {
+      "login": "Dimillian",
+      "name": "Thomas Ricouard",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/535509?s=96&u=a524d1f7b7a36460c2ac86cda00988dda135431f&v=4",
+      "reposStarred": [
+        "beads_viewer",
+        "coding_agent_session_search"
+      ]
+    },
+    {
+      "login": "davidkpiano",
+      "name": "David Khourshid",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1093738?s=96&u=bf569bcc28ad47c85f741507a38be3336a4abdb5&v=4",
+      "reposStarred": [
+        "llm_aided_ocr",
+        "visual_astar_python"
+      ]
+    },
+    {
+      "login": "SaltyAom",
+      "name": "SaltyAom",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/35027979?s=96&u=8f1e8c74e5b8cb716f64e32280623034c68fdfb3&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "mrexodia",
+      "name": "Duncan Ogilvie",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/2458265?s=96&u=d6e791712a4a68f677a6ab9add346df3e02be994&v=4",
+      "reposStarred": [
+        "beads_viewer",
+        "coding_agent_session_search",
+        "frankensqlite",
+        "llm_aided_ocr",
+        "mcp_agent_mail",
+        "ntm",
+        "slb",
+        "swiss_army_llama",
+        "ultimate_bug_scanner"
+      ]
+    },
+    {
+      "login": "mpociot",
+      "name": "Marcel Pociot",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/804684?s=96&u=76971914a7263f37088c9d8915932940a25227a4&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "STRML",
+      "name": "Samuel Reed",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1197375?s=96&u=b38d95838d3ee60527bcf67a5372c1284b596923&v=4",
+      "reposStarred": [
+        "frankensonos"
+      ]
+    },
+    {
+      "login": "firmai",
+      "name": "Derek Snow",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/26666267?s=96&u=367b7fafeee44e174c8cf8a7f6bf6a2efb78e473&v=4",
+      "reposStarred": [
+        "sqlalchemy_data_model_visualizer"
+      ]
+    },
+    {
+      "login": "trustin",
+      "name": "Trustin Lee",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/173918?s=96&u=d9bb1bad1efcfdabaff1a411d81ae4692c6a8700&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "gabrielecirulli",
+      "name": "Gabriele Cirulli",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/886011?s=96&u=d7ebc63ed635f7e71e9ed6fc8bf097c2d36eb677&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "max-sixty",
+      "name": "Maximilian Roos",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/5635139?s=96&u=6f1102d28e4e15c49584cea2596a75eea0eb8bc3&v=4",
+      "reposStarred": [
+        "claude_code_agent_farm"
+      ]
+    },
+    {
+      "login": "pirate",
+      "name": "Nick Sweeting",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/511499?s=96&u=3d0c4ef52d6c2092318355a3e3c02955a4a04be7&v=4",
+      "reposStarred": [
+        "coding_agent_session_search",
+        "cross_agent_session_resumer"
+      ]
+    },
+    {
+      "login": "rom1504",
+      "name": "Romain Beaumont",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/2346494?s=96&u=2abf9c1f5e9e6a72301df1d4d4d1d634113a3ad0&v=4",
+      "reposStarred": [
+        "coding_agent_session_search"
+      ]
+    },
+    {
+      "login": "saghul",
+      "name": "Saúl Ibarra Corretgé",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/317464?s=96&v=4",
+      "reposStarred": [
+        "swiss_army_llama"
+      ]
+    },
+    {
+      "login": "jnunemaker",
+      "name": "John Nunemaker",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/235?s=96&u=e999ff30933ef48ef468de6dd719072373d843cc&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "StefanKarpinski",
+      "name": "Stefan Karpinski",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/153596?s=96&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "lmammino",
+      "name": "Luciano Mammino",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/205629?s=96&u=ef548f3f46c47796401d87d22937e35280582329&v=4",
+      "reposStarred": [
+        "automatic_log_collector_and_analyzer"
+      ]
+    },
+    {
+      "login": "delvedor",
+      "name": "Tomas Della Vedova",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/4865608?s=96&u=1baacaccb1096537c1c69be56439e85faaf48f8b&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "cryppadotta",
+      "name": "Dotta",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/34892728?s=96&u=f1342bebb7b56c117d11960f5e8632356b937470&v=4",
+      "reposStarred": [
+        "coding_agent_session_search"
+      ]
+    },
+    {
+      "login": "andris9",
+      "name": "Andris Reinman",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/132242?s=96&u=47268e9092f5517bb4ac985efea75e4953e8d908&v=4",
+      "reposStarred": [
+        "swiss_army_llama"
+      ]
+    },
+    {
+      "login": "thomasdavis",
+      "name": "Thomas Davis",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/416209?s=96&u=38f220a2c9c658141804f881c334c594eb1642ac&v=4",
+      "reposStarred": [
+        "mcp_agent_mail",
+        "ultimate_mcp_client"
+      ]
+    },
+    {
+      "login": "Byron",
+      "name": "Sebastian Thiel",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/63622?s=96&v=4",
+      "reposStarred": [
+        "frankensqlite"
+      ]
+    },
+    {
+      "login": "basnijholt",
+      "name": "Bas Nijholt",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/6897215?s=96&u=a7d69832481ceabbd1a99ab22413a7141d2b1183&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "adbar",
+      "name": "Adrien Barbaresi",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/2125866?s=96&u=158c5afec117ac7207ec07116d21e71912b926de&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "macournoyer",
+      "name": "Marc-André Cournoyer",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/22?s=96&v=4",
+      "reposStarred": [
+        "beads_viewer"
+      ]
+    },
+    {
+      "login": "shazow",
+      "name": "Andrey Petrov",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/6292?s=96&v=4",
+      "reposStarred": [
+        "beads_rust",
+        "pi_agent_rust"
+      ]
+    },
+    {
+      "login": "indirect",
+      "name": "André Arko",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/78?s=96&u=173b3b2341359a50b8bad0123029d8cb76d13eca&v=4",
+      "reposStarred": [
+        "llm_aided_ocr"
+      ]
+    },
+    {
+      "login": "matchai",
+      "name": "Matan Kushner",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/4658208?s=96&u=c28d73978ca28a4b4ef32dce61fc54561a9a4cd2&v=4",
+      "reposStarred": [
+        "agentic_coding_flywheel_setup",
+        "beads_viewer",
+        "coding_agent_session_search"
+      ]
+    },
+    {
+      "login": "dguido",
+      "name": "Dan Guido",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/294844?s=96&v=4",
+      "reposStarred": [
+        "destructive_command_guard",
+        "mcp_agent_mail"
+      ]
+    },
+    {
+      "login": "PaulLeCam",
+      "name": "Paul Le Cam",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/790995?s=96&u=750b05c7f4bfb8f84427de5238b25706f2a4003f&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "has2k1",
+      "name": "Hassan Kibirige",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/780341?s=96&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "obie",
+      "name": "Obie Fernandez",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/3908?s=96&u=f7883d386266bce3ef8b8cc26e53fa015e0c9459&v=4",
+      "reposStarred": [
+        "acip"
+      ]
+    },
+    {
+      "login": "therustmonk",
+      "name": "Denis Kolodin",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/418920?s=96&u=2b722b917eb2643c396c606d52111f9813952081&v=4",
+      "reposStarred": [
+        "coding_agent_usage_tracker"
+      ]
+    },
+    {
+      "login": "maartenbreddels",
+      "name": "Maarten Breddels",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1765949?s=96&u=f351a90dea01af0e5a646f6f873d17bcc26e0ad7&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "flybayer",
+      "name": "Brandon Bayer",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/8813276?s=96&u=8f40739e214e15235034a3a5c76b8af70e5142ad&v=4",
+      "reposStarred": [
+        "destructive_command_guard"
+      ]
+    },
+    {
+      "login": "rufuspollock",
+      "name": "Rufus Pollock",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/180658?s=96&v=4",
+      "reposStarred": [
+        "beads_rust"
+      ]
+    },
+    {
+      "login": "ishaan-jaff",
+      "name": "Ishaan Jaff",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/29436595?s=96&u=e120ac1839ef8033b45322b4130535ab5c2b13ce&v=4",
+      "reposStarred": [
+        "automatic_log_collector_and_analyzer"
+      ]
+    },
+    {
+      "login": "abhiaiyer91",
+      "name": "Abhi Aiyer",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/2359375?s=96&u=d19345c899e89b3283e31c58c2736042fd65cf2e&v=4",
+      "reposStarred": [
+        "mcp_agent_mail"
+      ]
+    },
+    {
+      "login": "rogeralsing",
+      "name": "Roger Johansson",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/647031?s=96&u=b1f23add79eda7794d22fa69acf3562c6ae8dbd9&v=4",
+      "reposStarred": [
+        "mcp_agent_mail"
+      ]
+    },
+    {
+      "login": "rarkins",
+      "name": "Rhys Arkins",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/6311784?s=96&u=5ee6e1c9f1c6d78c234157e316b79f1a19dd84d9&v=4",
+      "reposStarred": [
+        "cass_memory_system",
+        "franken_markdown"
+      ]
+    },
+    {
+      "login": "petethepig",
+      "name": "Dmitry Filimonov",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/662636?s=96&u=0119707c2fd781cf8ea41f196bc9668cf9557e60&v=4",
+      "reposStarred": [
+        "pi_agent_rust"
+      ]
+    },
+    {
+      "login": "elan",
+      "name": "Elan Feingold",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/10298?s=96&u=37a985ca0ee8bd3e5796cc6b984043accd200263&v=4",
+      "reposStarred": [
+        "frankensqlite"
+      ]
+    },
+    {
+      "login": "webchick",
+      "name": "Angie Byron",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/332535?s=96&u=b307760195dbc51c0db504ee7945957094c7fb10&v=4",
+      "reposStarred": [
+        "destructive_command_guard",
+        "eidetic_engine_cli"
+      ]
+    },
+    {
+      "login": "jvanzyl",
+      "name": "Jason van Zyl",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/9523?s=96&v=4",
+      "reposStarred": [
+        "agentic_coding_flywheel_setup"
+      ]
+    },
+    {
+      "login": "jallspaw",
+      "name": "John Allspaw",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/30263?s=96&u=b315696c4927dbc806be47ec6e060d23b58a027e&v=4",
+      "reposStarred": [
+        "franken_markdown",
+        "frankentui",
+        "llm_aided_ocr",
+        "mindmap-generator"
+      ]
+    },
+    {
+      "login": "idanov",
+      "name": "Ivan Danov",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/3482916?s=96&u=0ec3c1c48884d295c48317fdcff05ad174e82158&v=4",
+      "reposStarred": [
+        "grassmann_article",
+        "introduction_to_temporal_logic",
+        "visual_astar_python"
+      ]
+    },
+    {
+      "login": "jb55",
+      "name": "William Casarin",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/45598?s=96&u=2ba2cccaa0fd357b363507ce5694ce3cf5e56220&v=4",
+      "reposStarred": [
+        "beads_rust"
+      ]
+    },
+    {
+      "login": "TheoCoombes",
+      "name": "Theo Coombes",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/17856206?s=96&v=4",
+      "reposStarred": [
+        "mcp_agent_mail"
+      ]
+    },
+    {
+      "login": "hammer",
+      "name": "Jeff Hammerbacher",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/15233?s=96&u=81e48186447709162804ab064fc325eb84dbe987&v=4",
+      "reposStarred": [
+        "beads_rust",
+        "beads_viewer",
+        "pi_agent_rust"
+      ]
+    },
+    {
+      "login": "bryanhelmig",
+      "name": "Bryan Helmig",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/534177?s=96&u=10c8477dca61a1beb54f2f1bfaf182dc701d4a1c&v=4",
+      "reposStarred": [
+        "destructive_command_guard",
+        "fast_vector_similarity"
+      ]
+    },
+    {
+      "login": "joedevon",
+      "name": "Joe Devon",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/138038?s=96&u=53cd5d7cee12aa70cb3fe0beabdc471b4734302b&v=4",
+      "reposStarred": [
+        "agent_flywheel_clawdbot_skills_and_integrations",
+        "beads_rust",
+        "coding_agent_session_search",
+        "destructive_command_guard",
+        "repo_updater",
+        "skillranker"
+      ]
+    },
+    {
+      "login": "afalk42",
+      "name": "Alexander Falk",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/6906332?s=96&u=31b7bcf5e06dc0a7105b221f880f0736a738f127&v=4",
+      "reposStarred": [
+        "acip"
+      ]
     }
   ],
-  "lastUpdated": "2026-12-22T05:13:25.176Z"
+  "lastUpdated": "2026-12-22T06:00:08.988Z"
 }

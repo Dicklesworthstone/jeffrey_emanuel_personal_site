@@ -31,10 +31,11 @@ import {
   ventures,
   industryEngines,
   siteGroups,
+  allSites,
   liveSites,
   articleOffers,
 } from "@/lib/content";
-import { getNotableStargazers } from "@/components/notable-stargazers";
+import { getNotableStargazers, STARGAZERS_SHOWN } from "@/components/notable-stargazers";
 import { articleCardSlugs } from "@/lib/article-social-image";
 import { GET as getSearchIndex } from "@/app/api/search/route";
 import { testLog } from "@/tests/utils/tldr-test-helpers";
@@ -463,10 +464,10 @@ describe("Hero Content Validation", () => {
     testLog.testEnd("Open-source tools TLDR mapping", openSourceContent.tools.length);
   });
 
-  test("the homepage has eight well-known stargazers to show", () => {
+  test("the homepage has a full set of well-known stargazers to show", () => {
     // An empty data file hides the strip without any error, as it did from July to December 2026.
     const { people, total } = getNotableStargazers();
-    expect(people.length).toBeGreaterThanOrEqual(8);
+    expect(people.length).toBeGreaterThanOrEqual(STARGAZERS_SHOWN);
     expect(total).toBeGreaterThan(20_000);
     expect(getNotableStargazers("destructive_command_guard").people.map((p) => p.login)).toContain("jeresig");
     expect(getNotableStargazers("no_such_repository")).toEqual({ people: [], total: 0 });
@@ -630,8 +631,8 @@ describe("Live Demos Validation", () => {
 // =============================================================================
 
 describe("Live Sites Validation", () => {
-  test("every live site says what it does in one line and links over https", () => {
-    liveSites.forEach((site) => {
+  test("every site says what it does in one line and links over https", () => {
+    allSites.forEach((site) => {
       expect(site.title.length, site.id).toBeGreaterThan(0);
       expect(site.tagline.length, site.id).toBeGreaterThan(0);
       // The directory stays scannable only while each entry is a line, not a paragraph.
@@ -653,10 +654,19 @@ describe("Live Sites Validation", () => {
   });
 
   test("no site is listed twice, here or among the products", () => {
-    const ids = [...products, ...liveSites].map(({ id }) => id);
+    const ids = [...products, ...allSites].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    const hosts = [...products.map(({ domain }) => domain), ...liveSites.map(({ url }) => new URL(url).hostname)];
+    const hosts = [...products.map(({ domain }) => domain), ...allSites.map(({ url }) => new URL(url).hostname)];
     expect(new Set(hosts).size).toBe(hosts.length);
+  });
+
+  test("a site that isn't up yet links to its repository and isn't counted as live", () => {
+    const building = allSites.filter((site) => site.repo);
+    building.forEach((site) => {
+      expect(site.repo, site.id).toMatch(/^https:\/\/github\.com\/Dicklesworthstone\//);
+      expect(liveSites, site.id).not.toContain(site);
+    });
+    expect(liveSites.length).toBe(allSites.length - building.length);
   });
 });
 

@@ -462,7 +462,7 @@ main {
   /*
     BUTTONS. At most one filled brand button per section: it is reserved for the
     action that makes money there (start a consulting conversation).
-    Product panels use their own button colour (`look` in lib/site-config.ts).
+    .btn-solid is the same action on a coloured product panel.
     Everything else is .btn-secondary or a plain link.
   */
   .btn-primary,
@@ -480,7 +480,7 @@ main {
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
-    transition: background-color 0.15s ease-out, border-color 0.15s ease-out, filter 0.15s ease-out;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
   }
 
   .btn-primary {
@@ -502,10 +502,14 @@ main {
     background: var(--site-bg-surface);
   }
 
-  /* Filled with a colour of its own, given inline: the products, each in its
-     panel's colours. A filter on hover, because inline colours beat any rule here. */
+  /* The bone and charcoal of the pictures in public/art. The same in both themes, like the panels. */
+  .btn-solid {
+    background: #f1e7d6;
+    color: #1c1c22;
+  }
+
   .btn-solid:hover {
-    filter: brightness(0.9);
+    background: #ffffff;
   }
 
   /* Compact size for the header bar (still 44px tall on touch layouts). */

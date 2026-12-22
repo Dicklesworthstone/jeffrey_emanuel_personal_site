@@ -153,23 +153,79 @@ export const consultingOfferings = [
   },
 ] as const;
 
-/** Homepage open-source section. Each tool `id` is one of tldrFlywheelTools. */
 /**
  * Well-known people who starred the repositories, by GitHub login, in the order
- * shown. Only people listed here appear on the site, and only while
- * lib/data/stargazer-intelligence.json still finds their star.
+ * shown: the homepage takes the first 36, and a project's page takes its own
+ * stargazers from the whole list. Only people listed here appear on the site,
+ * and only while lib/data/stargazer-intelligence.json still finds their star.
+ * Before adding someone, check the claim against the project's contributors or
+ * the person's own profile.
  */
 export const stargazersKnownFor: Record<string, string> = {
   jeresig: "Created jQuery",
   wesm: "Created pandas",
+  StefanKarpinski: "Co-created Julia",
   ggerganov: "Created llama.cpp",
+  bryanhelmig: "Co-founded Zapier",
+  jvanzyl: "Created Apache Maven",
+  hammer: "Co-founded Cloudera",
   simonw: "Created Datasette",
+  trustin: "Created Netty",
+  elan: "Co-founded Plex",
+  davidkpiano: "Created XState",
+  dguido: "CEO of Trail of Bits",
+  andris9: "Created Nodemailer",
+  jallspaw: "Former CTO of Etsy",
+  gabrielecirulli: "Created 2048",
   samyk: "Security researcher, PoisonTap",
+  omarsar: "Prompt Engineering Guide",
+  delvedor: "Co-created Fastify",
+  matchai: "Created Starship",
+  shazow: "Created urllib3",
+  "ishaan-jaff": "Co-founded LiteLLM",
   jlevy: "The Art of Command Line",
+  cryppadotta: "Created Paperclip",
+  mrexodia: "Created x64dbg",
+  rarkins: "Created Renovate",
+  SaltyAom: "Created Elysia",
+  antonbabenko: "Terraform AWS modules",
+  thomasdavis: "Co-founded cdnjs",
+  jb55: "Created Damus",
+  Byron: "Created gitoxide",
   mckaywrigley: "Created Chatbot UI",
   minimaxir: "Big List of Naughty Strings",
   rstacruz: "Created NProgress",
-  antonbabenko: "Terraform AWS modules",
+  STRML: "Created React Grid Layout",
+  pirate: "Created ArchiveBox",
+  therustmonk: "Created Yew",
+
+  abhiaiyer91: "Co-founded Mastra",
+  rufuspollock: "Founded Open Knowledge Foundation",
+  "max-sixty": "Created PRQL",
+  indirect: "Bundler for Ruby",
+  saghul: "Jitsi and libuv",
+  flybayer: "Created Blitz.js",
+  jnunemaker: "Created HTTParty",
+  Dimillian: "Created Ice Cubes",
+  obie: "Wrote The Rails Way",
+  lmammino: "Co-wrote Node.js Design Patterns",
+  maartenbreddels: "Created Vaex",
+  idanov: "Created Kedro",
+  rogeralsing: "Created Akka.NET",
+  petethepig: "Co-founded Pyroscope",
+  joedevon: "Global Accessibility Awareness Day",
+  webchick: "Drupal core developer",
+  afalk42: "Co-created XMLSpy",
+  rom1504: "Created img2dataset",
+  TheoCoombes: "Co-founded LAION",
+  firmai: "Financial Machine Learning",
+  elie222: "Created Inbox Zero",
+  mpociot: "Created Expose",
+  PaulLeCam: "Created React Leaflet",
+  has2k1: "Created plotnine",
+  adbar: "Created Trafilatura",
+  macournoyer: "Created Thin",
+  basnijholt: "Adaptive Lighting for Home Assistant",
   byt3bl33d3r: "Created CrackMapExec",
   koala73: "Created World Monitor",
   "transitive-bullshit": "Created Agentic",
@@ -183,6 +239,7 @@ export const stargazersKnownFor: Record<string, string> = {
   huacnlee: "Created AutoCorrect",
 };
 
+/** Homepage open-source section. Each tool `id` is one of tldrFlywheelTools. */
 export const openSourceContent = {
   title: "The tools that make it possible are free",
   body: "I call them the Agentic Coding Flywheel: 14 tools that let coding agents message each other, remember past sessions and stay out of trouble. I run 10 or more agents at a time on them.",
@@ -203,12 +260,9 @@ export const openSourceContent = {
  * list of sites. Public repositories only; the rest are on /projects.
  */
 export const alsoBuilding = [
-  { label: "oil refineries", href: "https://github.com/Dicklesworthstone/franken_oil_refining" },
-  { label: "concrete", href: "https://github.com/Dicklesworthstone/franken_concrete" },
   { label: "a Snowflake driver", href: "https://github.com/Dicklesworthstone/franken_snowflake" },
   { label: "a clean-room Redis", href: "https://github.com/Dicklesworthstone/frankenredis" },
   { label: "a JavaScript runtime", href: "https://github.com/Dicklesworthstone/franken_node" },
-  { label: "an operating system for agents", href: "https://github.com/Dicklesworthstone/frankenos" },
 ] as const;
 
 /**
@@ -393,24 +447,26 @@ export interface Site {
   url: string;
   /** Only for something you can buy or book. */
   price?: string;
+  /**
+   * Only until `url` has something on it: links go to this public repository
+   * instead, and the site isn't counted as live. Delete the line on launch day.
+   */
+  repo?: string;
 }
 
 /*
-  Every public site I run apart from the four `products`, in the order the
-  homepage shows them: what people can buy or book, then the industry engines,
-  then the rest. Commercial work always comes before play. Left out on purpose:
-  hfdt.net (consulting clients only) and domains with nothing on them.
+  My public sites apart from the four `products`, in the order the homepage
+  shows them: what people can buy or book, then the industry engines, then the
+  rest. Commercial work always comes before play. Left out on purpose, so don't
+  add them back: Slidechase, FixMyDocuments, YouTube Transcript Optimizer,
+  Historical Soldiers, FrankenPiano, hfdt.net (consulting clients only) and
+  domains with nothing on them.
 */
 
 /** Each has a picture, public/art/<id>.webp. */
 export const ventures: Site[] = [
   { id: "vittles", title: "Vittles", tagline: "Reads a restaurant group's sales and reports, works out why a number moved, and tells each manager what to do next.", url: "https://vittles.cloud", price: "Private pilot" },
   { id: "forebot", title: "ForeBot", tagline: "Turns a homeowner's call into a prepared job: what to ask, what to bring and what to check first.", url: "https://forebot.cloud", price: "Free during the preview" },
-  { id: "frankenpiano", title: "FrankenPiano", tagline: "A concert grand plugin, computed from its parts as you play. No samples.", url: "https://frankenpiano.com", price: "$50, once" },
-  { id: "historical-soldiers", title: "Historical Soldiers", tagline: "Turns one photo into a military portrait, from 265 regiments across history.", url: "https://historicalsoldiers.com", price: "From $29, first preview free" },
-  { id: "youtube-transcript-optimizer", title: "YouTube Transcript Optimizer", tagline: "Turns a video into a polished document and a quiz.", url: "https://youtubetranscriptoptimizer.com", price: "From $10" },
-  { id: "fixmydocuments", title: "FixMyDocuments", tagline: "Turns PDFs, Word files and recordings into summaries, quizzes and flashcards.", url: "https://fixmydocuments.com", price: "From $10" },
-  { id: "slidechase", title: "Slidechase", tagline: "Turns a law lecture script into slides focused on the bar exam.", url: "https://slidechase.com", price: "Free to start" },
   { id: "jeffreysprompts", title: "Jeffrey's Prompts", tagline: "The prompts I use to plan and build with coding agents, ready to copy.", url: "https://jeffreysprompts.com", price: "Free to browse" },
 ];
 
@@ -420,7 +476,10 @@ export const industryEngines: Site[] = [
   { id: "frankenaccounting", title: "FrankenAccounting", tagline: "Books an auditor can replay: every balance recomputed, every correction on the record.", url: "https://frankenaccounting.com" },
   { id: "franken-forestry", title: "FrankenForestry", tagline: "Race 4,096 ways to manage a pine stand before you cut a tree.", url: "https://franken-forestry.com" },
   { id: "franken-pipelines", title: "FrankenPipelines", tagline: "Work out pipeline rates, volumes and refunds. It matches FERC's own index review to 15 digits.", url: "https://franken-pipelines.com" },
+  { id: "franken-refining", title: "FrankenOilRefining", tagline: "See what a cargo, a faster lab test or a tank of clean oil is worth to the whole refinery's plan.", url: "https://franken-refining.com", repo: "https://github.com/Dicklesworthstone/franken_oil_refining" },
   { id: "franken-railroads", title: "FrankenRailroads", tagline: "Change one decision and see what it does to trains, crews, fuel and cash.", url: "https://franken-railroads.com" },
+  { id: "franken-concrete", title: "FrankenConcrete", tagline: "Play a morning of pours forward and see which truck gets held, why, and what it costs.", url: "https://franken-concrete.com", repo: "https://github.com/Dicklesworthstone/franken_concrete" },
+  { id: "franken-aggregates", title: "FrankenAggregates", tagline: "Work out what one more ton, truck or plant hour would earn a quarry, from the blast to the delivered price.", url: "https://franken-aggregates.com", repo: "https://github.com/Dicklesworthstone/franken_aggregates" },
   { id: "franken-waste", title: "FrankenWaste", tagline: "Run a real landfill's next storm, its gas and its remaining space, then price the next load.", url: "https://franken-waste.com" },
   { id: "frankenchemistry", title: "FrankenChemistry", tagline: "Check a batch against its recipe and see which assumptions change the result.", url: "https://frankenchemistry.com" },
   { id: "frankenrobotics", title: "FrankenRobotics", tagline: "Name the job, compare the robot designs that could do it, and see where the others fail.", url: "https://frankenrobotics.com" },
@@ -444,6 +503,7 @@ export const siteGroups: { id: string; label: string; sites: Site[] }[] = [
       { id: "rch", title: "RCH", tagline: "Sends slow builds to your own bigger machines", url: "https://rch-tool.com" },
       { id: "eidetic-engine", title: "Eidetic Engine", tagline: "Gives each new session what past ones learned", url: "https://eidetic-engine.org" },
       { id: "frankenterm", title: "FrankenTerm", tagline: "Spots rate limits and approval prompts in every pane", url: "https://frankenterm.com" },
+      { id: "franken-os", title: "FrankenOS", tagline: "An operating system being built in Rust, with a sealed zone for each agent", url: "https://franken-os.com", repo: "https://github.com/Dicklesworthstone/frankenos" },
     ],
   },
   {
@@ -503,7 +563,8 @@ export const siteGroups: { id: string; label: string; sites: Site[] }[] = [
   },
 ];
 
-export const liveSites: Site[] = [...ventures, ...industryEngines, ...siteGroups.flatMap((group) => group.sites)];
+export const allSites: Site[] = [...ventures, ...industryEngines, ...siteGroups.flatMap((group) => group.sites)];
+export const liveSites = allSites.filter((site) => !site.repo);
 
 // ============================================================================
 // LIVE DEMOS
@@ -2113,7 +2174,7 @@ export const projects: Project[] = [
     tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
   },
   {
-    name: "FrankenOil Refining",
+    name: "FrankenOilRefining",
     kind: "oss",
     href: "https://github.com/Dicklesworthstone/franken_oil_refining",
     short: "Bottom-up oil refining simulation covering every decision from crude choice to turnarounds.",
@@ -2137,6 +2198,15 @@ export const projects: Project[] = [
     short: "Simulation of U.S. cement and concrete, from kiln feed to the finished pour.",
     description:
       "A national twin of plants and terminals, plus a gym where AI agents run kilns, ready-mix fleets, precast plants and whole companies.",
+    tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
+  },
+  {
+    name: "FrankenAggregates",
+    kind: "oss",
+    href: "https://github.com/Dicklesworthstone/franken_aggregates",
+    short: "Simulation of U.S. crushed stone, sand and gravel, from the blast to the delivered price.",
+    description:
+      "A national twin built from free public data, plus a gym where AI agents run quarries and whole companies, including haulage, pricing and the books. Written in Rust.",
     tags: ["Rust", "Simulation", "Industry", "Agents", "FrankenSuite"],
   },
   {
@@ -3168,7 +3238,7 @@ export const nvidiaStoryData = {
       displayDate: "January 25, 2025",
       title: "Essay Published",
       description:
-        '"The Short Case for Nvidia Stock" goes live on YouTube Transcript Optimizer, connecting the dots on what DeepSeek meant for Nvidia\'s moat.',
+        '"The Short Case for Nvidia Stock" goes live, connecting the dots on what DeepSeek meant for Nvidia\'s moat.',
       icon: "FileText",
       featured: true,
     },

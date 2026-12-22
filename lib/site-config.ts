@@ -54,8 +54,8 @@ export type Product = {
   secondary: { label: string; href: string };
   /** The product itself on screen, 1280x800. Set on `panel`, so it never sits loose on the page. */
   image: string;
-  /** A solid colour of its own, the same in both themes. Take it from the product's site unless a neighbour has it. */
-  look: { panel: string; button: string; buttonText: string };
+  /** Its panel's colour, the same in both themes: a muted ink that sits with the pictures in public/art, no stronger than the others. */
+  panel: string;
 };
 
 export const products: Product[] = [
@@ -72,7 +72,7 @@ export const products: Product[] = [
     cta: "Browse the skills",
     secondary: { label: "See pricing", href: "https://jeffreys-skills.md/pricing" },
     image: "/products/jeffreys-skills.webp",
-    look: { panel: "#1b3fd6", button: "#ffffff", buttonText: "#10247d" },
+    panel: "#28374f",
   },
   {
     id: "midas-edge",
@@ -87,7 +87,7 @@ export const products: Product[] = [
     cta: "Join the beta",
     secondary: { label: "Open the demo", href: "https://midas-edge.com/demo/portfolio" },
     image: "/products/midas-edge.webp",
-    look: { panel: "#0b4a43", button: "#f0c35a", buttonText: "#2a1d00" },
+    panel: "#243f37",
   },
   {
     id: "accretive",
@@ -103,8 +103,7 @@ export const products: Product[] = [
     cta: "See how it works",
     secondary: { label: "Read a sample report", href: "https://accretive.finance/example" },
     image: "/products/accretive.webp",
-    // Its own site is dark green, too close to Midas Edge beside it.
-    look: { panel: "#5b2358", button: "#f7f1e6", buttonText: "#3b1239" },
+    panel: "#403c3a",
   },
   {
     id: "quartertone",
@@ -119,7 +118,7 @@ export const products: Product[] = [
     cta: "Start a score",
     secondary: { label: "See examples", href: "https://quartertone.ai/examples" },
     image: "/products/quartertone.webp",
-    look: { panel: "#a8391f", button: "#fff1dc", buttonText: "#5c1c0d" },
+    panel: "#5f3426",
   },
 ];
 

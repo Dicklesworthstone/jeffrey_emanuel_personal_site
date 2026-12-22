@@ -45,7 +45,7 @@ function ProductRow() {
         <li
           key={product.id}
           className="dark flex flex-col rounded-2xl p-6 text-white"
-          style={{ background: product.look.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
+          style={{ background: product.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
         >
           <h3 className="text-lg font-bold">{product.name}</h3>
           <p className="text-[0.9375rem] leading-snug text-white/85">{product.audience}</p>
@@ -59,7 +59,6 @@ function ProductRow() {
             rel="noopener"
             data-cta={`projects-product-${product.id}`}
             className="btn-solid mt-3 self-start"
-            style={{ background: product.look.button, color: product.look.buttonText }}
           >
             {product.cta}
             <span className="sr-only"> at {product.domain} (opens in a new tab)</span>

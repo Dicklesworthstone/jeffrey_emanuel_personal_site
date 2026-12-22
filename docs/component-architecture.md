@@ -36,7 +36,7 @@ Pages and sections are Server Components unless they need state or browser APIs.
 |-----------|---------|
 | `section-shell.tsx` | Page section: heading, intro and spacing |
 | `hero.tsx` | Homepage headline, opening picture and numbers |
-| `featured-sites.tsx` | Every live site: `SiteTiles` (a picture each) for commercial work, `SiteGroups` (a picture per group) for the rest |
+| `featured-sites.tsx` | Every live site: `SiteTiles` (a picture each) for commercial work, `SiteGroups` (a picture per group) for the rest. A site still being built has a `repo`, and links there until launch |
 | `stats-grid.tsx` | Headline numbers |
 | `project-card.tsx` | Project index entry |
 | `writing-card.tsx` | `WritingPoster` (featured essays; the lead one is orange) and `WritingCard` (archive list entry) |
@@ -58,14 +58,14 @@ Colour, radius and type tokens are documented in the table at the top of `app/gl
 ### Colour
 - Write markup in the dark vocabulary (`bg-slate-950`, `text-slate-300`, `border-slate-700`); the tokens flip in light mode.
 - Ink on canvas with one orange. No second accent and no gradients. `slate-700` is the hairline for rules and panel borders.
-- Solid coloured panels are for the things that should stop a visitor: the products (`look.panel` in `lib/site-config.ts`), the two-worlds band and the essay posters. White text on each has to pass 4.5:1.
+- Solid coloured panels are for the things that should stop a visitor: the products (`panel` in `lib/site-config.ts`), the two-worlds band and the essay posters. White text on each has to pass 4.5:1. The four product panels are muted inks that match the illustrations (slate blue, bottle green, graphite, brick), about as dark and as strong as each other. Don't bring in a product's own brand colour; full-strength ones clash with the page.
 - `brand` (orange) marks what you can act on, or the one thing being pointed at (the busiest day, the selected tool). Text on a filled brand surface is `on-brand`.
 - `light band-hot` makes a solid orange block that looks the same in both themes. At most one per page, for the thing that must not be missed.
 - Interactive articles are dark islands with their own palettes.
 
 ### Buttons and links
 - `btn-primary`: the action that earns money or starts a conversation. At most one per section.
-- `btn-solid`: filled in a colour set inline, for the action on a coloured panel (`look.button`).
+- `btn-solid`: bone with charcoal text, for the action on a coloured product panel.
 - `btn-secondary`: everything else.
 - `link-brand`: inline text links.
 

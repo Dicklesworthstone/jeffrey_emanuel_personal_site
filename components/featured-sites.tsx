@@ -1,13 +1,17 @@
 import Image from "next/image";
 import type { Site, siteGroups } from "@/lib/content";
+import { cn } from "@/lib/utils";
 
 /** His own sites, so no noreferrer: they can see the visit came from here. */
 const linkTo = (site: Site) => ({
-  href: site.url,
+  href: site.repo ?? site.url,
   target: "_blank",
   rel: "noopener",
   "data-cta": `site-${site.id}`,
 });
+
+/** A price, or where the link goes while the site itself is still being built. */
+const noteFor = (site: Site) => site.price ?? (site.repo && "On GitHub, site soon");
 
 const titleClass =
   "font-semibold leading-snug text-slate-100 decoration-brand decoration-2 underline-offset-4 group-hover/site:underline";
@@ -19,7 +23,13 @@ const titleClass =
  */
 export function SiteTiles({ sites }: { sites: Site[] }) {
   return (
-    <ul className="grid gap-x-6 gap-y-7 sm:grid-cols-2 sm:gap-y-11 md:grid-cols-3 lg:grid-cols-4">
+    <ul
+      className={cn(
+        "grid gap-x-6 gap-y-7 sm:grid-cols-2 sm:gap-y-11 md:grid-cols-3",
+        // Whichever count leaves no gap at the end of the last row.
+        sites.length % 5 === 0 ? "xl:grid-cols-5" : sites.length % 4 === 0 && "lg:grid-cols-4"
+      )}
+    >
       {sites.map((site) => (
         <li key={site.id}>
           <a
@@ -32,7 +42,7 @@ export function SiteTiles({ sites }: { sites: Site[] }) {
                 alt=""
                 width={960}
                 height={640}
-                sizes="(min-width: 1280px) 290px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, (min-width: 640px) 48vw, 120px"
+                sizes="(min-width: 1280px) 390px, (min-width: 768px) 32vw, (min-width: 640px) 48vw, 120px"
                 className="w-full transition-transform duration-300 ease-out motion-safe:group-hover/site:scale-[1.04]"
               />
             </span>
@@ -41,8 +51,10 @@ export function SiteTiles({ sites }: { sites: Site[] }) {
               <span className="text-pretty-pro mt-1 block text-[0.9375rem] leading-snug text-slate-400">
                 {site.tagline}
               </span>
-              {site.price && (
-                <span className="mt-1.5 block text-[0.9375rem] font-semibold text-slate-200">{site.price}</span>
+              {noteFor(site) && (
+                <span className="mt-1.5 block text-[0.9375rem] font-semibold leading-snug text-slate-200">
+                  {noteFor(site)}
+                </span>
               )}
               <span className="sr-only"> (opens in a new tab)</span>
             </span>
@@ -85,6 +97,9 @@ export function SiteGroups({ groups }: { groups: typeof siteGroups }) {
                   <span className="text-pretty-pro mt-0.5 block text-[0.9375rem] leading-snug text-slate-400">
                     {site.tagline}
                   </span>
+                  {noteFor(site) && (
+                    <span className="mt-0.5 block text-[0.9375rem] leading-snug text-slate-200">{noteFor(site)}</span>
+                  )}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>

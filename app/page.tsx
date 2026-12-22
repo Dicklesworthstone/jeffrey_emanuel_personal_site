@@ -6,7 +6,7 @@ import ContributionChart from "@/components/contribution-chart";
 import { SiteGroups, SiteTiles } from "@/components/featured-sites";
 import Hero from "@/components/hero";
 import { JsonLd } from "@/components/json-ld";
-import NotableStargazers, { getNotableStargazers } from "@/components/notable-stargazers";
+import NotableStargazers, { getNotableStargazers, STARGAZERS_SHOWN } from "@/components/notable-stargazers";
 import SectionShell, { SectionSubhead } from "@/components/section-shell";
 import {
   alsoBuilding,
@@ -83,17 +83,15 @@ const LEAD_ESSAYS = ["/writing/the_short_case_for_nvda", "/writing/barra-factor-
 /** How many of the busiest repositories the sentence beside the tools names. */
 const BUSIEST_SHOWN = 5;
 
-const STARGAZERS_SHOWN = 8;
 const stargazers = getNotableStargazers();
 
 function ProductPanel({ product }: { product: Product }) {
-  const { look } = product;
   const link = { href: product.href, target: "_blank", rel: "noopener", "data-cta": `product-${product.id}` };
 
   return (
     <article
       className="dark flex flex-col overflow-hidden rounded-3xl"
-      style={{ background: look.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
+      style={{ background: product.panel, "--site-focus-ring": "#ffffff" } as CSSProperties}
     >
       <div className="flex grow flex-col p-6 sm:p-8">
         <p className="text-[0.9375rem] leading-snug text-white/85">
@@ -107,7 +105,7 @@ function ProductPanel({ product }: { product: Product }) {
         <div className="mt-auto pt-7">
           <p className="font-semibold text-white">{product.price}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a {...link} className="btn-solid" style={{ background: look.button, color: look.buttonText }}>
+            <a {...link} className="btn-solid">
               {product.cta}
               <span className="sr-only"> at {product.domain} (opens in a new tab)</span>
             </a>
@@ -124,15 +122,21 @@ function ProductPanel({ product }: { product: Product }) {
           </div>
         </div>
       </div>
-      {/* The product itself, running off the panel's corner. The button above is the accessible link. */}
-      <a {...link} tabIndex={-1} aria-hidden="true" className="ml-6 block overflow-hidden rounded-tl-2xl sm:ml-8">
+      {/* The product itself, running off the panel's corner. The button above is the accessible link.
+          Multiplied onto cream, so a white screen reads as paper instead of glaring. */}
+      <a
+        {...link}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="isolate ml-6 block overflow-hidden rounded-tl-2xl bg-[#f4ebdc] sm:ml-8"
+      >
         <Image
           src={product.image}
           alt=""
           width={1280}
           height={800}
           sizes="(min-width: 1280px) 576px, (min-width: 768px) 50vw, 130vw"
-          className="aspect-[4/3] w-full object-cover object-left-top md:aspect-[16/9]"
+          className="aspect-[4/3] w-full object-cover object-left-top mix-blend-multiply md:aspect-[16/9]"
         />
       </a>
     </article>
@@ -376,7 +380,7 @@ export default async function HomePage() {
         <SectionSubhead as="h3" className="mb-8 mt-16 md:mt-20">
           {formatStarCountFull(stargazers.total)} people have starred my projects, including
         </SectionSubhead>
-        <NotableStargazers people={stargazers.people.slice(0, STARGAZERS_SHOWN)} className="lg:grid-cols-4" />
+        <NotableStargazers people={stargazers.people.slice(0, STARGAZERS_SHOWN)} className="md:grid-cols-3 lg:grid-cols-4" />
       </SectionShell>
 
       <SectionShell
