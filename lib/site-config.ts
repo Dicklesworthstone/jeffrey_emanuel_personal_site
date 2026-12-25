@@ -68,7 +68,8 @@ export const products: Product[] = [
     headline: "Skills for agents that do serious work",
     description:
       "A curated catalog for Claude, ChatGPT, Codex, Cursor and other agents, covering code review, testing, debugging, docs and more. Install the jsm CLI with one command and your skills follow you across machines.",
-    price: "$20 a month",
+    // True before and after the change (2027-01-01 12:00 UTC); once 2027 has begun, "$30 a month" will do.
+    price: "$20 a month, or $30 if you start in 2027",
     cta: "Browse the skills",
     secondary: { label: "See pricing", href: "https://jeffreys-skills.md/pricing" },
     image: "/products/jeffreys-skills.webp",
