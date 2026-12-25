@@ -10,7 +10,7 @@ import type { TocHeading } from "@/lib/extract-headings";
 // anchors in `WillsEstateArticle` (and the inline TOC / URL hashes), so the
 // floating scroll-spy TOC and the inline contents list agree.
 const ARTICLE_TOC_HEADINGS: TocHeading[] = [
-  { id: "cost", text: "One weekend, roughly $120, instead of $3,000 to $20,000", level: 2 },
+  { id: "cost", text: "One weekend, roughly $130, instead of $3,000 to $20,000", level: 2 },
   { id: "what-is-it", text: "What is an AI agent, and what is a skill?", level: 2 },
   { id: "setup", text: "What you need (twenty minutes of setup)", level: 2 },
   { id: "folder", text: "Using the skill: your working folder", level: 2 },
@@ -23,7 +23,7 @@ const ARTICLE_TOC_HEADINGS: TocHeading[] = [
 
 const ARTICLE_TITLE = "An AI Skill for Wills & Estate Planning";
 const ARTICLE_DESCRIPTION =
-  "A Claude Code / Codex skill that handles the expensive intake portion of estate planning: four steps to install, one weekend of work, roughly $120, and a structured document package for attorney review.";
+  "A Claude Code / Codex skill that handles the expensive intake portion of estate planning: four steps to install, one weekend of work, roughly $130, and a structured document package for attorney review.";
 const ARTICLE_CANONICAL = "/writing/wills-and-estate-planning";
 const ARTICLE_PUBLISHED_AT = "2026-04-19";
 const ARTICLE_PUBLISHED_LABEL = "April 19, 2026";
