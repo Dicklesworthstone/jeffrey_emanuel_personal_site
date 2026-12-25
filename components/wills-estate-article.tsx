@@ -634,7 +634,7 @@ export function WillsEstateArticle() {
           <SectionHeader
             id="cost-heading"
             eyebrow="The pitch"
-            title="One weekend, roughly $120, instead of $3,000 to $20,000."
+            title="One weekend, roughly $130, instead of $3,000 to $20,000."
           />
 
           <p>
@@ -679,8 +679,8 @@ export function WillsEstateArticle() {
               },
               {
                 item: <strong>jeffreys-skills.md</strong>,
-                price: "$20/mo",
-                note: "Pay with Stripe or PayPal. Install the wills-and-estate-planning skill from the dashboard.",
+                price: "$30/mo",
+                note: "$20/mo if you start before January 1, 2027. Pay with Stripe or PayPal. Install the wills-and-estate-planning skill from the dashboard.",
               },
               {
                 item: <strong>Your attorney&apos;s review</strong>,
@@ -698,7 +698,7 @@ export function WillsEstateArticle() {
             and ask it to audit what Claude
             produced. The two frontier models do not overlap perfectly; a
             gap one misses the other usually catches. About two hundred
-            and twenty dollars for a month of both is the cheapest
+            and thirty dollars for a month of both is the cheapest
             quality insurance you will buy this year, and you can cancel
             either next month. If budget is tight, Claude Max alone is
             enough to produce a real plan. You keep every document the
@@ -752,7 +752,7 @@ export function WillsEstateArticle() {
             <ol>
               <li>
                 <a href="#cost">
-                  One weekend, roughly $120, instead of $3,000 to $20,000
+                  One weekend, roughly $130, instead of $3,000 to $20,000
                 </a>
               </li>
               <li>
@@ -953,7 +953,7 @@ export function WillsEstateArticle() {
 
             <li>
               <p className="text-base md:text-lg">
-                <strong className="text-white">3. A jeffreys-skills.md account ($20/mo).</strong>
+                <strong className="text-white">3. A jeffreys-skills.md account ($30/mo, or $20 if you start before January 1, 2027).</strong>
               </p>
               <p className="mt-2 leading-relaxed">
                 Go to{" "}
@@ -1873,7 +1873,7 @@ export function WillsEstateArticle() {
                   TL;DR
                 </p>
                 <p className="text-[13px] text-slate-300">
-                  One skill. One weekend. Roughly $120. Attorney optional.
+                  One skill. One weekend. Roughly $130. Attorney optional.
                   Your spouse can find the 401(k) beneficiary form. Your
                   parrot is provided for.
                 </p>

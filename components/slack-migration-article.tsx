@@ -889,7 +889,7 @@ export function SlackMigrationArticle() {
               </li>
             </ul>
             <p className="mt-4 text-[12px] md:text-[13px] text-slate-400 leading-relaxed">
-              Anyone can read the previews. Downloading the skills takes a jeffreys-skills.md subscription ($20 a month). It’s the same account the <Mono>jsm</Mono> CLI authenticates against below, so subscribing first means <Mono>jsm install</Mono> will already know who you are.
+              Anyone can read the previews. Downloading the skills takes a jeffreys-skills.md subscription ($30 a month, or $20 if you start before January 1, 2027). It’s the same account the <Mono>jsm</Mono> CLI authenticates against below, so subscribing first means <Mono>jsm install</Mono> will already know who you are.
             </p>
           </div>
 

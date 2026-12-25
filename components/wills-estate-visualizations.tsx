@@ -2423,7 +2423,7 @@ const INSTALL_STEPS: InstallStep[] = [
   {
     number: 3,
     label: "Subscribe at jeffreys-skills.md",
-    sub: "$20/mo, Stripe or PayPal. Makes your account ready to install skills.",
+    sub: "$30/mo ($20 if you start before January 1, 2027), Stripe or PayPal. Makes your account ready to install skills.",
     time: "~4 min",
     icon: <KeyRound className="h-5 w-5" aria-hidden="true" />,
     accentBorder: "border-emerald-400/30",
