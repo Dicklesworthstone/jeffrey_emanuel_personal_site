@@ -529,6 +529,7 @@ export const siteGroups: { id: string; label: string; sites: Site[] }[] = [
       { id: "frankenscipy", title: "FrankenSciPy", tagline: "SciPy's math, with a certificate on every dense solve", url: "https://frankenscipy.com" },
       { id: "franken-networkx", title: "FrankenNetworkX", tagline: "One added line runs NetworkX code on native Rust", url: "https://franken-networkx.com" },
       { id: "frankenlean", title: "FrankenLean", tagline: "Rechecks Lean's landmark proofs 5.4 times faster", url: "https://frankenlean.com" },
+      { id: "franken-alignment", title: "FrankenAlignment", tagline: "Reads a small AI's thoughts and stops it mid-plan", url: "https://franken-alignment.org" },
     ],
   },
   {
