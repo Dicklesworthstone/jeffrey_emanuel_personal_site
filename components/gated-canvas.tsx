@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, type CanvasProps } from "@react-three/fiber";
 import { useInView, useReducedMotion } from "framer-motion";
-import ShaderWarmup, { type ShaderWarmupVariants } from "@/components/shader-warmup";
+import ShaderWarmup, { type ComposerRef, type ShaderWarmupVariants } from "@/components/shader-warmup";
 import { cn, supportsWebGL } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
@@ -15,6 +15,8 @@ type GatedCanvasProps = CanvasProps & {
   wrapperClassName?: string;
   /** Program variants to precompile; see ShaderWarmupVariants. */
   shaderWarmup?: ShaderWarmupVariants;
+  /** Ref of the scene's <EffectComposer>, to precompile its passes as well. */
+  composer?: ComposerRef;
 };
 
 /**
@@ -29,6 +31,8 @@ export default function GatedCanvas({
   wrapperClassName,
   frameloop,
   shaderWarmup,
+  composer,
+  shadows,
   ...props
 }: GatedCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -47,12 +51,17 @@ export default function GatedCanvas({
   }
 
   const activeLoop = prefersReducedMotion ? "demand" : (frameloop ?? "always");
+  // R3F turns `shadows` into PCFSoftShadowMap, which three.js has removed: its
+  // first frame switches to PCFShadowMap, and as the shadow type is part of
+  // every program's cache key, all the warmed-up shaders compile again. Ask
+  // for the type it ends up with.
+  const shadowType = shadows === true ? "percentage" : shadows;
 
   return (
     <div ref={wrapperRef} className={cn("h-full w-full", wrapperClassName)}>
-      <Canvas {...props} frameloop={isInView && shadersReady ? activeLoop : "never"}>
+      <Canvas {...props} shadows={shadowType} frameloop={isInView && shadersReady ? activeLoop : "never"}>
         {children}
-        <ShaderWarmup onReady={markShadersReady} variants={shaderWarmup} />
+        <ShaderWarmup onReady={markShadersReady} variants={shaderWarmup} composer={composer} />
       </Canvas>
     </div>
   );

@@ -13,6 +13,7 @@ import {
   CameraControls, Environment, Lightformer, Grid
 } from "@react-three/drei";
 import { EffectComposer, Bloom, Noise, Vignette } from "@react-three/postprocessing";
+import type { EffectComposer as Composer } from "postprocessing";
 import * as THREE from "three";
 import { useDeviceCapabilities } from "@/hooks/use-mobile-optimizations";
 import { cn } from "@/lib/utils";
@@ -376,6 +377,7 @@ function CanvasTouchAction({ value }: { value: "none" | "pan-y" }) {
 export function ConstraintViz() {
   const [level, setLevel] = useState(0);
   const { high, shadows, maxDpr, particles, frozen } = useSceneQuality();
+  const composerRef = useRef<Composer>(null);
   const coarse = useCoarsePointer();
   const [rotateOn, setRotateOn] = useState(false);
   const rotateAllowed = !coarse || rotateOn;
@@ -411,6 +413,7 @@ export function ConstraintViz() {
               dpr={[1, maxDpr]}
               frameloop={frozen ? "demand" : undefined}
               shaderWarmup={high ? "offscreen" : "both"}
+              composer={high ? composerRef : undefined}
             >
               <color attach="background" args={['#050508']} />
               <Stars radius={100} depth={50} count={Math.max(300, Math.round(2000 * particles))} factor={4} saturation={0} fade speed={frozen ? 0 : 1} />
@@ -426,7 +429,7 @@ export function ConstraintViz() {
               </ShakeGroup>
 
               {high && (
-                <EffectComposer enableNormalPass={false}>
+                <EffectComposer ref={composerRef} enableNormalPass={false}>
                   <Bloom luminanceThreshold={0.5} mipmapBlur intensity={1.5} radius={0.6} />
                   <Noise opacity={0.05} />
                   <Vignette eskil={false} offset={0.1} darkness={1.1} />
@@ -601,6 +604,7 @@ const ZONE_LABELS = {
 export function QualityCurveViz() {
   const [specificity, setSpecificity] = useState(0.1);
   const { high, maxDpr, frozen } = useSceneQuality();
+  const composerRef = useRef<Composer>(null);
 
   const zone = specificity < 0.3 ? "vague" : specificity < 0.65 ? "sweet" : "over";
   const label = ZONE_LABELS[zone];
@@ -628,7 +632,14 @@ export function QualityCurveViz() {
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] opacity-20" aria-hidden="true" />
 
           <div className="absolute inset-0" aria-hidden="true">
-            <Canvas gl={{ alpha: true }} camera={{ position: [0, 0, 4] }} dpr={[1, maxDpr]} frameloop={frozen ? "demand" : undefined} shaderWarmup={high ? "offscreen" : "both"}>
+            <Canvas
+              gl={{ alpha: true }}
+              camera={{ position: [0, 0, 4] }}
+              dpr={[1, maxDpr]}
+              frameloop={frozen ? "demand" : undefined}
+              shaderWarmup={high ? "offscreen" : "both"}
+              composer={high ? composerRef : undefined}
+            >
               <ambientLight intensity={0.5} />
               <pointLight position={[10, 10, 10]} intensity={1} />
               <ShakeGroup active={zone === "over"} frozen={frozen}>
@@ -638,7 +649,7 @@ export function QualityCurveViz() {
               </ShakeGroup>
 
               {high && (
-                <EffectComposer enableNormalPass={false}>
+                <EffectComposer ref={composerRef} enableNormalPass={false}>
                   <Bloom luminanceThreshold={0.2} mipmapBlur intensity={1.2} radius={0.5} />
                   <Noise opacity={0.1} />
                   <Vignette eskil={false} offset={0.1} darkness={1.1} />
@@ -831,6 +842,7 @@ function ConnectionLine({ start, opacity }: { start: THREE.Vector3; opacity: num
 export function PlanExecuteViz() {
   const [mode, setMode] = useState<"plan" | "execute">("plan");
   const controlsRef = useRef<CameraControls>(null);
+  const composerRef = useRef<Composer>(null);
   const { high, maxDpr, particles, frozen } = useSceneQuality();
 
   useEffect(() => {
@@ -858,7 +870,12 @@ export function PlanExecuteViz() {
       <div className="px-4 md:px-6 py-6 md:py-8">
         <div className="relative w-full aspect-[16/9] md:aspect-[21/9] rounded-2xl bg-[#050508] border border-white/5 overflow-hidden shadow-2xl">
           <div className="absolute inset-0" aria-hidden="true">
-            <Canvas dpr={[1, maxDpr]} frameloop={frozen ? "demand" : undefined} shaderWarmup={high ? "offscreen" : "both"}>
+            <Canvas
+              dpr={[1, maxDpr]}
+              frameloop={frozen ? "demand" : undefined}
+              shaderWarmup={high ? "offscreen" : "both"}
+              composer={high ? composerRef : undefined}
+            >
               <PerspectiveCamera makeDefault position={[0, 0, PLAN_DISTANCE]} fov={40} />
               <CameraControls ref={controlsRef} minDistance={2} maxDistance={20} enabled={false} />
               <Stars radius={100} depth={50} count={Math.max(500, Math.round(5000 * particles))} factor={4} saturation={0} fade speed={frozen ? 0 : 1} />
@@ -878,7 +895,7 @@ export function PlanExecuteViz() {
               />
 
               {high && (
-                <EffectComposer enableNormalPass={false}>
+                <EffectComposer ref={composerRef} enableNormalPass={false}>
                   <Bloom luminanceThreshold={0.5} mipmapBlur intensity={1.0} radius={0.4} />
                   <Noise opacity={0.05} />
                   <Vignette eskil={false} offset={0.1} darkness={1.1} />
