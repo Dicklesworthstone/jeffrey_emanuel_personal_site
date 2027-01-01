@@ -680,7 +680,7 @@ export function WillsEstateArticle() {
               {
                 item: <strong>jeffreys-skills.md</strong>,
                 price: "$30/mo",
-                note: "$20/mo if you start before January 1, 2027. Pay with Stripe or PayPal. Install the wills-and-estate-planning skill from the dashboard.",
+                note: "Pay with Stripe or PayPal. Install the wills-and-estate-planning skill from the dashboard.",
               },
               {
                 item: <strong>Your attorney&apos;s review</strong>,
@@ -953,7 +953,7 @@ export function WillsEstateArticle() {
 
             <li>
               <p className="text-base md:text-lg">
-                <strong className="text-white">3. A jeffreys-skills.md account ($30/mo, or $20 if you start before January 1, 2027).</strong>
+                <strong className="text-white">3. A jeffreys-skills.md account ($30/mo).</strong>
               </p>
               <p className="mt-2 leading-relaxed">
                 Go to{" "}
